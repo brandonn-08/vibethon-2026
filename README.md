@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIBETHON 2026
 
-## Getting Started
+Proyecto para la VIBETHON 2026 (IEEE Computer Society). Stack: **Next.js 16 · Turso · Drizzle ORM · Tailwind CSS · Vercel**.
 
-First, run the development server:
+> El problema se revela el día del reto. Esta es la plantilla base.
+
+## Desarrollo local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:push   # crea las tablas en local.db
+npm run dev       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sin configuración extra, la app usa una base SQLite local (`local.db`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Conectar Turso
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+turso db create vibethon
+turso db show vibethon --url        # -> TURSO_DATABASE_URL
+turso db tokens create vibethon     # -> TURSO_AUTH_TOKEN
+```
 
-## Learn More
+Copia `.env.example` a `.env.local`, pega los valores y ejecuta `npm run db:push`.
 
-To learn more about Next.js, take a look at the following resources:
+## Desplegar en Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Sube el repo a GitHub (público, es requisito del reto).
+2. Impórtalo en Vercel.
+3. En *Settings → Environment Variables* agrega `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`.
+4. Tras desplegar, abre `/api/health` para comprobar la conexión con la base.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estructura
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/
+    page.tsx          # página principal (CRUD de ejemplo)
+    actions.ts        # Server Actions (crear / editar / borrar)
+    api/items/        # API REST de ejemplo
+    api/health/       # chequeo de conexión a la base
+  db/
+    schema.ts         # tablas (Drizzle)
+    index.ts          # cliente de Turso
+drizzle.config.ts     # config de drizzle-kit
+```
