@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
 import { db, invoices, payments, saleItems, stockMovements, supplies, users } from "@/db";
@@ -16,6 +17,7 @@ const METHOD_LABEL = { efectivo: "Efectivo", tarjeta: "Tarjeta", transferencia: 
 const ID_LABEL = { consumidor_final: "Consumidor final", cedula: "Cédula", ruc: "RUC", pasaporte: "Pasaporte" } as const;
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-EC", { timeZone: "America/Guayaquil", dateStyle: "medium", timeStyle: "short" });
+const qrDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Guayaquil", dateStyle: "short" });
 
 export default function InvoicePage({ params, searchParams }: PageProps<"/panel/facturas/[id]">) {
   return (
@@ -49,6 +51,10 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
   ]);
   const approved = attempts.find((p) => p.id === inv.paymentId);
   const voided = inv.status === "anulada";
+  const number = formatInvoiceNumber(inv.number);
+  const qrAmount = voided ? "ANULADA" : `TOTAL ${(inv.totalCents / 100).toFixed(2)}`;
+  const qrText = `ROSINELDA|FACTURA ${number}|${qrAmount}|${qrDate.format(inv.createdAt)}|DEMO SIN VALOR TRIBUTARIO`;
+  const qrSvg = await QRCode.toString(qrText, { type: "svg", margin: 0 });
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -79,7 +85,7 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
           </div>
           <div className="rounded-2xl bg-zinc-100 p-4 text-right text-sm">
             <p className="text-xs uppercase tracking-widest text-zinc-500">Factura</p>
-            <p className="font-mono text-lg font-bold">{formatInvoiceNumber(inv.number)}</p>
+            <p className="font-mono text-lg font-bold">{number}</p>
             <p className="text-zinc-500">{fmtDate(inv.createdAt)}</p>
             <p className="mt-1 text-[10px] text-zinc-400">Comprobante de demostración · sin validez tributaria</p>
           </div>
@@ -132,7 +138,16 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
             Anulada el {inv.voidedAt ? fmtDate(inv.voidedAt) : ""} · Motivo: {inv.voidReason}
           </p>
         )}
-        <p className="mt-8 text-center text-xs text-zinc-400">¡Gracias por tu visita! · {store.store_name} desde {store.store_since}</p>
+        <figure className="mt-6 grid break-inside-avoid justify-items-center">
+          <div
+            role="img"
+            aria-label="Código QR de demostración"
+            className="size-40 bg-white p-4 [&>svg]:block [&>svg]:size-full"
+            dangerouslySetInnerHTML={{ __html: qrSvg }}
+          />
+          <figcaption className="text-center text-xs text-zinc-600">Código de demostración · sin validez tributaria</figcaption>
+        </figure>
+        <p className="mt-4 text-center text-xs text-zinc-400">¡Gracias por tu visita! · {store.store_name} desde {store.store_since}</p>
       </article>
 
       {/* ── Trazabilidad (no se imprime) ── */}

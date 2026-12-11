@@ -114,7 +114,7 @@
 - **Cómo verificar:** `npm run build`. Hacer una venta en `/panel/pos` → aparece en «En preparación» en ≤ 10 s sin recargar. Pasarla a Listo y Entregado. Una venta anulada no aparece (filtrar `status = "pagada"`).
 
 ### T-11 · Ticket imprimible con QR (anexo)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `package.json` (agregar `qrcode` + `@types/qrcode`), `src/app/panel/facturas/[id]/page.tsx`.
@@ -211,6 +211,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Constructor de helado en POS y portada; categoría `base` y recetas de bolas sin vaso (aplicado en Turso y en el seed).
 - 2026-12-11 · Claude · Programa de puntos con canje validado dentro de la transacción del cobro; clienta demo con 10 compras reales; tarea T-15 para Codex.
 - 2026-12-11 · Codex · T-10 tablero de cocina y acceso desde el menú. Build y prueba local en Chromium de pago, actualización automática, cambios de estado y anulación.
+- 2026-12-11 · Codex · T-11 QR de demostración al pie de la factura. Build y lectura automatizada del QR emitido y anulado en Chromium, también en modo impresión.
 
 ---
 
