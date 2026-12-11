@@ -138,7 +138,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
 - 2026-12-11 · Codex · T-04 gestión de promociones (`src/app/panel/promociones/`). Build y pruebas locales de visibilidad en portada, fechas inclusivas en Ecuador continental, permisos y carga de imágenes con Blob simulado aprobadas.
 - 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
-- 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build, seed local y diagrama de 14 tablas y 18 relaciones verificados. Vista del README en GitHub pendiente de comprobación directa.
+- 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
 
 ---
 
