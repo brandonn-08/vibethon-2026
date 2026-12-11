@@ -134,7 +134,7 @@
 - **Cómo verificar:** `npm run build`. Vender 3 «Copa Tropical» → al recargar `/` es el helado del día y en `/panel` sube la barra de «Copas».
 
 ### T-14 · README: constructor de helado
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `README.md`.
@@ -213,6 +213,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-10 tablero de cocina y acceso desde el menú. Build y prueba local en Chromium de pago, actualización automática, cambios de estado y anulación.
 - 2026-12-11 · Codex · T-11 QR de demostración al pie de la factura. Build y lectura automatizada del QR emitido y anulado en Chromium, también en modo impresión.
 - 2026-12-11 · Codex · T-12 ventas por categoría en el panel y Helado del día en portada. Build y prueba con tres Copas Tropical, anulación y recomendación de respaldo.
+- 2026-12-11 · Codex · T-14 README con el uso del constructor en caja y portada y el descuento de stock por envase y sabor. Vista previa de Markdown y build verificados.
 
 ---
 

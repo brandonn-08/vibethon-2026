@@ -31,6 +31,12 @@ Todos los pagos y comprobantes son de demostración.
 | Transferencia | Usa una referencia de entre 6 y 24 letras, números o guiones, como `DEMO-001`. Si ya se usó en un pago aprobado, el intento se rechaza. |
 | Efectivo | Si el monto recibido cubre el total, el sistema calcula el vuelto. Si falta dinero, rechaza el intento y muestra la diferencia. |
 
+## Constructor de helado
+
+En el **Punto de venta** y en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado), puedes elegir un envase, hasta tres bolas y toppings. El precio con IVA se actualiza al cambiar las opciones. En caja, la combinación se agrega al pedido. En la portada, puedes enviarla por WhatsApp.
+
+Los envases son productos de la categoría «Arma tu helado», de tipo `base`. El envase, las bolas y los toppings se registran como líneas separadas. Cada bola descuenta solo el insumo de su sabor y el envase descuenta los insumos de su propia receta. Así el inventario refleja exactamente lo que se eligió.
+
 ## Ejecutar en local
 
 Se recomienda Node.js 24 o posterior. Desde la raíz del repositorio, instala las dependencias con `npm i` y crea un archivo `.env.local`. Para probar con SQLite local, usa esta configuración.
@@ -59,6 +65,8 @@ Abre [http://localhost:3000](http://localhost:3000) e ingresa con una de las cue
 ## Mapa de la base de datos
 
 El [esquema Drizzle](src/db/schema.ts) define 14 tablas. El diagrama muestra las claves y algunas columnas relevantes.
+
+Los tipos de categoría son `sabor`, `cono`, `copa`, `topping`, `bebida`, `postre`, `cafeteria` y `base`.
 
 ```mermaid
 erDiagram
