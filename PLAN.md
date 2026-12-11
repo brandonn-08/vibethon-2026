@@ -81,7 +81,7 @@
 - **Cómo verificar:** `npm run build`. Crear una promo → aparece en `/` sección Promociones; desactivarla → desaparece.
 
 ### T-05 · Ajustes y usuarios — IVA configurable + módulo 7
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/panel/ajustes/**` (nuevos).
@@ -125,6 +125,10 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - **Interacción.** Las bases piden que la interacción sea visible y se muestre en el pitch. Los mensajes compartidos y la guía no identifican una interacción concreta. El sitio ya tiene parallax, modo oscuro y menú animado. Propongo mostrar el parallax del inicio en el pitch y dejar identificada la interacción que se demuestre.
 - **Producción y entrega.** Verifiqué que `/api/health` responde con Turso conectado y que la portada referencia imágenes de Vercel Blob. Falta la comprobación de una venta completa en producción. A las 11:48 a. m., Adrián indicó que habilitará el formulario de entrega el último día. Queda por conocer la hora de apertura.
 
+### 11 dic · IVA del 0 % en la portada
+
+- La caja y el servicio de ventas respetan el 0 % configurado. La portada aún usa `Number(settings.iva_rate_bp) || 1500` en `src/app/page.tsx`, por lo que muestra precios con IVA del 15 % en ese caso. Revisar la lectura de la tarifa en la portada para que respete el 0 %.
+
 ## 📜 Registro
 
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
@@ -133,6 +137,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-02 catálogo y recetas con permisos de administrador (`src/app/panel/catalogo/` y `src/lib/blob.ts`). Build y pruebas locales de precio en POS, desactivación, permisos y recetas aprobadas. Carga de 4 MB verificada con Blob simulado.
 - 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
 - 2026-12-11 · Codex · T-04 gestión de promociones (`src/app/panel/promociones/`). Build y pruebas locales de visibilidad en portada, fechas inclusivas en Ecuador continental, permisos y carga de imágenes con Blob simulado aprobadas.
+- 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
 
 ---
 
