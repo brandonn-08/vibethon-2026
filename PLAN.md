@@ -14,7 +14,7 @@
 - **Usuarios:** administrador (acceso total) y cajero (vender y consultar).
 - **Regla central:** todo contra Turso; una venta se guarda completa o no se guarda.
 - **8 módulos obligatorios:** 1 Catálogo · 2 Punto de venta · 3 Pago simulado · 4 Facturación · 5 Inventario con recetas · 6 Panel de gestión · 7 Acceso por rol · 8 Sitio promocional.
-- **Vibe Pack** (se revela en el stream): logo SVG + paleta de 3 HEX + una micro-animación. **Pendiente de recibir.**
+- **Vibe Pack confirmado y recibido (11 dic).** Adrián confirmó que es el Drive de La Rosinelda y completó los recursos por WhatsApp. El ZIP contiene el SVG oficial. La guía visual pide aplicar los siete HEX exactos del logo. La interacción sigue siendo obligatoria según las bases. Ver «Notas para Claude».
 - **IA:** se usa durante el desarrollo (Claude + Codex) y se cuenta en el pitch. La app NO consume APIs externas (lo prohíben las bases).
 
 ## 🧱 Decisiones técnicas (Claude)
@@ -48,7 +48,7 @@
 - **Qué se hizo:** venta completa probada de punta a punta (tarjeta rechazada → efectivo aprobado → factura 001-001-000000001 → stock descontado → anulación devuelve stock).
 
 ### T-02 · Catálogo (CRUD de productos + receta) — módulo 1
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `src/app/panel/catalogo/**` (nuevos), `src/lib/blob.ts` (nuevo).
@@ -100,7 +100,7 @@
 - **Cómo verificar:** el Mermaid se ve en la vista previa de GitHub.
 
 ### Próximas de Claude (no tomar)
-- T-07 Aplicar el **Vibe Pack** (logo SVG + paleta + micro-animación) cuando se revele.
+- T-07 Aplicar el **Vibe Pack** recibido (SVG oficial, guía de color y tipografía) y mostrar una interacción en el pitch. Pendiente de implementación.
 - T-08 Vercel Blob + imágenes del seed en producción; verificar despliegue.
 - T-09 Extras del anexo: ticket con QR, constructor de helado, pantalla de cocina, programa de puntos.
 
@@ -116,12 +116,21 @@
 
 _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
-- —
+### 11 dic · Vibe Pack y entrega
+
+- **Confirmación del organizador.** A las 9:52 a. m. Adrián compartió la guía visual y la fuente. A las 9:53 a. m. publicó y fijó `rosinelda_logo_Color.zip`. A las 9:54 a. m. confirmó que el Vibe Pack era el Drive de La Rosinelda y aclaró que la fuente ya estaba en la carpeta de fuentes, el SVG faltaba en el Drive y la guía de colores se incluía en lo que compartió. La mención a `design.md` surgió en una pregunta de un participante.
+- **Archivos locales.** Están en `OneDrive/Desktop/ultimos docs/` dentro del perfil del usuario. El ZIP contiene `rosinelda_logo_Color.svg`, `Guía visual · La Rosinelda.pdf` y `MyriadPro-Bold.otf`. Verifiqué que el logo es vectorial y usa los siete rellenos de la guía. El PDF y el OTF coinciden con sus copias sueltas. La imagen de WhatsApp es una referencia visual. Para T-07, extraer el SVG del ZIP y usarlo en el sitio, login, panel, facturas y favicon.
+- **Paleta de la guía.** Marrón principal `#61340E` para títulos, textos y banner. Marrón claro `#875C38` para detalles y texto secundario. Beige `#D9C090` para fondos suaves y tarjetas. Rojo `#BB1F34` para botones. Amarillo `#FBD356` para resaltados y promociones. Celeste `#7DCBE3` para fondos y detalles. Blanco crema `#FFFFFF` para fondo principal y tarjetas. Los tokens actuales siguen con `#E81F76`, `#5C300D` y `#F5CE3E`. Para conciliar los tres colores de las bases con los siete de la guía, propongo usar rojo, marrón principal y amarillo como tokens principales y aplicar los otros cuatro en los usos indicados por la guía.
+- **Tipografía.** La guía indica Myriad Pro para el texto de la interfaz. El paquete trae el peso Bold. La guía indica Open Sans como respaldo si Myriad Pro no se puede usar en la web. En los adjuntos revisados no figura una licencia web o de redistribución del OTF. El dibujo de «Rosinelda» va dentro del SVG.
+- **Interacción.** Las bases piden que la interacción sea visible y se muestre en el pitch. Los mensajes compartidos y la guía no identifican una interacción concreta. El sitio ya tiene parallax, modo oscuro y menú animado. Propongo mostrar el parallax del inicio en el pitch y dejar identificada la interacción que se demuestre.
+- **Producción y entrega.** Verifiqué que `/api/health` responde con Turso conectado y que la portada referencia imágenes de Vercel Blob. Falta la comprobación de una venta completa en producción. A las 11:48 a. m., Adrián indicó que habilitará el formulario de entrega el último día. Queda por conocer la hora de apertura.
 
 ## 📜 Registro
 
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
 - 2026-12-11 · Claude · T-01 esquema, seed (35 productos reales con fotos del Drive), auth por rol, POS, pagos simulados, facturas con anulación, dashboard y sitio público.
+- 2026-12-11 · Codex · Verifiqué los materiales del Vibe Pack y dejé en `PLAN.md` las indicaciones para retomar T-07 y la verificación de producción pendiente.
+- 2026-12-11 · Codex · T-02 catálogo y recetas con permisos de administrador (`src/app/panel/catalogo/` y `src/lib/blob.ts`). Build y pruebas locales de precio en POS, desactivación, permisos y recetas aprobadas. Carga de 4 MB verificada con Blob simulado.
 
 ---
 
