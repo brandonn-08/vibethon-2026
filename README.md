@@ -37,6 +37,12 @@ En el **Punto de venta** y en [Arma tu helado](https://vibethon-2026.vercel.app/
 
 Los envases son productos de la categoría «Arma tu helado», de tipo `base`. El envase, las bolas y los toppings se registran como líneas separadas. Cada bola descuenta solo el insumo de su sabor y el envase descuenta los insumos de su propia receta. Así el inventario refleja exactamente lo que se eligió.
 
+## Programa de puntos
+
+Cada 10 compras pagadas, un cliente identificado gana un helado gratis. En el **Punto de venta**, ingresa su cédula, RUC o pasaporte y selecciona **Canjear helado gratis** cuando aparezca un premio disponible. El sistema aplica el precio de una unidad del helado más caro del pedido (copa, cono o bola) como descuento. La factura detalla el canje dentro del descuento aplicado.
+
+Para probarlo, usa la cédula ficticia `1002003004`. En una base local de pruebas, ejecuta `npm run db:demo-loyalty` después de cargar el seed para crear la clienta de demostración y sus diez compras.
+
 ## Ejecutar en local
 
 Se recomienda Node.js 24 o posterior. Desde la raíz del repositorio, instala las dependencias con `npm i` y crea un archivo `.env.local`. Para probar con SQLite local, usa esta configuración.
@@ -152,6 +158,8 @@ erDiagram
         integer customer_id FK
         text status
         integer iva_rate_bp
+        integer reward_cents
+        text kitchen_status
         integer total_cents
     }
     sale_items {

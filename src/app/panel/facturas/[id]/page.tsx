@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
-import { db, invoices, payments, saleItems, stockMovements, supplies, users } from "@/db";
+import { db, invoices, payments, saleItems, sales, stockMovements, supplies, users } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { formatInvoiceNumber, formatMoney, formatRate } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
@@ -34,8 +34,14 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
   if (!Number.isInteger(invoiceId)) notFound();
 
   const user = await requireUser();
-  const [inv] = await db.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
-  if (!inv) notFound();
+  const [record] = await db
+    .select({ inv: invoices, rewardCents: sales.rewardCents })
+    .from(invoices)
+    .innerJoin(sales, eq(invoices.saleId, sales.id))
+    .where(eq(invoices.id, invoiceId))
+    .limit(1);
+  if (!record) notFound();
+  const { inv, rewardCents } = record;
 
   const [items, attempts, movements, store, [issuer]] = await Promise.all([
     db.select().from(saleItems).where(eq(saleItems.saleId, inv.saleId)).orderBy(asc(saleItems.id)),
@@ -127,6 +133,12 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
           <dl className="w-64 space-y-1 text-sm tabular-nums">
             <div className="flex justify-between"><dt className="text-zinc-500">Subtotal</dt><dd>{formatMoney(inv.subtotalCents)}</dd></div>
             {inv.discountCents > 0 && <div className="flex justify-between"><dt className="text-zinc-500">Descuento</dt><dd>− {formatMoney(inv.discountCents)}</dd></div>}
+            {rewardCents > 0 && (
+              <div className="flex justify-between gap-2 text-xs text-zinc-700">
+                <dt>🎁 Incluye helado gratis (programa de puntos):</dt>
+                <dd className="whitespace-nowrap">− {formatMoney(rewardCents)}</dd>
+              </div>
+            )}
             <div className="flex justify-between"><dt className="text-zinc-500">Subtotal {formatRate(inv.ivaRateBp)}</dt><dd>{formatMoney(inv.taxableCents)}</dd></div>
             <div className="flex justify-between"><dt className="text-zinc-500">IVA {formatRate(inv.ivaRateBp)}</dt><dd>{formatMoney(inv.ivaCents)}</dd></div>
             <div className="flex justify-between border-t border-zinc-300 pt-2 text-lg font-bold"><dt>Total</dt><dd>{formatMoney(inv.totalCents)}</dd></div>

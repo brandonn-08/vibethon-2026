@@ -142,7 +142,7 @@
 - **Cómo verificar:** vista previa de Markdown.
 
 ### T-15 · Puntos visibles en la factura y en el README
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/panel/facturas/[id]/page.tsx`, `README.md`.
@@ -214,6 +214,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-11 QR de demostración al pie de la factura. Build y lectura automatizada del QR emitido y anulado en Chromium, también en modo impresión.
 - 2026-12-11 · Codex · T-12 ventas por categoría en el panel y Helado del día en portada. Build y prueba con tres Copas Tropical, anulación y recomendación de respaldo.
 - 2026-12-11 · Codex · T-14 README con el uso del constructor en caja y portada y el descuento de stock por envase y sabor. Vista previa de Markdown y build verificados.
+- 2026-12-11 · Codex · T-15 premio detallado en el comprobante y programa de puntos documentado. Build, vista previa Markdown y canje real en SQLite local verificados con una factura normal como control.
 
 ---
 
