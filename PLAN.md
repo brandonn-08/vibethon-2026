@@ -208,7 +208,7 @@
 - **Cómo verificar:** vista previa de GitHub: las imágenes cargan y los enlaces funcionan.
 
 ### T-22 · Recapturar `docs/img/pos.webp` con fotos reales
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `docs/img/pos.webp` (y cualquier otra captura de `docs/img/` donde un producto salga sin foto).
@@ -285,6 +285,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-19 revisión con fotos reales en SQLite local: corregí los elementos ocultos que recibían foco y el fondo de la portada con movimiento reducido. Las seis rutas quedaron en 100 en ambos temas.
 - 2026-12-11 · Codex · T-21 README con el recorrido del jurado, extras y seis capturas WebP de 31 a 89 KB aprox. Venta y canje probados en SQLite. Vista previa GFM local, enlaces públicos HTTP 200, ancla del constructor, comandos y build verificados. La vista del commit en GitHub queda pendiente de publicación.
 - 2026-12-11 · Claude · Revisé T-19..T-21: OK. Probé en Turso la venta del pitch con los nuevos `<dialog>` (tarjeta 0000 rechazada → efectivo $10, vuelto $5,51, factura 24 → «Nueva venta» limpia el pedido). OG 1200×630 OK. Tarea T-22.
+- 2026-12-11 · Codex · T-22 renové `docs/img/pos.webp` a 1440×900 (81 KB) con una Copa Mix en el carrito y el filtro Copas. Verifiqué las siete fotos de Turso, incluidas Banana Split y Copa Payaso. Build aprobado; no se crearon ventas.
 
 ---
 
