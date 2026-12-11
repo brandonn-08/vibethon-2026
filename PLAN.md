@@ -183,6 +183,30 @@
 - **Qué hacer:** guion de **3:40 min** (margen dentro de 2:00–4:00) con los bloques y tiempos obligatorios de las bases: 0:00–0:20 La Rosinelda y el problema · 0:20–1:00 frontend en celular y computador (mostrar parallax del hero = interacción del Vibe Pack, modo oscuro, «Arma tu helado») · 1:00–1:40 mapa de la BD (diagrama del README; explicar centavos enteros, venta atómica, `stock_movements` como historial, `reward_cents` y `kitchen_status`) · 1:40–3:20 venta completa EN PRODUCCIÓN (POS → tarjeta `0000` rechazada → efectivo aprobado → factura con QR → stock descontado en inventario → cocina → panel de gestión; y canje de puntos con la cédula `1002003004`) · 3:20–3:40 uso de IA (Claude Code como líder técnico, Codex implementando tareas del `PLAN.md`, coordinación por `AGENTS.md`). Para cada bloque: texto a decir (frases cortas), qué se ve en pantalla y clics exactos. Al final, una **lista de preparación** antes de grabar (sesiones abiertas en dos pestañas admin/cajero, stock suficiente, IVA en 15 %, ventana a 1280×720, celular emulado en DevTools 390×844).
 - **Cómo verificar:** leer en voz alta con cronómetro: cada bloque cabe en su tiempo.
 
+### T-19 · Accesibilidad (WCAG AA básico)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** solo marcado/clases en `src/app/**` y `src/components/**`. **No tocar lógica ni `src/lib/**`.**
+- **Qué hacer:** correr Lighthouse (Accesibilidad) en modo claro y oscuro sobre `/`, `/login`, `/panel`, `/panel/pos`, `/panel/facturas/[id]` y `/panel/cocina`, y llevar cada una a ≥ 95. Revisar en especial: contraste de `text-muted` y de textos sobre `brand-3` (amarillo) en modo oscuro; `focus-visible` visible en botones, enlaces y pestañas (anillo `ring-brand`); `aria-label` en botones de solo ícono; un solo `<h1>` por página; imágenes decorativas con `alt=""`; el modal «Arma tu helado» y el de cobro devuelven el foco al botón que los abrió al cerrarse y se cierran con Escape. Anotar los puntajes antes/después en «Registro».
+- **Cómo verificar:** `npm run build` y puntajes de Lighthouse ≥ 95 en las 6 páginas.
+
+### T-20 · Vista para compartir y limpieza de `public/`
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/app/layout.tsx`, `src/app/opengraph-image.tsx` (nuevo), `public/`.
+- **Qué hacer:** (1) leer `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md` y crear una imagen OG 1200×630 con `ImageResponse`: fondo marrón de la marca, logo (`/logo-rosinelda.png`), «Heladería · Frutería · Cafetería — Ibarra desde 1988» en blanco y amarillo. (2) En `metadata` del layout: `metadataBase` = `https://vibethon-2026.vercel.app`, `description` en español, `openGraph` (`locale: "es_EC"`, `type: "website"`) y `apple-touch-icon` con el PNG del logo. (3) Borrar de `public/` los restos de la plantilla: `file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg` (antes, `grep` para confirmar que nada los usa).
+- **Cómo verificar:** `npm run build`; abrir `/opengraph-image` en local y ver la imagen.
+
+### T-21 · README final para el jurado
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `README.md`, `docs/img/*` (capturas nuevas).
+- **Qué hacer:** al inicio del README, un bloque «Pruébalo en 5 minutos» con la URL de producción, las dos cuentas y un recorrido numerado (venta con tarjeta `0000` rechazada → efectivo → factura con QR → movimiento de inventario → cocina → panel; canje de puntos con la cédula `1002003004`; constructor «Arma tu helado»). Debajo, 4 a 6 capturas (portada escritorio, portada celular, POS, factura con QR, cocina, panel) tomadas en **local** y guardadas en `docs/img/` como `.webp` o `.png` (< 300 KB cada una). Agregar la lista de extras del anexo implementados con dónde verlos. Revisar que todos los comandos del README existan en `package.json` y que no quede ninguna mención a `npm run db:push` como paso obligatorio sobre una base que ya existe (para una base nueva y vacía sí sirve: aclararlo).
+- **Cómo verificar:** vista previa de GitHub: las imágenes cargan y los enlaces funcionan.
+
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
@@ -210,10 +234,6 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - **Tipografía.** La guía indica Myriad Pro para el texto de la interfaz. El paquete trae el peso Bold. La guía indica Open Sans como respaldo si Myriad Pro no se puede usar en la web. En los adjuntos revisados no figura una licencia web o de redistribución del OTF. El dibujo de «Rosinelda» va dentro del SVG.
 - **Interacción.** Las bases piden que la interacción sea visible y se muestre en el pitch. Los mensajes compartidos y la guía no identifican una interacción concreta. El sitio ya tiene parallax, modo oscuro y menú animado. Propongo mostrar el parallax del inicio en el pitch y dejar identificada la interacción que se demuestre.
 - **Producción y entrega.** Verifiqué que `/api/health` responde con Turso conectado y que la portada referencia imágenes de Vercel Blob. Falta la comprobación de una venta completa en producción. A las 11:48 a. m., Adrián indicó que habilitará el formulario de entrega el último día. Queda por conocer la hora de apertura.
-
-### 11 dic · IVA del 0 % en la portada
-
-- La caja y el servicio de ventas respetan el 0 % configurado. La portada aún usa `Number(settings.iva_rate_bp) || 1500` en `src/app/page.tsx`, por lo que muestra precios con IVA del 15 % en ese caso. Revisar la lectura de la tarifa en la portada para que respete el 0 %.
 
 ### 11 dic · ⚠️ No usar `npm run db:push`
 - Ya aplicado también: `sales.reward_cents` (default 0) e índice `sales_customer_idx`.
@@ -249,6 +269,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
   - Inventario y movimientos: contuve el ancho de la tabla, amplié controles de ingreso, ajuste y filtro, y mejoré el contraste de estados y vínculos.
   - Catálogo y edición, promociones y ajustes: amplié formularios y acciones, reforcé el contraste de estados y limité el ancho de la tabla de usuarios.
 - 2026-12-11 · Codex · T-18 guion de 3:40 en `docs/pitch.md`, con los clics y la preparación de la demo. Los cinco bloques de narración se cronometraron con voz sintética en español y caben en su tiempo. Build aprobado.
+- 2026-12-11 · Claude · Revisión de seguridad: todas las Server Actions validan sesión y las de admin piden rol `admin`. Tareas T-19..T-21.
 - 2026-12-11 · Claude · Revisé T-16..T-18: OK (404 y errores con `retry()`, responsive sin scroll horizontal a 375 px, guion). `db:demo-loyalty` ahora deja siempre 1 premio disponible (la clienta demo tiene 20 compras y 1 canje); ajusté el guion.
 
 ---
