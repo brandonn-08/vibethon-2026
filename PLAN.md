@@ -73,7 +73,7 @@
 - **Cómo verificar:** `npm run build`. Ingresar 300 g de «Frutos secos» → sale de «stock bajo» en `/panel` y aparece el movimiento `ingreso`. Como cajero se ve la tabla pero no los formularios, y las acciones devuelven error si se llaman.
 
 ### T-04 · Promociones (CRUD) — módulo 8
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/panel/promociones/**` (nuevos).
@@ -132,6 +132,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · Verifiqué los materiales del Vibe Pack y dejé en `PLAN.md` las indicaciones para retomar T-07 y la verificación de producción pendiente.
 - 2026-12-11 · Codex · T-02 catálogo y recetas con permisos de administrador (`src/app/panel/catalogo/` y `src/lib/blob.ts`). Build y pruebas locales de precio en POS, desactivación, permisos y recetas aprobadas. Carga de 4 MB verificada con Blob simulado.
 - 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
+- 2026-12-11 · Codex · T-04 gestión de promociones (`src/app/panel/promociones/`). Build y pruebas locales de visibilidad en portada, fechas inclusivas en Ecuador continental, permisos y carga de imágenes con Blob simulado aprobadas.
 
 ---
 
