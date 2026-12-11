@@ -187,7 +187,7 @@ export function PosClient({
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(19rem,42%)] xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-6">
       {/* ─────────── Catálogo ─────────── */}
       <section aria-label="Productos" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -196,31 +196,31 @@ export function PosClient({
             <button
               type="button"
               onClick={() => setBuilderOpen(true)}
-              className="min-h-11 rounded-full bg-brand-3 px-4 text-sm font-bold text-brand-2 shadow-md transition hover:-translate-y-0.5 active:scale-95"
+              className="min-h-12 rounded-full bg-brand-3 px-4 text-sm font-bold text-brand-2 shadow-md transition motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
             >
               🍦 Arma tu helado
             </button>
           </div>
-          <label className="relative w-full sm:w-72">
+          <label className="relative w-full lg:max-w-72">
             <span className="sr-only">Buscar producto</span>
             <svg viewBox="0 0 24 24" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar producto…"
-              className="w-full rounded-xl border border-border bg-surface py-2.5 pr-3 pl-9 outline-none focus:border-brand"
+              className="min-h-12 w-full rounded-xl border border-border bg-surface py-2.5 pr-3 pl-9 outline-none focus:border-brand"
             />
           </label>
         </div>
 
-        <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label="Categorías">
+        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-2" role="tablist" aria-label="Categorías">
           {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
             <button
               key={c.id}
               role="tab"
               aria-selected={cat === c.id}
               onClick={() => setCat(c.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
+              className={`min-h-12 shrink-0 snap-start rounded-full px-4 py-2 text-sm font-medium motion-safe:transition motion-safe:active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
             >
               {c.name}
             </button>
@@ -230,7 +230,7 @@ export function PosClient({
         {visible.length === 0 ? (
           <p className="mt-10 rounded-2xl bg-surface-2 p-10 text-center text-muted">No hay productos que coincidan.</p>
         ) : (
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {visible.map((p) => {
               const out = p.available !== null && p.available <= 0;
               const qty = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
@@ -241,12 +241,12 @@ export function PosClient({
                     onClick={() => add(p)}
                     disabled={out}
                     aria-label={`Agregar ${p.name}, ${formatMoney(p.priceCents)}`}
-                    className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${qty ? "border-brand ring-2 ring-brand/30" : "border-border hover:-translate-y-0.5 hover:shadow-lg"}`}
+                    className={`group relative flex h-full min-h-12 w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${qty ? "border-brand ring-2 ring-brand/30" : "border-border hover:shadow-lg"} ${bump === p.id ? "motion-safe:scale-[0.98]" : ""}`}
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden">
-                      <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} className="transition duration-300 group-hover:scale-105" />
+                      <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} className="motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105" />
                       {qty > 0 && (
-                        <span className={`absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white shadow-lg ${bump === p.id ? "animate-pop" : ""}`}>
+                        <span className={`absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white shadow-lg ${bump === p.id ? "animate-pop motion-reduce:animate-none" : ""}`}>
                           {qty}
                         </span>
                       )}
@@ -283,11 +283,11 @@ export function PosClient({
         </div>
       )}
 
-      {/* Botón flotante del carrito (celular/tablet) */}
+      {/* Botón flotante del carrito en celular */}
       <button
         type="button"
         onClick={() => setCartOpen(true)}
-        className="fixed right-4 bottom-4 z-20 flex items-center gap-3 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-xl shadow-brand/40 xl:hidden"
+        className="fixed right-4 bottom-4 z-20 flex min-h-12 items-center gap-3 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-xl shadow-brand/40 md:hidden"
       >
         🛒 {itemCount} · {formatMoney(totals.totalCents)}
       </button>
@@ -295,151 +295,153 @@ export function PosClient({
       {/* ─────────── Pedido ─────────── */}
       <aside
         aria-label="Pedido actual"
-        className={`fixed inset-0 z-40 flex flex-col bg-background transition-transform duration-300 xl:sticky xl:top-8 xl:z-0 xl:h-[calc(100dvh-4rem)] xl:translate-y-0 xl:rounded-3xl xl:border xl:border-border xl:bg-surface xl:shadow-xl xl:shadow-brand/5 ${cartOpen ? "translate-y-0" : "translate-y-full"}`}
+        className={`fixed inset-0 z-40 flex min-w-0 flex-col bg-background motion-safe:transition-transform motion-safe:duration-300 md:visible md:sticky md:inset-auto md:top-20 md:z-10 md:h-[calc(100dvh-6rem)] md:translate-y-0 md:rounded-3xl md:border md:border-border md:bg-surface md:shadow-xl md:shadow-brand/5 lg:top-8 lg:h-[calc(100dvh-4rem)] ${cartOpen ? "visible translate-y-0" : "invisible translate-y-full"}`}
       >
-        <div className="flex items-center justify-between border-b border-border p-4">
-          <h2 className="text-lg font-bold">Pedido <span className="text-sm font-normal text-muted">({itemCount} ítems)</span></h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
+          <h2 className="text-lg font-bold">Pedido <span className="text-sm font-normal text-muted">({itemCount} {itemCount === 1 ? "ítem" : "ítems"})</span></h2>
           <div className="flex items-center gap-2">
             {lines.length > 0 && (
-              <button type="button" onClick={reset} className="text-sm text-muted hover:text-red-500">Vaciar</button>
+              <button type="button" onClick={reset} className="min-h-12 px-2 text-sm text-muted hover:text-brand">Vaciar</button>
             )}
-            <button type="button" onClick={() => setCartOpen(false)} className="rounded-lg border border-border px-3 py-1 text-sm xl:hidden">Cerrar</button>
+            <button type="button" onClick={() => setCartOpen(false)} className="min-h-12 rounded-lg border border-border px-3 py-1 text-sm md:hidden">Cerrar</button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          {lines.length === 0 ? (
-            <div className="grid h-full place-items-center text-center text-muted">
-              <div>
-                <p className="text-5xl">🍨</p>
-                <p className="mt-2 text-sm">Toca un producto para agregarlo al pedido.</p>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">
+          <div className="flex-1 p-3 sm:p-4">
+            {lines.length === 0 ? (
+              <div className="grid h-full min-h-32 place-items-center text-center text-muted">
+                <div>
+                  <p className="text-5xl">🍨</p>
+                  <p className="mt-2 text-sm">Toca un producto para agregarlo al pedido.</p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {lines.map((l) => (
-                <li key={l.product.id} className="animate-fade-up flex items-center gap-3 rounded-xl bg-surface-2 p-2">
-                  <div className="relative size-12 shrink-0 overflow-hidden rounded-lg">
-                    <ProductImage src={l.product.imageUrl} alt="" category={l.product.categoryName} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{l.product.name}</p>
-                    <p className="text-xs text-muted tabular-nums">{formatMoney(l.product.priceCents)} c/u</p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button type="button" aria-label={`Quitar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity - 1)} className="grid size-8 place-items-center rounded-lg border border-border bg-surface font-bold active:scale-90">−</button>
-                    <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">{l.quantity}</span>
-                    <button type="button" aria-label={`Agregar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity + 1)} className="grid size-8 place-items-center rounded-lg border border-border bg-surface font-bold active:scale-90">+</button>
-                  </div>
-                  <span className="w-16 text-right text-sm font-semibold tabular-nums">{formatMoney(l.product.priceCents * l.quantity)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="space-y-3 border-t border-border p-4">
-          {/* Descuento */}
-          <div className="flex items-center gap-2">
-            <label htmlFor="disc-type" className="w-20 shrink-0 text-sm text-muted">Descuento</label>
-            <select
-              id="disc-type"
-              value={discountType}
-              disabled={rewardCents > 0}
-              title={rewardCents > 0 ? "El helado gratis no se combina con otro descuento" : undefined}
-              onChange={(e) => { setDiscountType(e.target.value as Discount["type"]); setDiscountValue(""); }}
-              className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
-            >
-              <option value="none">Ninguno</option>
-              <option value="percent">%</option>
-              <option value="amount">$ monto</option>
-            </select>
-            {discountType !== "none" && (
-              <input
-                aria-label={discountType === "percent" ? "Porcentaje de descuento" : "Monto de descuento"}
-                inputMode="decimal"
-                value={discountValue}
-                onChange={(e) => setDiscountValue(e.target.value)}
-                placeholder={discountType === "percent" ? "10" : "1.50"}
-                className="w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
-              />
-            )}
-          </div>
-
-          {/* Cliente */}
-          <div className="flex items-center gap-2">
-            <label htmlFor="id-type" className="w-20 shrink-0 text-sm text-muted">Cliente</label>
-            <select
-              id="id-type"
-              value={customer.idType}
-              onChange={(e) => { setCustomer({ idType: e.target.value as CustomerInput["idType"] }); setRedeem(false); }}
-              className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
-            >
-              {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-            </select>
-          </div>
-          {customer.idType !== "consumidor_final" && (
-            <div className="grid grid-cols-2 gap-2">
-              <input aria-label="Número de identificación" placeholder={customer.idType === "ruc" ? "RUC (13 dígitos)" : customer.idType === "cedula" ? "Cédula (10 dígitos)" : "Pasaporte"} inputMode={customer.idType === "pasaporte" ? "text" : "numeric"} value={customer.idNumber ?? ""} onChange={(e) => setCustomer({ ...customer, idNumber: e.target.value })} className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
-              <input aria-label="Nombre del cliente" placeholder="Nombre / Razón social" value={customer.name ?? ""} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
-              <input aria-label="Correo del cliente" placeholder="Correo (opcional)" type="email" value={customer.email ?? ""} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} className="col-span-2 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
-            </div>
-          )}
-
-          {/* Programa de puntos */}
-          {loyaltyNow && (
-            <div className="animate-fade-up rounded-xl border border-brand-3 bg-brand-3/15 p-3 text-sm" aria-live="polite">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold">
-                  {loyaltyNow.customer ? "⭐ Cliente frecuente" : "⭐ Cliente nuevo"}
-                </p>
-                <p className="text-xs text-muted tabular-nums">{loyaltyNow.purchases} compra{loyaltyNow.purchases === 1 ? "" : "s"}</p>
-              </div>
-              <div className="mt-2 flex gap-1" role="img" aria-label={`${loyaltyNow.progress} de ${LOYALTY_EVERY} compras hacia el próximo helado gratis`}>
-                {Array.from({ length: LOYALTY_EVERY }, (_, i) => (
-                  <span key={i} className={`h-2 flex-1 rounded-full ${i < loyaltyNow.progress || (loyaltyNow.available > 0 && loyaltyNow.progress === 0) ? "bg-brand" : "bg-border"}`} />
+            ) : (
+              <ul className="space-y-2">
+                {lines.map((l) => (
+                  <li key={l.product.id} className="animate-fade-up grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 p-2">
+                    <div className="relative size-12 shrink-0 overflow-hidden rounded-lg">
+                      <ProductImage src={l.product.imageUrl} alt="" category={l.product.categoryName} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-medium">{l.product.name}</p>
+                      <p className="text-xs text-muted tabular-nums">{formatMoney(l.product.priceCents)} c/u</p>
+                    </div>
+                    <span className="text-right text-sm font-semibold tabular-nums">{formatMoney(l.product.priceCents * l.quantity)}</span>
+                    <div className="col-start-2 col-end-4 flex items-center justify-end gap-1">
+                      <button type="button" aria-label={`Quitar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity - 1)} className="grid size-12 place-items-center rounded-lg border border-border bg-surface font-bold motion-safe:active:scale-90">−</button>
+                      <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">{l.quantity}</span>
+                      <button type="button" aria-label={`Agregar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity + 1)} className="grid size-12 place-items-center rounded-lg border border-border bg-surface font-bold motion-safe:active:scale-90">+</button>
+                    </div>
+                  </li>
                 ))}
-              </div>
-              {loyaltyNow.available > 0 ? (
-                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-surface px-3 font-semibold">
-                  <input type="checkbox" checked={redeem} onChange={(e) => setRedeem(e.target.checked)} className="size-5 accent-brand" />
-                  🎁 Canjear helado gratis ({loyaltyNow.available} disponible{loyaltyNow.available === 1 ? "" : "s"})
-                </label>
-              ) : (
-                <p className="mt-1 text-xs text-muted">
-                  Faltan {LOYALTY_EVERY - loyaltyNow.progress} compra{LOYALTY_EVERY - loyaltyNow.progress === 1 ? "" : "s"} para un helado gratis.
-                </p>
-              )}
-              {redeem && loyaltyNow.available > 0 && rewardCents === 0 && (
-                <p className="mt-1 text-xs text-cherry">Agrega una copa, cono o bola para canjear el premio.</p>
-              )}
-            </div>
-          )}
-
-          {/* Totales */}
-          <dl className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm tabular-nums">
-            <Row label="Subtotal" value={formatMoney(totals.subtotalCents)} />
-            {totals.discountCents > 0 && (
-              <Row label={rewardCents > 0 ? "🎁 Helado gratis" : "Descuento"} value={`− ${formatMoney(totals.discountCents)}`} />
+              </ul>
             )}
-            <Row label="Base imponible" value={formatMoney(totals.taxableCents)} />
-            <Row label={`IVA ${formatRate(ivaRateBp)}`} value={formatMoney(totals.ivaCents)} />
-            <div className="flex items-center justify-between border-t border-border pt-2 text-xl font-bold">
-              <dt>Total</dt>
-              <dd className="text-brand">{formatMoney(totals.totalCents)}</dd>
+          </div>
+
+          <div className="shrink-0 space-y-3 border-t border-border p-4">
+            {/* Descuento */}
+            <div className="flex items-center gap-2">
+              <label htmlFor="disc-type" className="w-20 shrink-0 text-sm text-muted">Descuento</label>
+              <select
+                id="disc-type"
+                value={discountType}
+                disabled={rewardCents > 0}
+                title={rewardCents > 0 ? "El helado gratis no se combina con otro descuento" : undefined}
+                onChange={(e) => { setDiscountType(e.target.value as Discount["type"]); setDiscountValue(""); }}
+                className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+              >
+                <option value="none">Ninguno</option>
+                <option value="percent">%</option>
+                <option value="amount">$ monto</option>
+              </select>
+              {discountType !== "none" && (
+                <input
+                  aria-label={discountType === "percent" ? "Porcentaje de descuento" : "Monto de descuento"}
+                  inputMode="decimal"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(e.target.value)}
+                  placeholder={discountType === "percent" ? "10" : "1.50"}
+                  className="w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+                />
+              )}
             </div>
-          </dl>
 
-          {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+            {/* Cliente */}
+            <div className="flex items-center gap-2">
+              <label htmlFor="id-type" className="w-20 shrink-0 text-sm text-muted">Cliente</label>
+              <select
+                id="id-type"
+                value={customer.idType}
+                onChange={(e) => { setCustomer({ idType: e.target.value as CustomerInput["idType"] }); setRedeem(false); }}
+                className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+              >
+                {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+            </div>
+            {customer.idType !== "consumidor_final" && (
+              <div className="grid grid-cols-2 gap-2">
+                <input aria-label="Número de identificación" placeholder={customer.idType === "ruc" ? "RUC (13 dígitos)" : customer.idType === "cedula" ? "Cédula (10 dígitos)" : "Pasaporte"} inputMode={customer.idType === "pasaporte" ? "text" : "numeric"} value={customer.idNumber ?? ""} onChange={(e) => setCustomer({ ...customer, idNumber: e.target.value })} className="min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+                <input aria-label="Nombre del cliente" placeholder="Nombre / Razón social" value={customer.name ?? ""} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className="min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+                <input aria-label="Correo del cliente" placeholder="Correo (opcional)" type="email" value={customer.email ?? ""} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} className="col-span-2 min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={checkout}
-            disabled={lines.length === 0 || pending}
-            className="w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
-          >
-            {pending ? "Preparando cobro…" : `Cobrar ${formatMoney(totals.totalCents)}`}
-          </button>
+            {/* Programa de puntos */}
+            {loyaltyNow && (
+              <div className="animate-fade-up rounded-xl border border-brand-3 bg-brand-3/15 p-3 text-sm" aria-live="polite">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold">
+                    {loyaltyNow.customer ? "⭐ Cliente frecuente" : "⭐ Cliente nuevo"}
+                  </p>
+                  <p className="text-xs text-muted tabular-nums">{loyaltyNow.purchases} compra{loyaltyNow.purchases === 1 ? "" : "s"}</p>
+                </div>
+                <div className="mt-2 flex gap-1" role="img" aria-label={`${loyaltyNow.progress} de ${LOYALTY_EVERY} compras hacia el próximo helado gratis`}>
+                  {Array.from({ length: LOYALTY_EVERY }, (_, i) => (
+                    <span key={i} className={`h-2 flex-1 rounded-full ${i < loyaltyNow.progress || (loyaltyNow.available > 0 && loyaltyNow.progress === 0) ? "bg-brand" : "bg-border"}`} />
+                  ))}
+                </div>
+                {loyaltyNow.available > 0 ? (
+                  <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-surface px-3 font-semibold">
+                    <input type="checkbox" checked={redeem} onChange={(e) => setRedeem(e.target.checked)} className="size-5 accent-brand" />
+                    🎁 Canjear helado gratis ({loyaltyNow.available} disponible{loyaltyNow.available === 1 ? "" : "s"})
+                  </label>
+                ) : (
+                  <p className="mt-1 text-xs text-muted">
+                    Faltan {LOYALTY_EVERY - loyaltyNow.progress} compra{LOYALTY_EVERY - loyaltyNow.progress === 1 ? "" : "s"} para un helado gratis.
+                  </p>
+                )}
+                {redeem && loyaltyNow.available > 0 && rewardCents === 0 && (
+                  <p className="mt-1 text-xs text-cherry">Agrega una copa, cono o bola para canjear el premio.</p>
+                )}
+              </div>
+            )}
+
+            {/* Totales */}
+            <dl className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm tabular-nums">
+              <Row label="Subtotal" value={formatMoney(totals.subtotalCents)} />
+              {totals.discountCents > 0 && (
+                <Row label={rewardCents > 0 ? "🎁 Helado gratis" : "Descuento"} value={`− ${formatMoney(totals.discountCents)}`} />
+              )}
+              <Row label="Base imponible" value={formatMoney(totals.taxableCents)} />
+              <Row label={`IVA ${formatRate(ivaRateBp)}`} value={formatMoney(totals.ivaCents)} />
+              <div className="flex items-center justify-between border-t border-border pt-2 text-xl font-bold">
+                <dt>Total</dt>
+                <dd className="text-brand">{formatMoney(totals.totalCents)}</dd>
+              </div>
+            </dl>
+
+            {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+            <button
+              type="button"
+              onClick={checkout}
+              disabled={lines.length === 0 || pending}
+              className="w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+            >
+              {pending ? "Preparando cobro…" : `Cobrar ${formatMoney(totals.totalCents)}`}
+            </button>
+          </div>
         </div>
       </aside>
 

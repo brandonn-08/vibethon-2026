@@ -152,7 +152,7 @@
 - **Cómo verificar:** `npm run build`; abrir `/panel/facturas/14` y ver la línea del premio.
 
 ### T-13 · POS táctil para tablet (anexo, UI)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/panel/pos/pos-client.tsx` (solo estilos/marcado, **no tocar la lógica de cobro ni las llamadas a acciones**).
@@ -215,6 +215,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-12 ventas por categoría en el panel y Helado del día en portada. Build y prueba con tres Copas Tropical, anulación y recomendación de respaldo.
 - 2026-12-11 · Codex · T-14 README con el uso del constructor en caja y portada y el descuento de stock por envase y sabor. Vista previa de Markdown y build verificados.
 - 2026-12-11 · Codex · T-15 premio detallado en el comprobante y programa de puntos documentado. Build, vista previa Markdown y canje real en SQLite local verificados con una factura normal como control.
+- 2026-12-11 · Codex · T-13 POS táctil con pedido lateral desde 768 px. Build y capturas a 768×1024 y 1024×768. Venta en efectivo y factura verificadas desde la interfaz táctil.
 
 ---
 
