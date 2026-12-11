@@ -1,0 +1,521 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, useTransition } from "react";
+import { ProductImage } from "@/components/product-image";
+import type { PosProduct } from "@/lib/catalog";
+import {
+  computeTotals,
+  type Discount,
+  formatInvoiceNumber,
+  formatMoney,
+  formatRate,
+  parseMoneyToCents,
+} from "@/lib/money";
+import type { CustomerInput, PaymentInput } from "@/lib/sales";
+import { cancelSaleAction, payAction, startSaleAction } from "./actions";
+
+type Line = { product: PosProduct; quantity: number };
+type Attempt = { method: string; ok: boolean; message: string };
+
+const ID_TYPES = [
+  { id: "consumidor_final", label: "Consumidor final" },
+  { id: "cedula", label: "Cédula" },
+  { id: "ruc", label: "RUC" },
+  { id: "pasaporte", label: "Pasaporte" },
+] as const;
+
+export function PosClient({
+  products,
+  categories,
+  ivaRateBp,
+}: {
+  products: PosProduct[];
+  categories: { id: number; name: string }[];
+  ivaRateBp: number;
+}) {
+  const [cat, setCat] = useState<number | "all">("all");
+  const [query, setQuery] = useState("");
+  const [cart, setCart] = useState<Line[]>([]);
+  const [bump, setBump] = useState<number | null>(null);
+  const [discountType, setDiscountType] = useState<Discount["type"]>("none");
+  const [discountValue, setDiscountValue] = useState("");
+  const [customer, setCustomer] = useState<CustomerInput>({ idType: "consumidor_final" });
+  const [error, setError] = useState<string | null>(null);
+  const [saleId, setSaleId] = useState<number | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  // El carrito siempre usa el precio ACTUAL que llega del servidor.
+  const priceOf = (id: number) => products.find((p) => p.id === id);
+  const lines = cart
+    .map((l) => ({ ...l, product: priceOf(l.product.id) ?? l.product }))
+    .filter((l) => l.quantity > 0);
+
+  const discount: Discount = useMemo(() => {
+    if (discountType === "percent") return { type: "percent", value: Number(discountValue) || 0 };
+    if (discountType === "amount") return { type: "amount", cents: parseMoneyToCents(discountValue || "0") ?? 0 };
+    return { type: "none" };
+  }, [discountType, discountValue]);
+
+  const totals = computeTotals(
+    lines.map((l) => ({ unitPriceCents: l.product.priceCents, quantity: l.quantity })),
+    discount,
+    ivaRateBp,
+  );
+  const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
+
+  const visible = products.filter(
+    (p) =>
+      (cat === "all" || p.categoryId === cat) &&
+      (!query || p.name.toLowerCase().includes(query.toLowerCase())),
+  );
+
+  function add(p: PosProduct) {
+    setError(null);
+    const inCart = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
+    if (p.available !== null && inCart + 1 > p.available) {
+      setError(`No hay stock suficiente para otra unidad de ${p.name}.`);
+      return;
+    }
+    setCart((c) =>
+      c.some((l) => l.product.id === p.id)
+        ? c.map((l) => (l.product.id === p.id ? { ...l, quantity: l.quantity + 1 } : l))
+        : [...c, { product: p, quantity: 1 }],
+    );
+    setBump(p.id);
+    setTimeout(() => setBump(null), 350);
+  }
+
+  function setQty(id: number, q: number) {
+    const p = priceOf(id);
+    if (p && p.available !== null && q > p.available) {
+      setError(`Solo hay stock para ${p.available} unidad(es) de ${p.name}.`);
+      return;
+    }
+    setCart((c) => c.map((l) => (l.product.id === id ? { ...l, quantity: Math.max(0, q) } : l)).filter((l) => l.quantity > 0));
+  }
+
+  function reset() {
+    setCart([]);
+    setDiscountType("none");
+    setDiscountValue("");
+    setCustomer({ idType: "consumidor_final" });
+    setSaleId(null);
+    setError(null);
+  }
+
+  function checkout() {
+    setError(null);
+    startTransition(async () => {
+      const res = await startSaleAction({
+        items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+        discount,
+        customer,
+      });
+      if (res.ok) {
+        setSaleId(res.saleId);
+        setCartOpen(false);
+      } else setError(res.message);
+    });
+  }
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+      {/* ─────────── Catálogo ─────────── */}
+      <section aria-label="Productos" className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Punto de venta</h1>
+          <label className="relative w-full sm:w-72">
+            <span className="sr-only">Buscar producto</span>
+            <svg viewBox="0 0 24 24" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar producto…"
+              className="w-full rounded-xl border border-border bg-surface py-2.5 pr-3 pl-9 outline-none focus:border-brand"
+            />
+          </label>
+        </div>
+
+        <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2" role="tablist" aria-label="Categorías">
+          {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={cat === c.id}
+              onClick={() => setCat(c.id)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        {visible.length === 0 ? (
+          <p className="mt-10 rounded-2xl bg-surface-2 p-10 text-center text-muted">No hay productos que coincidan.</p>
+        ) : (
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+            {visible.map((p) => {
+              const out = p.available !== null && p.available <= 0;
+              const qty = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
+              return (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => add(p)}
+                    disabled={out}
+                    aria-label={`Agregar ${p.name}, ${formatMoney(p.priceCents)}`}
+                    className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${qty ? "border-brand ring-2 ring-brand/30" : "border-border hover:-translate-y-0.5 hover:shadow-lg"}`}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden">
+                      <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} className="transition duration-300 group-hover:scale-105" />
+                      {qty > 0 && (
+                        <span className={`absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white shadow-lg ${bump === p.id ? "animate-pop" : ""}`}>
+                          {qty}
+                        </span>
+                      )}
+                      {out && <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs font-semibold text-white">Agotado</span>}
+                      {!out && p.available !== null && p.available <= 5 && (
+                        <span className="absolute bottom-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white">Quedan {p.available}</span>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col p-3">
+                      <span className="line-clamp-2 text-sm leading-snug font-semibold">{p.name}</span>
+                      <span className="mt-auto pt-1 text-base font-bold text-brand tabular-nums">{formatMoney(p.priceCents)}</span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* Botón flotante del carrito (celular/tablet) */}
+      <button
+        type="button"
+        onClick={() => setCartOpen(true)}
+        className="fixed right-4 bottom-4 z-20 flex items-center gap-3 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-xl shadow-brand/40 xl:hidden"
+      >
+        🛒 {itemCount} · {formatMoney(totals.totalCents)}
+      </button>
+
+      {/* ─────────── Pedido ─────────── */}
+      <aside
+        aria-label="Pedido actual"
+        className={`fixed inset-0 z-40 flex flex-col bg-background transition-transform duration-300 xl:sticky xl:top-8 xl:z-0 xl:h-[calc(100dvh-4rem)] xl:translate-y-0 xl:rounded-3xl xl:border xl:border-border xl:bg-surface xl:shadow-xl xl:shadow-brand/5 ${cartOpen ? "translate-y-0" : "translate-y-full"}`}
+      >
+        <div className="flex items-center justify-between border-b border-border p-4">
+          <h2 className="text-lg font-bold">Pedido <span className="text-sm font-normal text-muted">({itemCount} ítems)</span></h2>
+          <div className="flex items-center gap-2">
+            {lines.length > 0 && (
+              <button type="button" onClick={reset} className="text-sm text-muted hover:text-red-500">Vaciar</button>
+            )}
+            <button type="button" onClick={() => setCartOpen(false)} className="rounded-lg border border-border px-3 py-1 text-sm xl:hidden">Cerrar</button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {lines.length === 0 ? (
+            <div className="grid h-full place-items-center text-center text-muted">
+              <div>
+                <p className="text-5xl">🍨</p>
+                <p className="mt-2 text-sm">Toca un producto para agregarlo al pedido.</p>
+              </div>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {lines.map((l) => (
+                <li key={l.product.id} className="animate-fade-up flex items-center gap-3 rounded-xl bg-surface-2 p-2">
+                  <div className="relative size-12 shrink-0 overflow-hidden rounded-lg">
+                    <ProductImage src={l.product.imageUrl} alt="" category={l.product.categoryName} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{l.product.name}</p>
+                    <p className="text-xs text-muted tabular-nums">{formatMoney(l.product.priceCents)} c/u</p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" aria-label={`Quitar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity - 1)} className="grid size-8 place-items-center rounded-lg border border-border bg-surface font-bold active:scale-90">−</button>
+                    <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">{l.quantity}</span>
+                    <button type="button" aria-label={`Agregar una unidad de ${l.product.name}`} onClick={() => setQty(l.product.id, l.quantity + 1)} className="grid size-8 place-items-center rounded-lg border border-border bg-surface font-bold active:scale-90">+</button>
+                  </div>
+                  <span className="w-16 text-right text-sm font-semibold tabular-nums">{formatMoney(l.product.priceCents * l.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="space-y-3 border-t border-border p-4">
+          {/* Descuento */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="disc-type" className="w-20 shrink-0 text-sm text-muted">Descuento</label>
+            <select
+              id="disc-type"
+              value={discountType}
+              onChange={(e) => { setDiscountType(e.target.value as Discount["type"]); setDiscountValue(""); }}
+              className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+            >
+              <option value="none">Ninguno</option>
+              <option value="percent">%</option>
+              <option value="amount">$ monto</option>
+            </select>
+            {discountType !== "none" && (
+              <input
+                aria-label={discountType === "percent" ? "Porcentaje de descuento" : "Monto de descuento"}
+                inputMode="decimal"
+                value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
+                placeholder={discountType === "percent" ? "10" : "1.50"}
+                className="w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+              />
+            )}
+          </div>
+
+          {/* Cliente */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="id-type" className="w-20 shrink-0 text-sm text-muted">Cliente</label>
+            <select
+              id="id-type"
+              value={customer.idType}
+              onChange={(e) => setCustomer({ idType: e.target.value as CustomerInput["idType"] })}
+              className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+            >
+              {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </div>
+          {customer.idType !== "consumidor_final" && (
+            <div className="grid grid-cols-2 gap-2">
+              <input aria-label="Número de identificación" placeholder={customer.idType === "ruc" ? "RUC (13 dígitos)" : customer.idType === "cedula" ? "Cédula (10 dígitos)" : "Pasaporte"} inputMode={customer.idType === "pasaporte" ? "text" : "numeric"} value={customer.idNumber ?? ""} onChange={(e) => setCustomer({ ...customer, idNumber: e.target.value })} className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+              <input aria-label="Nombre del cliente" placeholder="Nombre / Razón social" value={customer.name ?? ""} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+              <input aria-label="Correo del cliente" placeholder="Correo (opcional)" type="email" value={customer.email ?? ""} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} className="col-span-2 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+            </div>
+          )}
+
+          {/* Totales */}
+          <dl className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm tabular-nums">
+            <Row label="Subtotal" value={formatMoney(totals.subtotalCents)} />
+            {totals.discountCents > 0 && <Row label="Descuento" value={`− ${formatMoney(totals.discountCents)}`} />}
+            <Row label="Base imponible" value={formatMoney(totals.taxableCents)} />
+            <Row label={`IVA ${formatRate(ivaRateBp)}`} value={formatMoney(totals.ivaCents)} />
+            <div className="flex items-center justify-between border-t border-border pt-2 text-xl font-bold">
+              <dt>Total</dt>
+              <dd className="text-brand">{formatMoney(totals.totalCents)}</dd>
+            </div>
+          </dl>
+
+          {error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+          <button
+            type="button"
+            onClick={checkout}
+            disabled={lines.length === 0 || pending}
+            className="w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+          >
+            {pending ? "Preparando cobro…" : `Cobrar ${formatMoney(totals.totalCents)}`}
+          </button>
+        </div>
+      </aside>
+
+      {saleId !== null && (
+        <PaymentDialog
+          saleId={saleId}
+          totalCents={totals.totalCents}
+          onClose={async (paid) => {
+            if (!paid) await cancelSaleAction(saleId);
+            if (paid) reset();
+            else setSaleId(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <dt className="text-muted">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+// ───────────────────────── Cobro ─────────────────────────
+
+const METHODS = [
+  { id: "efectivo", label: "Efectivo", icon: "💵" },
+  { id: "tarjeta", label: "Tarjeta", icon: "💳" },
+  { id: "transferencia", label: "Transferencia", icon: "🏦" },
+] as const;
+
+function PaymentDialog({
+  saleId,
+  totalCents,
+  onClose,
+}: {
+  saleId: number;
+  totalCents: number;
+  onClose: (paid: boolean) => void;
+}) {
+  const [method, setMethod] = useState<(typeof METHODS)[number]["id"]>("efectivo");
+  const [received, setReceived] = useState("");
+  const [last4, setLast4] = useState("");
+  const [brand, setBrand] = useState("Visa");
+  const [reference, setReference] = useState("");
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [done, setDone] = useState<{ invoiceId: number; invoiceNumber: number; changeCents?: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const receivedCents = parseMoneyToCents(received || "0") ?? 0;
+  const change = receivedCents - totalCents;
+  const quick = [...new Set([totalCents, Math.ceil(totalCents / 100) * 100, 500, 1000, 2000].filter((v) => v >= totalCents))].slice(0, 4);
+
+  function pay() {
+    setError(null);
+    let payment: PaymentInput;
+    if (method === "efectivo") {
+      const c = parseMoneyToCents(received);
+      if (c === null) return setError("Ingresa el monto recibido (ej. 10.00).");
+      payment = { method, receivedCents: c };
+    } else if (method === "tarjeta") payment = { method, cardLast4: last4, cardBrand: brand };
+    else payment = { method, reference };
+
+    startTransition(async () => {
+      const res = await payAction(saleId, payment);
+      const label = METHODS.find((m) => m.id === method)!.label;
+      setAttempts((a) => [...a, { method: label, ok: res.ok, message: res.message }]);
+      if (res.ok) setDone({ invoiceId: res.invoiceId, invoiceNumber: res.invoiceNumber, changeCents: res.changeCents });
+    });
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+      <div className="animate-fade-up max-h-[95dvh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:max-w-md sm:rounded-3xl">
+        {done ? (
+          <div className="text-center">
+            <div className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-500/15 text-4xl animate-pop">✅</div>
+            <h2 id="pay-title" className="mt-4 text-2xl font-bold">¡Venta cobrada!</h2>
+            <p className="mt-1 text-muted">Factura N.º {formatInvoiceNumber(done.invoiceNumber)}</p>
+            {done.changeCents !== undefined && done.changeCents > 0 && (
+              <p className="mt-4 rounded-2xl bg-brand-3/40 p-4 text-lg">
+                Vuelto: <strong className="text-2xl tabular-nums">{formatMoney(done.changeCents)}</strong>
+              </p>
+            )}
+            <div className="mt-6 grid gap-2">
+              <Link href={`/panel/facturas/${done.invoiceId}?imprimir=1`} className="rounded-xl border border-border py-3 font-semibold hover:border-brand hover:text-brand">
+                🧾 Ver e imprimir factura
+              </Link>
+              <button type="button" autoFocus onClick={() => onClose(true)} className="rounded-xl bg-brand py-3 font-bold text-white shadow-lg shadow-brand/30">
+                Nueva venta
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 id="pay-title" className="text-xl font-bold">Cobrar venta #{saleId}</h2>
+                <p className="text-3xl font-bold text-brand tabular-nums">{formatMoney(totalCents)}</p>
+              </div>
+              <button type="button" onClick={() => onClose(false)} className="rounded-lg px-2 py-1 text-sm text-muted hover:text-red-500" disabled={pending}>
+                Cancelar
+              </button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label="Forma de pago">
+              {METHODS.map((m) => (
+                <button
+                  key={m.id}
+                  role="tab"
+                  aria-selected={method === m.id}
+                  onClick={() => { setMethod(m.id); setError(null); }}
+                  className={`rounded-xl border py-3 text-sm font-semibold transition active:scale-95 ${method === m.id ? "border-brand bg-brand/10 text-brand" : "border-border"}`}
+                >
+                  <span className="block text-2xl">{m.icon}</span>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 space-y-3">
+              {method === "efectivo" && (
+                <>
+                  <label className="block text-sm font-medium" htmlFor="received">Monto recibido</label>
+                  <input id="received" inputMode="decimal" autoFocus value={received} onChange={(e) => setReceived(e.target.value)} placeholder="0.00" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-2xl font-bold tabular-nums outline-none focus:border-brand" />
+                  <div className="flex flex-wrap gap-2">
+                    {quick.map((v) => (
+                      <button key={v} type="button" onClick={() => setReceived((v / 100).toFixed(2))} className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
+                        {v === totalCents ? "Exacto" : formatMoney(v)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className={`rounded-xl p-3 text-center font-semibold tabular-nums ${received === "" ? "bg-surface-2 text-muted" : change >= 0 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-red-500/10 text-red-600"}`}>
+                    {received === "" ? "Ingresa el monto para calcular el vuelto" : change >= 0 ? `Vuelto: ${formatMoney(change)}` : `Faltan ${formatMoney(-change)}`}
+                  </p>
+                </>
+              )}
+              {method === "tarjeta" && (
+                <>
+                  <p className="rounded-xl bg-surface-2 p-3 text-xs text-muted">
+                    Simulación: no se ingresan datos reales. Usa los últimos 4 dígitos de una tarjeta de prueba.
+                    <br />Terminada en <strong>0000</strong> → fondos insuficientes · <strong>1111</strong> → bloqueada · otra → aprobada.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[["4242", "✓ Aprobada"], ["0000", "✗ Sin fondos"], ["1111", "✗ Bloqueada"]].map(([d, l]) => (
+                      <button key={d} type="button" onClick={() => setLast4(d)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:border-brand hover:text-brand">
+                        •••• {d} <span className="text-muted">{l}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto] gap-2">
+                    <input aria-label="Últimos 4 dígitos" inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} placeholder="Últimos 4 dígitos" className="rounded-xl border border-border bg-background px-4 py-3 text-lg tracking-[0.3em] tabular-nums outline-none focus:border-brand" />
+                    <select aria-label="Marca" value={brand} onChange={(e) => setBrand(e.target.value)} className="rounded-xl border border-border bg-background px-3">
+                      <option>Visa</option><option>Mastercard</option><option>Diners</option>
+                    </select>
+                  </div>
+                </>
+              )}
+              {method === "transferencia" && (
+                <>
+                  <label className="block text-sm font-medium" htmlFor="ref">Número de referencia</label>
+                  <div className="flex gap-2">
+                    <input id="ref" value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} placeholder="Ej. TRX123456" className="w-full rounded-xl border border-border bg-background px-4 py-3 font-mono outline-none focus:border-brand" />
+                    <button type="button" onClick={() => setReference(`TRX${Date.now().toString().slice(-8)}`)} className="shrink-0 rounded-xl border border-border px-3 text-sm hover:border-brand hover:text-brand">
+                      Generar
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted">Simulación: una referencia ya usada en otro pago se rechaza.</p>
+                </>
+              )}
+            </div>
+
+            {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600">{error}</p>}
+
+            {attempts.length > 0 && (
+              <ul className="mt-4 space-y-1" aria-live="polite" aria-label="Intentos de pago">
+                {attempts.map((a, i) => (
+                  <li key={i} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${a.ok ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-red-500/10 text-red-600 dark:text-red-400"}`}>
+                    <span>{a.ok ? "✓" : "✗"}</span>
+                    <span className="font-medium">{a.method}:</span> {a.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <button
+              type="button"
+              onClick={pay}
+              disabled={pending}
+              className="mt-5 w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+            >
+              {pending ? "Procesando pago…" : attempts.some((a) => !a.ok) ? "Reintentar pago" : "Confirmar pago"}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
