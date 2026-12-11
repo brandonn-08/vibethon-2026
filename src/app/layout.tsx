@@ -2,7 +2,15 @@ import type { Metadata, Viewport } from "next";
 // Fuentes Geist empaquetadas en npm (next/font/local): el build no necesita internet.
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import localFont from "next/font/local";
 import "./globals.css";
+
+// Serif de alto contraste parecida a la de los títulos del manual de marca (licencia OFL).
+const gloock = localFont({
+  src: "../fonts/Gloock-Regular.ttf",
+  variable: "--font-gloock",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -15,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e4157a",
+  themeColor: "#e81f76",
 };
 
 // Aplica el tema guardado antes de pintar (evita el "parpadeo" claro → oscuro).
@@ -26,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${gloock.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
