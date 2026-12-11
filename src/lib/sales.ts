@@ -1,6 +1,7 @@
 import "server-only";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
+  categories,
   customers,
   db,
   invoices,
@@ -14,6 +15,7 @@ import {
   type PaymentMethod,
 } from "@/db";
 import type { SessionUser } from "./auth";
+import { type LoyaltyStatus, loyaltyFrom, rewardCentsFor } from "./loyalty-rules";
 import { computeTotals, type Discount, formatMoney } from "./money";
 import { getIvaRateBp } from "./settings";
 
@@ -51,10 +53,38 @@ export type SaleInput = {
   items: { productId: number; quantity: number }[];
   discount: Discount;
   customer: CustomerInput;
+  /** Canjear el premio de fidelidad (un helado gratis) en esta venta. */
+  redeemReward?: boolean;
 };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbOrTx = typeof db | Tx;
+
+// ───────────────────────── Programa de puntos ─────────────────────────
+
+/** Compras pagadas y premios canjeados de un cliente (las ventas anuladas no cuentan). */
+async function loyaltyOf(q: DbOrTx, customerId: number, excludeSaleId = 0): Promise<LoyaltyStatus> {
+  const [r] = await q
+    .select({
+      purchases: sql<number>`count(*)`,
+      redeemed: sql<number>`coalesce(sum(case when ${sales.rewardCents} > 0 then 1 else 0 end), 0)`,
+    })
+    .from(sales)
+    .where(and(eq(sales.customerId, customerId), eq(sales.status, "pagada"), ne(sales.id, excludeSaleId)));
+  return loyaltyFrom(Number(r?.purchases ?? 0), Number(r?.redeemed ?? 0));
+}
+
+/** Estado de puntos por número de identificación (para el POS). */
+export async function loyaltyByIdNumber(idNumber: string) {
+  const id = idNumber.trim();
+  if (!id) return null;
+  const [c] = await db.select().from(customers).where(eq(customers.idNumber, id)).limit(1);
+  if (!c) return { customer: null, ...loyaltyFrom(0, 0) };
+  return {
+    customer: { idType: c.idType, name: c.name, email: c.email, address: c.address },
+    ...(await loyaltyOf(db, c.id)),
+  };
+}
 
 /** Insumos que consume una lista de (producto, cantidad), agregados por insumo. */
 async function suppliesNeeded(q: DbOrTx, lines: { productId: number; quantity: number }[]) {
@@ -120,20 +150,34 @@ export async function createPendingSale(user: SessionUser, input: SaleInput): Pr
 
   // Precios SIEMPRE desde la base (nunca del cliente).
   const rows = await db
-    .select({ id: products.id, name: products.name, price: products.priceCents, active: products.active })
+    .select({ id: products.id, name: products.name, price: products.priceCents, active: products.active, kind: categories.kind })
     .from(products)
+    .innerJoin(categories, eq(categories.id, products.categoryId))
     .where(inArray(products.id, [...qty.keys()]));
   const byId = new Map(rows.map((r) => [r.id, r]));
   const lines = [...qty].map(([productId, quantity]) => {
     const p = byId.get(productId);
     if (!p || !p.active) throw new SaleError("Un producto del pedido ya no está disponible.");
-    return { productId, quantity, name: p.name, unitPriceCents: p.price };
+    return { productId, quantity, name: p.name, unitPriceCents: p.price, kind: p.kind };
   });
 
   await assertStock(db, await suppliesNeeded(db, lines));
 
   const customer = normalizeCustomer(input.customer);
-  const totals = computeTotals(lines, input.discount, await getIvaRateBp());
+
+  // Premio de fidelidad: un helado gratis = descuento por el helado más caro del pedido.
+  let rewardCents = 0;
+  let discount = input.discount;
+  if (input.redeemReward) {
+    if (!customer) throw new SaleError("El premio se canjea con la cédula, RUC o pasaporte del cliente.");
+    if (discount.type !== "none") throw new SaleError("El premio no se combina con otro descuento.");
+    const status = await loyaltyByIdNumber(customer.idNumber);
+    if (!status || status.available < 1) throw new SaleError("Este cliente aún no tiene un helado gratis.");
+    rewardCents = rewardCentsFor(lines);
+    if (rewardCents === 0) throw new SaleError("Agrega una copa, cono o bola para canjear el helado gratis.");
+    discount = { type: "amount", cents: rewardCents };
+  }
+  const totals = computeTotals(lines, discount, await getIvaRateBp());
 
   return db.transaction(async (tx) => {
     let customerId: number | null = null;
@@ -150,7 +194,7 @@ export async function createPendingSale(user: SessionUser, input: SaleInput): Pr
     }
     const [sale] = await tx
       .insert(sales)
-      .values({ userId: user.id, customerId, status: "pendiente", ...totals })
+      .values({ userId: user.id, customerId, status: "pendiente", rewardCents, ...totals })
       .returning({ id: sales.id });
     await tx.insert(saleItems).values(
       lines.map((l) => ({
@@ -249,6 +293,14 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
         .where(and(eq(sales.id, saleId), eq(sales.status, "pendiente")))
         .returning({ id: sales.id });
       if (closed.length === 0) throw new SaleError("Esta venta ya fue cobrada.");
+
+      // 1b) Canje de premio: se vuelve a validar DENTRO de la transacción, para que
+      //     dos ventas pendientes no usen el mismo helado gratis.
+      if (sale.rewardCents > 0) {
+        if (!sale.customerId) throw new SaleError("El premio necesita un cliente identificado.");
+        if ((await loyaltyOf(tx, sale.customerId, saleId)).available < 1)
+          throw new SaleError("El helado gratis de este cliente ya fue canjeado. No se cobró.");
+      }
 
       // 2) Pago aprobado.
       const [pay] = await tx

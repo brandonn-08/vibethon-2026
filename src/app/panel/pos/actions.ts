@@ -7,6 +7,7 @@ import {
   attemptPayment,
   cancelSale,
   createPendingSale,
+  loyaltyByIdNumber,
   type CustomerInput,
   type PaymentInput,
   type PaymentResult,
@@ -25,6 +26,7 @@ export async function startSaleAction(input: {
   items: { productId: number; quantity: number }[];
   discount: Discount;
   customer: CustomerInput;
+  redeemReward?: boolean;
 }): Promise<{ ok: true; saleId: number } | Fail> {
   try {
     const user = await assertUser();
@@ -53,5 +55,17 @@ export async function cancelSaleAction(saleId: number): Promise<{ ok: boolean }>
     return { ok: true };
   } catch {
     return { ok: false };
+  }
+}
+
+/** Programa de puntos: compras del cliente y premios disponibles (solo lectura). */
+export async function loyaltyLookupAction(idNumber: string) {
+  try {
+    await assertUser();
+    const id = String(idNumber ?? "").trim();
+    if (!/^[A-Za-z0-9]{5,20}$/.test(id)) return null;
+    return await loyaltyByIdNumber(id);
+  } catch {
+    return null;
   }
 }

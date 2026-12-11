@@ -192,6 +192,9 @@ export const sales = sqliteTable(
     customerId: integer("customer_id").references(() => customers.id),
     subtotalCents: integer("subtotal_cents").notNull(), // suma de líneas, antes de descuento
     discountCents: integer("discount_cents").notNull().default(0),
+    // Parte del descuento que es el premio de fidelidad ("cada 10 compras, un helado gratis").
+    // > 0 marca la venta como canje: así un premio no se usa dos veces.
+    rewardCents: integer("reward_cents").notNull().default(0),
     taxableCents: integer("taxable_cents").notNull(), // subtotal - descuento
     ivaRateBp: integer("iva_rate_bp").notNull(), // IVA en puntos básicos: 1500 = 15 %
     ivaCents: integer("iva_cents").notNull(),
@@ -203,6 +206,7 @@ export const sales = sqliteTable(
   },
   (t) => [
     index("sales_status_paid_idx").on(t.status, t.paidAt),
+    index("sales_customer_idx").on(t.customerId, t.status),
     check("sales_total_ok", sql`${t.totalCents} = ${t.taxableCents} + ${t.ivaCents}`),
     check("sales_taxable_ok", sql`${t.taxableCents} = ${t.subtotalCents} - ${t.discountCents}`),
   ],

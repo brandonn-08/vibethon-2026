@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { type BuilderLine, IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
 import type { PosProduct } from "@/lib/catalog";
@@ -13,8 +13,11 @@ import {
   formatRate,
   parseMoneyToCents,
 } from "@/lib/money";
+import { LOYALTY_EVERY, rewardCentsFor } from "@/lib/loyalty-rules";
 import type { CustomerInput, PaymentInput } from "@/lib/sales";
-import { cancelSaleAction, payAction, startSaleAction } from "./actions";
+import { cancelSaleAction, loyaltyLookupAction, payAction, startSaleAction } from "./actions";
+
+type Loyalty = NonNullable<Awaited<ReturnType<typeof loyaltyLookupAction>>> & { idNumber: string };
 
 type Line = { product: PosProduct; quantity: number };
 type Attempt = { method: string; ok: boolean; message: string };
@@ -46,6 +49,34 @@ export function PosClient({
   const [saleId, setSaleId] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
+  const [redeem, setRedeem] = useState(false);
+
+  // Programa de puntos: al escribir una identificación completa, consulta sus compras.
+  const idNumber = customer.idType === "consumidor_final" ? "" : (customer.idNumber ?? "").trim();
+  const idComplete =
+    (customer.idType === "cedula" && /^\d{10}$/.test(idNumber)) ||
+    (customer.idType === "ruc" && /^\d{13}$/.test(idNumber)) ||
+    (customer.idType === "pasaporte" && /^[A-Za-z0-9]{5,20}$/.test(idNumber));
+  useEffect(() => {
+    if (!idComplete) return;
+    let alive = true;
+    const t = setTimeout(async () => {
+      const res = await loyaltyLookupAction(idNumber);
+      if (!alive || !res) return;
+      setLoyalty({ ...res, idNumber });
+      // Cliente conocido: completa sus datos si el cajero aún no los escribió.
+      if (res.customer) {
+        const known = res.customer;
+        setCustomer((c) => (c.idNumber?.trim() === idNumber && !c.name ? { ...c, name: known.name, email: known.email ?? c.email } : c));
+      }
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [idComplete, idNumber]);
+  const loyaltyNow = idComplete && loyalty?.idNumber === idNumber ? loyalty : null;
   const [pending, startTransition] = useTransition();
 
   // El carrito siempre usa el precio ACTUAL que llega del servidor.
@@ -60,9 +91,15 @@ export function PosClient({
     return { type: "none" };
   }, [discountType, discountValue]);
 
+  // Helado gratis: descuento por UNA unidad del helado más caro (misma regla que el servidor).
+  const rewardCents =
+    redeem && loyaltyNow && loyaltyNow.available > 0
+      ? rewardCentsFor(lines.map((l) => ({ unitPriceCents: l.product.priceCents, kind: l.product.categoryKind })))
+      : 0;
+  const appliedDiscount: Discount = rewardCents > 0 ? { type: "amount", cents: rewardCents } : discount;
   const totals = computeTotals(
     lines.map((l) => ({ unitPriceCents: l.product.priceCents, quantity: l.quantity })),
-    discount,
+    appliedDiscount,
     ivaRateBp,
   );
   const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
@@ -127,6 +164,8 @@ export function PosClient({
     setDiscountType("none");
     setDiscountValue("");
     setCustomer({ idType: "consumidor_final" });
+    setLoyalty(null);
+    setRedeem(false);
     setSaleId(null);
     setError(null);
   }
@@ -136,8 +175,9 @@ export function PosClient({
     startTransition(async () => {
       const res = await startSaleAction({
         items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
-        discount,
+        discount: rewardCents > 0 ? { type: "none" } : discount,
         customer,
+        redeemReward: rewardCents > 0,
       });
       if (res.ok) {
         setSaleId(res.saleId);
@@ -305,6 +345,8 @@ export function PosClient({
             <select
               id="disc-type"
               value={discountType}
+              disabled={rewardCents > 0}
+              title={rewardCents > 0 ? "El helado gratis no se combina con otro descuento" : undefined}
               onChange={(e) => { setDiscountType(e.target.value as Discount["type"]); setDiscountValue(""); }}
               className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
             >
@@ -330,7 +372,7 @@ export function PosClient({
             <select
               id="id-type"
               value={customer.idType}
-              onChange={(e) => setCustomer({ idType: e.target.value as CustomerInput["idType"] })}
+              onChange={(e) => { setCustomer({ idType: e.target.value as CustomerInput["idType"] }); setRedeem(false); }}
               className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
             >
               {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
@@ -344,10 +386,42 @@ export function PosClient({
             </div>
           )}
 
+          {/* Programa de puntos */}
+          {loyaltyNow && (
+            <div className="animate-fade-up rounded-xl border border-brand-3 bg-brand-3/15 p-3 text-sm" aria-live="polite">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold">
+                  {loyaltyNow.customer ? "⭐ Cliente frecuente" : "⭐ Cliente nuevo"}
+                </p>
+                <p className="text-xs text-muted tabular-nums">{loyaltyNow.purchases} compra{loyaltyNow.purchases === 1 ? "" : "s"}</p>
+              </div>
+              <div className="mt-2 flex gap-1" role="img" aria-label={`${loyaltyNow.progress} de ${LOYALTY_EVERY} compras hacia el próximo helado gratis`}>
+                {Array.from({ length: LOYALTY_EVERY }, (_, i) => (
+                  <span key={i} className={`h-2 flex-1 rounded-full ${i < loyaltyNow.progress || (loyaltyNow.available > 0 && loyaltyNow.progress === 0) ? "bg-brand" : "bg-border"}`} />
+                ))}
+              </div>
+              {loyaltyNow.available > 0 ? (
+                <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-surface px-3 font-semibold">
+                  <input type="checkbox" checked={redeem} onChange={(e) => setRedeem(e.target.checked)} className="size-5 accent-brand" />
+                  🎁 Canjear helado gratis ({loyaltyNow.available} disponible{loyaltyNow.available === 1 ? "" : "s"})
+                </label>
+              ) : (
+                <p className="mt-1 text-xs text-muted">
+                  Faltan {LOYALTY_EVERY - loyaltyNow.progress} compra{LOYALTY_EVERY - loyaltyNow.progress === 1 ? "" : "s"} para un helado gratis.
+                </p>
+              )}
+              {redeem && loyaltyNow.available > 0 && rewardCents === 0 && (
+                <p className="mt-1 text-xs text-cherry">Agrega una copa, cono o bola para canjear el premio.</p>
+              )}
+            </div>
+          )}
+
           {/* Totales */}
           <dl className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm tabular-nums">
             <Row label="Subtotal" value={formatMoney(totals.subtotalCents)} />
-            {totals.discountCents > 0 && <Row label="Descuento" value={`− ${formatMoney(totals.discountCents)}`} />}
+            {totals.discountCents > 0 && (
+              <Row label={rewardCents > 0 ? "🎁 Helado gratis" : "Descuento"} value={`− ${formatMoney(totals.discountCents)}`} />
+            )}
             <Row label="Base imponible" value={formatMoney(totals.taxableCents)} />
             <Row label={`IVA ${formatRate(ivaRateBp)}`} value={formatMoney(totals.ivaCents)} />
             <div className="flex items-center justify-between border-t border-border pt-2 text-xl font-bold">

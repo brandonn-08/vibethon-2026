@@ -141,6 +141,16 @@
 - **Qué hacer:** agregar una sección corta «Constructor de helado» (qué hace, dónde está: POS y portada) y explicar el modelo: los envases son productos de la categoría `Arma tu helado` (kind `base`) y cada bola descuenta solo su sabor, así el inventario baja exactamente lo elegido. Agregar `base` donde el README enumere los tipos de categoría.
 - **Cómo verificar:** vista previa de Markdown.
 
+### T-15 · Puntos visibles en la factura y en el README
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/app/panel/facturas/[id]/page.tsx`, `README.md`.
+- **Qué hacer:**
+  1. En el detalle de la factura, si la venta tiene `sales.rewardCents > 0`, mostrar bajo la fila de descuento: «🎁 Incluye helado gratis (programa de puntos): − $X». Leer `rewardCents` con el join a `sales` que ya existe o con una consulta por `invoices.saleId`. No cambiar los totales (el premio ya está dentro de `discountCents`).
+  2. README: sección «Programa de puntos» (regla, cómo se canjea en el POS, clienta demo cédula `1002003004`, comando `npm run db:demo-loyalty`) y agregar `reward_cents` (y `kitchen_status`) a la tabla `sales` del diagrama Mermaid.
+- **Cómo verificar:** `npm run build`; abrir `/panel/facturas/14` y ver la línea del premio.
+
 ### T-13 · POS táctil para tablet (anexo, UI)
 - **Estado:** [ ]
 - **Asignada a:** Codex
@@ -155,7 +165,7 @@
 - [x] T-08 Producción verificada: `/api/health` con Turso conectado, imágenes servidas desde Vercel Blob y último commit desplegado. Venta completa probada en local contra Turso (misma base): pago efectivo con vuelto, factura n.º 2 sin saltos, 5 insumos descontados.
 - T-09 Extras del anexo repartidos en T-10..T-13 (Codex). Claude se queda con **constructor de helado** y **programa de puntos** (tocan la venta).
 - [x] **Constructor de helado** (`src/components/ice-cream-builder.tsx`): 3 pasos (envase → hasta 3 bolas → toppings), precio con IVA en vivo e ilustración SVG que se arma. En el POS (botón «🍦 Arma tu helado») agrega líneas reales al pedido; en la portada (`#arma-tu-helado`) arma un pedido por WhatsApp. Datos: categoría nueva `Arma tu helado` (kind `base`) con «Base: vaso» $0, «Base: cono de galleta» $0,30 y «Base: copa con crema y wafer» $0,80; las bolas ya **no** descuentan vaso (el envase es su propia línea). La portada oculta la categoría `base` del menú. Probado: copa + 2 bolas de mora → descuenta vaso, crema, wafer y 160 g de mora.
-- Programa de puntos: pendiente (Claude).
+- [x] **Programa de puntos** («cada 10 compras, un helado gratis»): cuentan las ventas `pagada` del cliente identificado (cédula/RUC/pasaporte; las anuladas no cuentan). Premio = 1 unidad del helado más caro del pedido (kinds `copa`, `cono`, `sabor`), como descuento; no se combina con otro descuento. `sales.reward_cents > 0` marca el canje y se revalida DENTRO de la transacción del cobro (dos ventas pendientes no usan el mismo premio). Reglas compartidas en `src/lib/loyalty-rules.ts`; consultas en `src/lib/sales.ts` (`loyaltyByIdNumber`). En el POS, al escribir la identificación aparece la tarjeta de puntos (autocompleta el nombre del cliente conocido) con «🎁 Canjear». **Clienta demo:** cédula `1002003004` (`npm run db:demo-loyalty` la recrea con 10 compras reales tras un `db:seed`). Probado: canje → factura 14 por $0,35 (Copa Amor gratis) y un segundo canje queda bloqueado.
 
 ---
 
@@ -183,6 +193,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - La caja y el servicio de ventas respetan el 0 % configurado. La portada aún usa `Number(settings.iva_rate_bp) || 1500` en `src/app/page.tsx`, por lo que muestra precios con IVA del 15 % en ese caso. Revisar la lectura de la tarifa en la portada para que respete el 0 %.
 
 ### 11 dic · ⚠️ No usar `npm run db:push`
+- Ya aplicado también: `sales.reward_cents` (default 0) e índice `sales_customer_idx`.
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
@@ -198,6 +209,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
 - 2026-12-11 · Claude · T-08 producción verificada; esquema: estado de cocina en `sales`; tareas T-10..T-13 para Codex.
 - 2026-12-11 · Claude · Constructor de helado en POS y portada; categoría `base` y recetas de bolas sin vaso (aplicado en Turso y en el seed).
+- 2026-12-11 · Claude · Programa de puntos con canje validado dentro de la transacción del cobro; clienta demo con 10 compras reales; tarea T-15 para Codex.
 
 ---
 
