@@ -1,0 +1,384 @@
+import "server-only";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import {
+  customers,
+  db,
+  invoices,
+  payments,
+  products,
+  recipeItems,
+  saleItems,
+  sales,
+  stockMovements,
+  supplies,
+  type PaymentMethod,
+} from "@/db";
+import type { SessionUser } from "./auth";
+import { computeTotals, type Discount, formatMoney } from "./money";
+import { getIvaRateBp } from "./settings";
+
+/*
+ * Flujo de venta (regla central: "se guarda completa o no se guarda"):
+ *
+ *  1. createPendingSale  → sale (pendiente) + sale_items, con precios leídos de la base.
+ *  2. attemptPayment     → cada intento se guarda en `payments`.
+ *       - Rechazado: solo se guarda el intento; la venta sigue pendiente (no se cierra).
+ *       - Aprobado: UNA transacción hace todo o nada:
+ *           pago aprobado + descuento de insumos (UPDATE ... WHERE stock >= n)
+ *           + movimientos + factura con número secuencial + venta "pagada".
+ *         Si algo falla (p. ej. falta stock), ROLLBACK: no queda pago aprobado,
+ *         ni factura, ni stock descontado.
+ *  3. voidInvoice        → factura anulada + venta anulada + stock devuelto (transacción).
+ */
+
+export class SaleError extends Error {}
+
+export const CONSUMIDOR_FINAL = {
+  idType: "consumidor_final" as const,
+  idNumber: "9999999999999",
+  name: "CONSUMIDOR FINAL",
+};
+
+export type CustomerInput = {
+  idType: "consumidor_final" | "cedula" | "ruc" | "pasaporte";
+  idNumber?: string;
+  name?: string;
+  email?: string;
+  address?: string;
+};
+
+export type SaleInput = {
+  items: { productId: number; quantity: number }[];
+  discount: Discount;
+  customer: CustomerInput;
+};
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type DbOrTx = typeof db | Tx;
+
+/** Insumos que consume una lista de (producto, cantidad), agregados por insumo. */
+async function suppliesNeeded(q: DbOrTx, lines: { productId: number; quantity: number }[]) {
+  const ids = [...new Set(lines.map((l) => l.productId))];
+  if (ids.length === 0) return new Map<number, number>();
+  const recipe = await q
+    .select({ productId: recipeItems.productId, supplyId: recipeItems.supplyId, qty: recipeItems.quantity })
+    .from(recipeItems)
+    .where(inArray(recipeItems.productId, ids));
+  const need = new Map<number, number>();
+  for (const line of lines) {
+    for (const r of recipe) {
+      if (r.productId === line.productId) {
+        need.set(r.supplyId, (need.get(r.supplyId) ?? 0) + r.qty * line.quantity);
+      }
+    }
+  }
+  return need;
+}
+
+/** Lanza SaleError si algún insumo no alcanza. */
+async function assertStock(q: DbOrTx, need: Map<number, number>) {
+  if (need.size === 0) return;
+  const rows = await q
+    .select({ id: supplies.id, name: supplies.name, stock: supplies.stock, unit: supplies.unit })
+    .from(supplies)
+    .where(inArray(supplies.id, [...need.keys()]));
+  const missing = rows
+    .filter((s) => s.stock < (need.get(s.id) ?? 0))
+    .map((s) => `${s.name} (hay ${s.stock} ${s.unit}, se necesitan ${need.get(s.id)})`);
+  if (missing.length) throw new SaleError(`Stock insuficiente: ${missing.join(", ")}`);
+}
+
+function normalizeCustomer(c: CustomerInput) {
+  if (c.idType === "consumidor_final") return null;
+  const idNumber = (c.idNumber ?? "").trim();
+  const name = (c.name ?? "").trim();
+  if (!name) throw new SaleError("Escribe el nombre del cliente.");
+  if (c.idType === "cedula" && !/^\d{10}$/.test(idNumber))
+    throw new SaleError("La cédula debe tener 10 dígitos.");
+  if (c.idType === "ruc" && !/^\d{13}$/.test(idNumber))
+    throw new SaleError("El RUC debe tener 13 dígitos.");
+  if (c.idType === "pasaporte" && !/^[A-Za-z0-9]{5,20}$/.test(idNumber))
+    throw new SaleError("Pasaporte no válido.");
+  return {
+    idType: c.idType,
+    idNumber,
+    name: name.slice(0, 120),
+    email: c.email?.trim().slice(0, 120) || null,
+    address: c.address?.trim().slice(0, 200) || null,
+  };
+}
+
+export async function createPendingSale(user: SessionUser, input: SaleInput): Promise<number> {
+  // Agrupa por producto y valida cantidades.
+  const qty = new Map<number, number>();
+  for (const it of input.items) {
+    const q = Math.trunc(Number(it.quantity));
+    if (!Number.isInteger(it.productId) || q <= 0 || q > 99) throw new SaleError("Cantidad no válida.");
+    qty.set(it.productId, (qty.get(it.productId) ?? 0) + q);
+  }
+  if (qty.size === 0) throw new SaleError("El pedido está vacío.");
+
+  // Precios SIEMPRE desde la base (nunca del cliente).
+  const rows = await db
+    .select({ id: products.id, name: products.name, price: products.priceCents, active: products.active })
+    .from(products)
+    .where(inArray(products.id, [...qty.keys()]));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const lines = [...qty].map(([productId, quantity]) => {
+    const p = byId.get(productId);
+    if (!p || !p.active) throw new SaleError("Un producto del pedido ya no está disponible.");
+    return { productId, quantity, name: p.name, unitPriceCents: p.price };
+  });
+
+  await assertStock(db, await suppliesNeeded(db, lines));
+
+  const customer = normalizeCustomer(input.customer);
+  const totals = computeTotals(lines, input.discount, await getIvaRateBp());
+
+  return db.transaction(async (tx) => {
+    let customerId: number | null = null;
+    if (customer) {
+      const [c] = await tx
+        .insert(customers)
+        .values(customer)
+        .onConflictDoUpdate({
+          target: customers.idNumber,
+          set: { name: customer.name, email: customer.email, address: customer.address, idType: customer.idType },
+        })
+        .returning({ id: customers.id });
+      customerId = c.id;
+    }
+    const [sale] = await tx
+      .insert(sales)
+      .values({ userId: user.id, customerId, status: "pendiente", ...totals })
+      .returning({ id: sales.id });
+    await tx.insert(saleItems).values(
+      lines.map((l) => ({
+        saleId: sale.id,
+        productId: l.productId,
+        productName: l.name,
+        unitPriceCents: l.unitPriceCents,
+        quantity: l.quantity,
+        lineTotalCents: l.unitPriceCents * l.quantity,
+      })),
+    );
+    return sale.id;
+  });
+}
+
+// ───────────────────────── Pago simulado ─────────────────────────
+
+export type PaymentInput =
+  | { method: "efectivo"; receivedCents: number }
+  | { method: "tarjeta"; cardLast4: string; cardBrand?: string }
+  | { method: "transferencia"; reference: string };
+
+/** Reglas de prueba documentadas en el README. */
+export const CARD_TEST_RULES = [
+  { last4: "0000", message: "Rechazada: fondos insuficientes" },
+  { last4: "1111", message: "Rechazada: tarjeta bloqueada" },
+] as const;
+
+async function simulate(p: PaymentInput, totalCents: number) {
+  if (p.method === "efectivo") {
+    const received = Math.trunc(p.receivedCents);
+    if (!Number.isFinite(received) || received < totalCents) {
+      return {
+        approved: false,
+        message: `Efectivo insuficiente: faltan ${formatMoney(totalCents - (received || 0))}`,
+        receivedCents: received || 0,
+      };
+    }
+    return { approved: true, message: "Pago en efectivo recibido", receivedCents: received, changeCents: received - totalCents };
+  }
+  if (p.method === "tarjeta") {
+    const last4 = (p.cardLast4 ?? "").trim();
+    if (!/^\d{4}$/.test(last4)) throw new SaleError("Ingresa los últimos 4 dígitos de la tarjeta de prueba.");
+    const rule = CARD_TEST_RULES.find((r) => r.last4 === last4);
+    return rule
+      ? { approved: false, message: rule.message, cardLast4: last4 }
+      : { approved: true, message: "Aprobada (simulación)", cardLast4: last4 };
+  }
+  const reference = (p.reference ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9-]{6,24}$/.test(reference))
+    throw new SaleError("La referencia debe tener entre 6 y 24 letras o números.");
+  const [dup] = await db
+    .select({ id: payments.id })
+    .from(payments)
+    .where(and(eq(payments.method, "transferencia"), eq(payments.reference, reference), eq(payments.status, "aprobado")))
+    .limit(1);
+  return dup
+    ? { approved: false, message: "Rechazada: la referencia ya fue usada en otro pago", reference }
+    : { approved: true, message: "Transferencia verificada (simulación)", reference };
+}
+
+export type PaymentResult =
+  | { ok: true; invoiceId: number; invoiceNumber: number; changeCents?: number; message: string }
+  | { ok: false; message: string };
+
+export async function attemptPayment(user: SessionUser, saleId: number, input: PaymentInput): Promise<PaymentResult> {
+  const [sale] = await db.select().from(sales).where(eq(sales.id, saleId)).limit(1);
+  if (!sale) throw new SaleError("La venta no existe.");
+  if (sale.status !== "pendiente") throw new SaleError("Esta venta ya no está pendiente de pago.");
+
+  const method: PaymentMethod = input.method;
+  const sim = await simulate(input, sale.totalCents);
+  const base = {
+    saleId,
+    method,
+    amountCents: sale.totalCents,
+    receivedCents: "receivedCents" in sim ? sim.receivedCents : null,
+    changeCents: "changeCents" in sim ? (sim.changeCents ?? null) : null,
+    cardLast4: "cardLast4" in sim ? sim.cardLast4 : null,
+    cardBrand: input.method === "tarjeta" ? (input.cardBrand?.slice(0, 20) ?? "Visa") : null,
+    reference: "reference" in sim ? sim.reference : null,
+    userId: user.id,
+  };
+
+  if (!sim.approved) {
+    await db.insert(payments).values({ ...base, status: "rechazado", message: sim.message });
+    return { ok: false, message: sim.message };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      // 1) La venta debe seguir pendiente (evita doble cobro si se pulsa dos veces).
+      const closed = await tx
+        .update(sales)
+        .set({ status: "pagada", paidAt: new Date() })
+        .where(and(eq(sales.id, saleId), eq(sales.status, "pendiente")))
+        .returning({ id: sales.id });
+      if (closed.length === 0) throw new SaleError("Esta venta ya fue cobrada.");
+
+      // 2) Pago aprobado.
+      const [pay] = await tx
+        .insert(payments)
+        .values({ ...base, status: "aprobado", message: sim.message })
+        .returning({ id: payments.id });
+
+      // 3) Descuento de insumos según receta. El WHERE stock >= n impide stock negativo
+      //    aunque dos cajas vendan a la vez; si no alcanza, se revierte todo.
+      const items = await tx
+        .select({ productId: saleItems.productId, quantity: saleItems.quantity })
+        .from(saleItems)
+        .where(eq(saleItems.saleId, saleId));
+      const need = await suppliesNeeded(tx, items);
+      for (const [supplyId, n] of need) {
+        const upd = await tx
+          .update(supplies)
+          .set({ stock: sql`${supplies.stock} - ${n}` })
+          .where(and(eq(supplies.id, supplyId), gte(supplies.stock, n)))
+          .returning({ stock: supplies.stock, name: supplies.name });
+        if (upd.length === 0) {
+          const [s] = await tx.select({ name: supplies.name }).from(supplies).where(eq(supplies.id, supplyId));
+          throw new SaleError(`Stock insuficiente de ${s?.name ?? "un insumo"}. No se cobró.`);
+        }
+        await tx.insert(stockMovements).values({
+          supplyId,
+          type: "venta",
+          quantity: -n,
+          stockAfter: upd[0].stock,
+          saleId,
+          userId: user.id,
+          note: `Venta #${saleId}`,
+        });
+      }
+
+      // 4) Factura con número secuencial (UNIQUE en la base: nunca se repite).
+      const [{ next }] = await tx
+        .select({ next: sql<number>`coalesce(max(${invoices.number}), 0) + 1` })
+        .from(invoices);
+      let cust: { idType: typeof CONSUMIDOR_FINAL.idType | "cedula" | "ruc" | "pasaporte"; idNumber: string; name: string; email: string | null; address: string | null } = {
+        ...CONSUMIDOR_FINAL,
+        email: null,
+        address: null,
+      };
+      if (sale.customerId) {
+        const [c] = await tx.select().from(customers).where(eq(customers.id, sale.customerId));
+        if (c) cust = { idType: c.idType, idNumber: c.idNumber, name: c.name, email: c.email, address: c.address };
+      }
+      const [inv] = await tx
+        .insert(invoices)
+        .values({
+          number: Number(next),
+          saleId,
+          paymentId: pay.id,
+          customerIdType: cust.idType,
+          customerIdNumber: cust.idNumber,
+          customerName: cust.name,
+          customerEmail: cust.email,
+          customerAddress: cust.address,
+          subtotalCents: sale.subtotalCents,
+          discountCents: sale.discountCents,
+          taxableCents: sale.taxableCents,
+          ivaRateBp: sale.ivaRateBp,
+          ivaCents: sale.ivaCents,
+          totalCents: sale.totalCents,
+          paymentMethod: method,
+          issuedBy: user.id,
+        })
+        .returning({ id: invoices.id, number: invoices.number });
+      return inv;
+    });
+    return {
+      ok: true,
+      invoiceId: result.id,
+      invoiceNumber: result.number,
+      changeCents: base.changeCents ?? undefined,
+      message: sim.message,
+    };
+  } catch (err) {
+    // Rollback hecho. Dejamos constancia del intento como rechazado (sin tocar stock ni factura).
+    const message = err instanceof SaleError ? err.message : "Error al cerrar la venta. No se cobró nada.";
+    if (!(err instanceof SaleError)) console.error(err);
+    await db.insert(payments).values({ ...base, status: "rechazado", message }).catch(() => {});
+    return { ok: false, message };
+  }
+}
+
+export async function cancelSale(saleId: number) {
+  await db
+    .update(sales)
+    .set({ status: "cancelada" })
+    .where(and(eq(sales.id, saleId), eq(sales.status, "pendiente")));
+}
+
+// ───────────────────────── Anulación ─────────────────────────
+
+export async function voidInvoice(user: SessionUser, invoiceId: number, reason: string) {
+  const why = reason.trim();
+  if (why.length < 5) throw new SaleError("Escribe el motivo de la anulación (mínimo 5 caracteres).");
+  await db.transaction(async (tx) => {
+    const [inv] = await tx
+      .update(invoices)
+      .set({ status: "anulada", voidReason: why.slice(0, 300), voidedAt: new Date(), voidedBy: user.id })
+      .where(and(eq(invoices.id, invoiceId), eq(invoices.status, "emitida")))
+      .returning({ saleId: invoices.saleId, number: invoices.number });
+    if (!inv) throw new SaleError("La factura no existe o ya está anulada.");
+
+    await tx.update(sales).set({ status: "anulada" }).where(eq(sales.id, inv.saleId));
+
+    // Devuelve exactamente lo que salió por esa venta.
+    const out = await tx
+      .select({ supplyId: stockMovements.supplyId, quantity: stockMovements.quantity })
+      .from(stockMovements)
+      .where(and(eq(stockMovements.saleId, inv.saleId), eq(stockMovements.type, "venta")));
+    for (const m of out) {
+      const back = -m.quantity;
+      const [s] = await tx
+        .update(supplies)
+        .set({ stock: sql`${supplies.stock} + ${back}` })
+        .where(eq(supplies.id, m.supplyId))
+        .returning({ stock: supplies.stock });
+      await tx.insert(stockMovements).values({
+        supplyId: m.supplyId,
+        type: "anulacion",
+        quantity: back,
+        stockAfter: s.stock,
+        saleId: inv.saleId,
+        userId: user.id,
+        note: `Anulación factura ${inv.number}: ${why.slice(0, 120)}`,
+      });
+    }
+  });
+}
