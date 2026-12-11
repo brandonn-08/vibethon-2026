@@ -23,8 +23,8 @@ export const STORE_FIELDS = {
 export const STORE_KEYS = Object.keys(STORE_FIELDS) as StoreKey[];
 
 export const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-3 py-2.5 outline-none focus:border-brand";
+  "min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 outline-none focus:border-brand";
 export const primaryClass =
-  "rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110 disabled:opacity-60";
+  "min-h-11 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110 disabled:opacity-60";
 
 export const ROLE_LABELS = { admin: "Administrador", cajero: "Cajero" } as const;

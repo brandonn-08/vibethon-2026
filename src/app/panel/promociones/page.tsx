@@ -43,7 +43,7 @@ async function PromotionList() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">Promociones</h1>
-        <Link href="/panel/promociones/nuevo" className={primaryClass}>+ Nueva promoción</Link>
+        <Link href="/panel/promociones/nuevo" className={`inline-flex items-center ${primaryClass}`}>+ Nueva promoción</Link>
       </div>
 
       {rows.length === 0 ? (
@@ -71,14 +71,14 @@ async function PromotionList() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className={`rounded-full px-2.5 py-1 font-semibold ${status === "Visible en el sitio" ? "bg-brand/10 text-brand" : "bg-surface-2 text-muted"}`}>
+                  <span className={`rounded-full px-2.5 py-1 font-semibold ${status === "Visible en el sitio" ? "bg-brand/10 text-brand dark:text-brand-3" : "bg-surface-2 text-muted"}`}>
                     {status}
                   </span>
                   {startsAt && <span className="text-muted">Desde {dateDisplay.format(startsAt)}</span>}
                   {endsAt && <span className="text-muted">Hasta {dateDisplay.format(endsAt)}</span>}
                 </div>
                 <div className="flex flex-wrap items-start gap-2 border-t border-border pt-3 text-sm">
-                  <Link href={`/panel/promociones/${id}`} aria-label={`Editar ${title}`} className={secondaryClass}>Editar</Link>
+                  <Link href={`/panel/promociones/${id}`} aria-label={`Editar ${title}`} className={`inline-flex items-center ${secondaryClass}`}>Editar</Link>
                   <TogglePromotion id={id} title={title} active={active} />
                 </div>
               </li>

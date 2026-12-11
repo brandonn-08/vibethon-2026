@@ -12,7 +12,7 @@ export default function LoginPage() {
       {/* Fondo decorativo */}
       <div aria-hidden className="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-brand/20 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-brand-3/40 blur-3xl" />
-      <ThemeToggle className="absolute top-4 right-4" />
+      <ThemeToggle className="absolute top-4 right-4 size-11!" />
 
       <div className="animate-fade-up relative w-full max-w-sm rounded-3xl border border-border bg-surface p-8 shadow-xl shadow-brand/10">
         <div className="flex flex-col items-center text-center">
@@ -26,7 +26,7 @@ export default function LoginPage() {
           <p className="mt-1">Admin: admin@rosinelda.ec · Admin2026!</p>
           <p>Cajero: cajero@rosinelda.ec · Cajero2026!</p>
         </div>
-        <Link href="/" className="mt-4 block text-center text-sm text-brand hover:underline">
+        <Link href="/" className="mt-4 flex min-h-11 items-center justify-center text-center text-sm text-brand hover:underline dark:text-brand-3">
           ← Volver al sitio
         </Link>
       </div>

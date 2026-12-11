@@ -153,7 +153,7 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
                     }`}
                   >
                     <span className="font-display text-base text-brand-2 md:text-lg dark:text-brand-3">{item.name}</span>
-                    <span className="ml-2 text-sm font-bold text-brand tabular-nums">{item.price}</span>
+                    <span className="ml-2 text-sm font-bold text-brand tabular-nums dark:text-brand-3">{item.price}</span>
                   </div>
                 </div>
               </div>
@@ -165,7 +165,7 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
 
       {/* Controles del carrusel */}
       {n > 1 && (
-        <div className="relative z-20 mt-10 flex items-center justify-center gap-4 md:mt-6">
+        <div className="relative z-20 mt-10 flex items-center justify-center gap-1 sm:gap-3 md:mt-6">
           <button
             type="button"
             onClick={() => go(-1)}
@@ -176,7 +176,7 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
               <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <div className="flex gap-1.5" role="tablist" aria-label="Elegir producto">
+          <div className="flex min-w-0 overflow-x-auto overscroll-x-contain px-1" role="tablist" aria-label="Elegir producto">
             {items.map((it, i) => (
               <button
                 key={it.id}
@@ -185,8 +185,10 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
                 aria-selected={i === active}
                 aria-label={it.name}
                 onClick={() => setActive(i)}
-                className={`h-2.5 rounded-full transition-all ${i === active ? "w-7 bg-white" : "w-2.5 bg-white/50 hover:bg-white/80"}`}
-              />
+                className="group grid size-11 shrink-0 place-items-center rounded-full"
+              >
+                <span className={`h-2.5 rounded-full transition-all ${i === active ? "w-7 bg-white" : "w-2.5 bg-white/50 group-hover:bg-white/80"}`} />
+              </button>
             ))}
           </div>
           <button

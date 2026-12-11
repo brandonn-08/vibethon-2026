@@ -47,13 +47,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
                 key={r.id}
                 href={r.id === "hoy" ? "/panel" : `/panel?rango=${r.id}`}
                 aria-current={range === r.id ? "true" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${range === r.id ? "bg-brand text-white" : "text-muted hover:text-brand"}`}
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-sm font-medium transition ${range === r.id ? "bg-brand text-white" : "text-muted hover:text-brand"}`}
               >
                 {r.label}
               </Link>
             ))}
           </nav>
-          <Link href="/panel/pos" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/30 transition hover:brightness-110">
+          <Link href="/panel/pos" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/30 transition hover:brightness-110">
             + Nueva venta
           </Link>
         </div>
@@ -207,7 +207,7 @@ async function DashboardData({ range }: { range: Range }) {
         <section className="rounded-2xl border border-border bg-surface p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Insumos con stock bajo</h2>
-            <Link href="/panel/inventario" className="text-sm text-brand hover:underline">Ver inventario →</Link>
+            <Link href="/panel/inventario" className="inline-flex min-h-11 items-center text-sm text-brand hover:underline dark:text-brand-3">Ver inventario →</Link>
           </div>
           {low.length === 0 ? (
             <Empty text="Todo el inventario está sobre el mínimo. 🎉" />
@@ -236,9 +236,9 @@ async function DashboardData({ range }: { range: Range }) {
 function Kpi({ title, value, hint, accent }: { title: string; value: string; hint: string; accent?: boolean }) {
   return (
     <div className={`rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${accent ? "border-transparent bg-brand text-white shadow-lg shadow-brand/30" : "border-border bg-surface"}`}>
-      <p className={`text-sm ${accent ? "text-white/80" : "text-muted"}`}>{title}</p>
+      <p className={`text-sm ${accent ? "text-white" : "text-muted"}`}>{title}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
-      <p className={`mt-1 text-xs ${accent ? "text-white/70" : "text-muted"}`}>{hint}</p>
+      <p className={`mt-1 text-xs ${accent ? "text-white" : "text-muted"}`}>{hint}</p>
     </div>
   );
 }

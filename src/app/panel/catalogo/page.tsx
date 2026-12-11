@@ -17,7 +17,7 @@ export default function CatalogPage({ searchParams }: PageProps<"/panel/catalogo
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Catálogo</h1>
-        <Link href="/panel/catalogo/nuevo" className={primaryClass}>+ Nuevo producto</Link>
+        <Link href="/panel/catalogo/nuevo" className={`inline-flex items-center ${primaryClass}`}>+ Nuevo producto</Link>
       </div>
       <Suspense fallback={<div className="skeleton mt-6 h-96" />}>
         <Catalog searchParams={searchParams} />
@@ -84,14 +84,14 @@ async function Catalog({ searchParams }: Pick<PageProps<"/panel/catalogo">, "sea
                   <p className="text-sm text-muted">{category}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="font-semibold tabular-nums">{formatMoney(product.priceCents)}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${product.active ? "bg-brand/10 text-brand" : "bg-surface-2 text-muted"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${product.active ? "bg-brand/10 text-brand dark:text-brand-3" : "bg-surface-2 text-muted"}`}>
                       {product.active ? "Activo" : "Inactivo"}
                     </span>
                   </div>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap items-start gap-2 border-t border-border pt-3 text-sm">
-                <Link href={`/panel/catalogo/${product.id}`} className={secondaryClass} aria-label={`Editar ${product.name}`}>Editar</Link>
+                <Link href={`/panel/catalogo/${product.id}`} className={`inline-flex items-center ${secondaryClass}`} aria-label={`Editar ${product.name}`}>Editar</Link>
                 <ToggleProduct id={product.id} name={product.name} active={product.active} />
               </div>
             </li>

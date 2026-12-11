@@ -37,11 +37,11 @@ async function Inventory() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">Inventario</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Link href="/panel/inventario/movimientos" className="rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold hover:bg-surface-2">
+          <Link href="/panel/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 py-2.5 font-semibold hover:bg-surface-2">
             Ver movimientos
           </Link>
           {admin && (
-            <Link href="/panel/inventario/nuevo" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110">
+            <Link href="/panel/inventario/nuevo" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110">
               + Nuevo insumo
             </Link>
           )}
@@ -49,13 +49,13 @@ async function Inventory() {
       </div>
 
       {admin && (
-        <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
-          <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <div className="mt-5 grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
             <h2 className="text-lg font-semibold">Ingreso de mercadería</h2>
             <MovementForm supplies={options} type="ingreso" />
           </section>
-          <details className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-            <summary className="cursor-pointer text-lg font-semibold">Ajustar stock</summary>
+          <details className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+            <summary className="min-h-11 cursor-pointer content-center text-lg font-semibold">Ajustar stock</summary>
             <MovementForm supplies={options} type="ajuste" />
           </details>
         </div>
@@ -64,7 +64,7 @@ async function Inventory() {
       {rows.length === 0 ? (
         <p className="mt-6 rounded-2xl bg-surface-2 p-8 text-center text-muted">Aún no hay insumos registrados.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-surface" tabIndex={0} role="region" aria-label="Existencias de insumos">
+        <div className="relative mt-6 max-w-full overflow-x-auto rounded-2xl border border-border bg-surface" tabIndex={0} role="region" aria-label="Existencias de insumos">
           <table className="w-full min-w-[575px] text-sm">
             <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
               <tr>
@@ -79,7 +79,7 @@ async function Inventory() {
               {rows.map(({ id, name, stock, minStock, unit, active }) => (
                 <tr key={id}>
                   <th scope="row" className="px-4 py-3 text-left font-semibold">
-                    <Link href={`/panel/inventario/movimientos?insumo=${id}`} className="hover:text-brand hover:underline">
+                    <Link href={`/panel/inventario/movimientos?insumo=${id}`} className="inline-flex min-h-11 items-center hover:underline">
                       {name}
                     </Link>
                     {!active && <span className="block text-xs font-normal text-muted">Inactivo</span>}
@@ -89,7 +89,7 @@ async function Inventory() {
                   <td className="min-w-52 px-4 py-3"><StockLevel stock={stock} minStock={minStock} unit={unit} /></td>
                   {admin && (
                     <td className="px-4 py-3">
-                      <Link href={`/panel/inventario/${id}`} aria-label={`Editar ${name}`} className="inline-block rounded-lg border border-border px-3 py-2 font-medium hover:bg-surface-2">
+                      <Link href={`/panel/inventario/${id}`} aria-label={`Editar ${name}`} className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 py-2 font-medium hover:bg-surface-2">
                         Editar
                       </Link>
                     </td>

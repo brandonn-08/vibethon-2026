@@ -68,10 +68,10 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2 self-center">
-            <ThemeToggle />
+            <ThemeToggle className="size-11!" />
             <Link
               href="/login"
-              className="hidden rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:brightness-110 sm:inline-block"
+              className="hidden min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex"
             >
               Ingresar
             </Link>
@@ -105,14 +105,14 @@ export function SiteHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú"
-          className={`absolute inset-y-0 right-0 flex w-[min(88vw,380px)] flex-col overflow-hidden rounded-l-[2.5rem] bg-brand-2 p-8 text-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1.2,.36,1)] ${
+          className={`absolute inset-y-0 right-0 flex w-[min(88vw,380px)] flex-col overflow-x-hidden overflow-y-auto overscroll-contain rounded-l-[2.5rem] bg-brand-2 p-8 text-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1.2,.36,1)] ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
         >
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="self-end rounded-full bg-white/15 p-2.5 transition hover:bg-white/25"
+            className="grid size-11 shrink-0 place-items-center self-end rounded-full bg-white/15 transition hover:bg-white/25"
             aria-label="Cerrar menú"
             tabIndex={open ? 0 : -1}
           >
@@ -140,7 +140,7 @@ export function SiteHeader() {
           <Link
             href="/login"
             tabIndex={open ? 0 : -1}
-            className="mt-auto rounded-full bg-brand py-3 text-center font-bold text-white shadow-lg"
+            className="mt-auto inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-brand py-3 text-center font-bold text-white shadow-lg"
           >
             Ingresar al sistema
           </Link>

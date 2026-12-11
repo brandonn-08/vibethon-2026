@@ -32,7 +32,7 @@ export function OrderControls({ saleId, status }: { saleId: number; status: Kitc
           </button>
         )}
       </div>
-      {state.error && <p role="alert" className="text-sm font-medium text-brand">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm font-medium text-brand dark:text-brand-3">{state.error}</p>}
     </form>
   );
 }

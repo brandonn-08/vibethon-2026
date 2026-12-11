@@ -4,9 +4,9 @@ import { useActionState, useState } from "react";
 import { addStockEntry, adjustStock, saveSupply, type InventoryState } from "./actions";
 
 const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-3 py-2.5 outline-none focus:border-brand";
+  "min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2.5 outline-none focus:border-brand";
 const buttonClass =
-  "justify-self-start rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110 disabled:opacity-60";
+  "min-h-11 justify-self-start rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:brightness-110 disabled:opacity-60";
 
 type SupplyOption = { id: number; name: string; unit: string };
 type EditableSupply = SupplyOption & { minStock: number };

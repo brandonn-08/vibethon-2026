@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Movimientos de inventario" };
 
 const MOVEMENTS = {
   ingreso: { label: "Ingreso", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
-  venta: { label: "Venta", color: "bg-brand/10 text-brand" },
+  venta: { label: "Venta", color: "bg-brand/10 text-brand dark:text-brand-3" },
   anulacion: { label: "Anulación", color: "bg-surface-2 text-muted" },
   ajuste: { label: "Ajuste", color: "bg-amber-500/15 text-amber-800 dark:text-amber-300" },
 };
@@ -25,7 +25,7 @@ const dateFormat = new Intl.DateTimeFormat("es-EC", {
 export default function StockMovementPage({ searchParams }: PageProps<"/panel/inventario/movimientos">) {
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/panel/inventario" className="text-sm font-medium text-brand hover:underline">← Inventario</Link>
+      <Link href="/panel/inventario" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline dark:text-brand-3">← Inventario</Link>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">Movimientos de inventario</h1>
       <Suspense fallback={<div className="skeleton mt-5 h-72" />}>
         <StockHistory searchParams={searchParams} />
@@ -62,12 +62,12 @@ async function StockHistory({ searchParams }: Pick<PageProps<"/panel/inventario/
       <form className="mt-5 flex flex-wrap items-end gap-3">
         <label className="grid gap-1.5 text-sm font-medium">
           Filtrar por insumo
-          <select name="insumo" defaultValue={supplyId ?? ""} className="rounded-xl border border-border bg-surface px-3 py-2.5">
+          <select name="insumo" defaultValue={supplyId ?? ""} className="min-h-11 rounded-xl border border-border bg-surface px-3 py-2.5">
             <option value="">Todos los insumos</option>
             {options.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
           </select>
         </label>
-        <button className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">Filtrar</button>
+        <button className="min-h-11 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">Filtrar</button>
       </form>
 
       {rows.length === 0 ? (
@@ -111,7 +111,7 @@ async function StockHistory({ searchParams }: Pick<PageProps<"/panel/inventario/
                     <td className="min-w-28 px-4 py-3 [overflow-wrap:anywhere] text-muted">{movement.note || "—"}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {invoice ? (
-                        <Link href={`/panel/facturas/${invoice.id}`} className="font-mono text-brand underline">
+                        <Link href={`/panel/facturas/${invoice.id}`} className="inline-flex min-h-11 items-center font-mono text-brand underline dark:text-brand-3">
                           {formatInvoiceNumber(invoice.number)}
                         </Link>
                       ) : "—"}

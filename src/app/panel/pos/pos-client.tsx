@@ -257,7 +257,7 @@ export function PosClient({
                     </div>
                     <div className="flex flex-1 flex-col p-3">
                       <span className="line-clamp-2 text-sm leading-snug font-semibold">{p.name}</span>
-                      <span className="mt-auto pt-1 text-base font-bold text-brand tabular-nums">{formatMoney(p.priceCents)}</span>
+                      <span className="mt-auto pt-1 text-base font-bold text-brand dark:text-brand-3 tabular-nums">{formatMoney(p.priceCents)}</span>
                     </div>
                   </button>
                 </li>
@@ -269,7 +269,7 @@ export function PosClient({
 
       {builderOpen && (
         <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="builder-title" onKeyDown={(e) => e.key === "Escape" && setBuilderOpen(false)}>
-          <div className="animate-fade-up max-h-[95dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-background p-5 shadow-2xl sm:rounded-3xl">
+          <div className="animate-fade-up max-h-[95dvh] w-full max-w-3xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-3xl bg-background p-4 shadow-2xl sm:rounded-3xl sm:p-5 dark:[&_.text-brand]:text-brand-3 dark:[&_.text-cherry]:text-brand-3">
             <div className="mb-4 flex items-center justify-between">
               <h2 id="builder-title" className="text-xl font-bold">🍦 Arma tu helado</h2>
               <button type="button" autoFocus onClick={() => setBuilderOpen(false)} className="min-h-11 rounded-xl border border-border px-4 text-sm">Cerrar</button>
@@ -349,7 +349,7 @@ export function PosClient({
                 disabled={rewardCents > 0}
                 title={rewardCents > 0 ? "El helado gratis no se combina con otro descuento" : undefined}
                 onChange={(e) => { setDiscountType(e.target.value as Discount["type"]); setDiscountValue(""); }}
-                className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+                className="min-h-11 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
               >
                 <option value="none">Ninguno</option>
                 <option value="percent">%</option>
@@ -362,7 +362,7 @@ export function PosClient({
                   value={discountValue}
                   onChange={(e) => setDiscountValue(e.target.value)}
                   placeholder={discountType === "percent" ? "10" : "1.50"}
-                  className="w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+                  className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
                 />
               )}
             </div>
@@ -374,7 +374,7 @@ export function PosClient({
                 id="id-type"
                 value={customer.idType}
                 onChange={(e) => { setCustomer({ idType: e.target.value as CustomerInput["idType"] }); setRedeem(false); }}
-                className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+                className="min-h-11 w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
               >
                 {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
@@ -412,7 +412,7 @@ export function PosClient({
                   </p>
                 )}
                 {redeem && loyaltyNow.available > 0 && rewardCents === 0 && (
-                  <p className="mt-1 text-xs text-cherry">Agrega una copa, cono o bola para canjear el premio.</p>
+                  <p className="mt-1 text-xs text-cherry dark:text-brand-3">Agrega una copa, cono o bola para canjear el premio.</p>
                 )}
               </div>
             )}
@@ -427,7 +427,7 @@ export function PosClient({
               <Row label={`IVA ${formatRate(ivaRateBp)}`} value={formatMoney(totals.ivaCents)} />
               <div className="flex items-center justify-between border-t border-border pt-2 text-xl font-bold">
                 <dt>Total</dt>
-                <dd className="text-brand">{formatMoney(totals.totalCents)}</dd>
+                <dd className="text-brand dark:text-brand-3">{formatMoney(totals.totalCents)}</dd>
               </div>
             </dl>
 
@@ -520,7 +520,7 @@ function PaymentDialog({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="pay-title">
-      <div className="animate-fade-up max-h-[95dvh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:max-w-md sm:rounded-3xl">
+      <div className="animate-fade-up max-h-[95dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-surface p-4 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6">
         {done ? (
           <div className="text-center">
             <div className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-500/15 text-4xl animate-pop">✅</div>
@@ -542,12 +542,12 @@ function PaymentDialog({
           </div>
         ) : (
           <>
-            <div className="flex items-start justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 id="pay-title" className="text-xl font-bold">Cobrar venta #{saleId}</h2>
-                <p className="text-3xl font-bold text-brand tabular-nums">{formatMoney(totalCents)}</p>
+                <p className="text-3xl font-bold text-brand dark:text-brand-3 tabular-nums">{formatMoney(totalCents)}</p>
               </div>
-              <button type="button" onClick={() => onClose(false)} className="rounded-lg px-2 py-1 text-sm text-muted hover:text-red-500" disabled={pending}>
+              <button type="button" onClick={() => onClose(false)} className="min-h-11 rounded-lg px-3 py-1 text-sm text-muted hover:text-red-500" disabled={pending}>
                 Cancelar
               </button>
             </div>
@@ -559,7 +559,7 @@ function PaymentDialog({
                   role="tab"
                   aria-selected={method === m.id}
                   onClick={() => { setMethod(m.id); setError(null); }}
-                  className={`rounded-xl border py-3 text-sm font-semibold transition active:scale-95 ${method === m.id ? "border-brand bg-brand/10 text-brand" : "border-border"}`}
+                  className={`rounded-xl border py-3 text-sm font-semibold transition active:scale-95 ${method === m.id ? "border-brand bg-brand/10 text-brand dark:text-brand-3" : "border-border"}`}
                 >
                   <span className="block text-2xl">{m.icon}</span>
                   {m.label}
@@ -574,7 +574,7 @@ function PaymentDialog({
                   <input id="received" inputMode="decimal" autoFocus value={received} onChange={(e) => setReceived(e.target.value)} placeholder="0.00" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-2xl font-bold tabular-nums outline-none focus:border-brand" />
                   <div className="flex flex-wrap gap-2">
                     {quick.map((v) => (
-                      <button key={v} type="button" onClick={() => setReceived((v / 100).toFixed(2))} className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
+                      <button key={v} type="button" onClick={() => setReceived((v / 100).toFixed(2))} className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
                         {v === totalCents ? "Exacto" : formatMoney(v)}
                       </button>
                     ))}
@@ -592,13 +592,13 @@ function PaymentDialog({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {[["4242", "✓ Aprobada"], ["0000", "✗ Sin fondos"], ["1111", "✗ Bloqueada"]].map(([d, l]) => (
-                      <button key={d} type="button" onClick={() => setLast4(d)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:border-brand hover:text-brand">
+                      <button key={d} type="button" onClick={() => setLast4(d)} className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-sm hover:border-brand hover:text-brand">
                         •••• {d} <span className="text-muted">{l}</span>
                       </button>
                     ))}
                   </div>
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <input aria-label="Últimos 4 dígitos" inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} placeholder="Últimos 4 dígitos" className="rounded-xl border border-border bg-background px-4 py-3 text-lg tracking-[0.3em] tabular-nums outline-none focus:border-brand" />
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                    <input aria-label="Últimos 4 dígitos" inputMode="numeric" maxLength={4} value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))} placeholder="Últimos 4 dígitos" className="min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-lg tracking-[0.3em] tabular-nums outline-none focus:border-brand" />
                     <select aria-label="Marca" value={brand} onChange={(e) => setBrand(e.target.value)} className="rounded-xl border border-border bg-background px-3">
                       <option>Visa</option><option>Mastercard</option><option>Diners</option>
                     </select>
@@ -609,8 +609,8 @@ function PaymentDialog({
                 <>
                   <label className="block text-sm font-medium" htmlFor="ref">Número de referencia</label>
                   <div className="flex gap-2">
-                    <input id="ref" value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} placeholder="Ej. TRX123456" className="w-full rounded-xl border border-border bg-background px-4 py-3 font-mono outline-none focus:border-brand" />
-                    <button type="button" onClick={() => setReference(`TRX${Date.now().toString().slice(-8)}`)} className="shrink-0 rounded-xl border border-border px-3 text-sm hover:border-brand hover:text-brand">
+                    <input id="ref" value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} placeholder="Ej. TRX123456" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 font-mono outline-none focus:border-brand" />
+                  <button type="button" onClick={() => setReference(`TRX${Date.now().toString().slice(-8)}`)} className="min-h-11 shrink-0 rounded-xl border border-border px-3 text-sm hover:border-brand hover:underline">
                       Generar
                     </button>
                   </div>

@@ -65,15 +65,15 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
   return (
     <div className="mx-auto max-w-3xl">
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href="/panel/facturas" className="text-sm text-muted hover:text-brand">← Facturas</Link>
+        <Link href="/panel/facturas" className="inline-flex min-h-11 items-center text-sm text-muted hover:underline">← Facturas</Link>
         <div className="flex gap-2">
-          <Link href="/panel/pos" className="rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand">Nueva venta</Link>
+          <Link href="/panel/pos" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand">Nueva venta</Link>
           <PrintButton auto={sp.imprimir === "1"} />
         </div>
       </div>
 
       {/* ── Comprobante ── */}
-      <article className="print-area relative overflow-hidden rounded-3xl border border-border bg-white p-6 text-zinc-900 shadow-xl sm:p-10">
+      <article className="print-area relative overflow-hidden rounded-3xl border border-border bg-white p-4 text-zinc-900 shadow-xl sm:p-10">
         {voided && (
           <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
             <span className="-rotate-12 rounded-2xl border-8 border-red-500/40 px-8 py-2 text-7xl font-black tracking-widest text-red-500/40">ANULADA</span>
@@ -90,10 +90,10 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
             </div>
           </div>
           <div className="rounded-2xl bg-zinc-100 p-4 text-right text-sm">
-            <p className="text-xs uppercase tracking-widest text-zinc-500">Factura</p>
+            <p className="text-xs uppercase tracking-widest text-zinc-600">Factura</p>
             <p className="font-mono text-lg font-bold">{number}</p>
-            <p className="text-zinc-500">{fmtDate(inv.createdAt)}</p>
-            <p className="mt-1 text-[10px] text-zinc-400">Comprobante de demostración · sin validez tributaria</p>
+            <p className="text-zinc-600">{fmtDate(inv.createdAt)}</p>
+            <p className="mt-1 text-xs text-zinc-700">Comprobante de demostración · sin validez tributaria</p>
           </div>
         </header>
 
@@ -105,14 +105,14 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
         </section>
 
         <table className="mt-4 w-full text-sm">
-          <thead className="text-left text-xs uppercase text-zinc-500">
+          <thead className="text-left text-xs uppercase text-zinc-600">
             <tr><th className="py-2">Cant.</th><th>Descripción</th><th className="text-right">P. unit.</th><th className="text-right">Total</th></tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
             {items.map((it) => (
               <tr key={it.id}>
                 <td className="py-2 tabular-nums">{it.quantity}</td>
-                <td>{it.productName}</td>
+                <td className="[overflow-wrap:anywhere]">{it.productName}</td>
                 <td className="text-right tabular-nums">{formatMoney(it.unitPriceCents)}</td>
                 <td className="text-right tabular-nums">{formatMoney(it.lineTotalCents)}</td>
               </tr>
@@ -159,7 +159,7 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
           />
           <figcaption className="text-center text-xs text-zinc-600">Código de demostración · sin validez tributaria</figcaption>
         </figure>
-        <p className="mt-4 text-center text-xs text-zinc-400">¡Gracias por tu visita! · {store.store_name} desde {store.store_since}</p>
+        <p className="mt-4 text-center text-xs text-zinc-600">¡Gracias por tu visita! · {store.store_name} desde {store.store_since}</p>
       </article>
 
       {/* ── Trazabilidad (no se imprime) ── */}
@@ -181,7 +181,7 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
             {movements.map((m) => (
               <li key={m.id} className="flex justify-between gap-2">
                 <span>{m.name}</span>
-                <span className={`tabular-nums ${m.quantity < 0 ? "text-red-600" : "text-emerald-600"}`}>
+                <span className={`tabular-nums ${m.quantity < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}>
                   {m.quantity > 0 ? "+" : ""}{m.quantity} {m.unit} <span className="text-muted">→ {m.stockAfter}</span>
                 </span>
               </li>

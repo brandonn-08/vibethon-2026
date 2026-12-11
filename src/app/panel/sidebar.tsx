@@ -45,14 +45,14 @@ export function Sidebar({ user }: { user: SessionUser }) {
           onClick={() => setOpen(true)}
           aria-label="Abrir menú"
           aria-expanded={open}
-          className="grid size-10 place-items-center rounded-xl border border-border"
+          className="grid size-11 place-items-center rounded-xl border border-border"
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
-        <Link href="/panel" className="flex items-center gap-2 text-lg font-extrabold text-brand-2 dark:text-foreground">
+        <Link href="/panel" className="flex min-h-11 items-center gap-2 text-lg font-extrabold text-brand-2 dark:text-foreground">
           <Logo size={40} /> Rosinelda
         </Link>
-        <ThemeToggle />
+        <ThemeToggle className="size-11!" />
       </header>
 
       {/* Fondo oscuro del cajón */}
@@ -74,7 +74,7 @@ export function Sidebar({ user }: { user: SessionUser }) {
               <span className="block text-xs text-muted">Sistema de gestión</span>
             </span>
           </Link>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar menú" className="grid size-9 place-items-center rounded-lg text-muted lg:hidden">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar menú" className="grid size-11 shrink-0 place-items-center rounded-lg text-muted lg:hidden">
             ✕
           </button>
         </div>
@@ -89,7 +89,7 @@ export function Sidebar({ user }: { user: SessionUser }) {
                 aria-current={active ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 style={{ animationDelay: `${i * 40}ms` }}
-                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${open ? "animate-fade-up" : ""} ${
+                className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${open ? "animate-fade-up" : ""} ${
                   active
                     ? "bg-brand text-white shadow-md shadow-brand/30"
                     : "text-foreground/80 hover:translate-x-1 hover:bg-surface-2 hover:text-brand"
@@ -103,7 +103,7 @@ export function Sidebar({ user }: { user: SessionUser }) {
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/80 transition-all hover:translate-x-1 hover:bg-surface-2 hover:text-brand"
+            className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground/80 transition-all hover:translate-x-1 hover:bg-surface-2 hover:text-brand"
           >
             <Icon d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M14 4h6m0 0v6m0-6L10 14" />
             Ver sitio público
@@ -120,11 +120,11 @@ export function Sidebar({ user }: { user: SessionUser }) {
               <p className="text-xs text-muted capitalize">{user.role === "admin" ? "Administrador" : "Cajero"}</p>
             </div>
             <span className="hidden lg:block">
-              <ThemeToggle />
+              <ThemeToggle className="size-11!" />
             </span>
           </div>
           <form action={logout} className="mt-3">
-            <button type="submit" className="w-full rounded-xl border border-border px-3 py-2 text-sm font-medium text-muted transition hover:border-brand hover:text-brand">
+            <button type="submit" className="min-h-11 w-full rounded-xl border border-border px-3 py-2 text-sm font-medium text-muted transition hover:border-brand hover:text-brand">
               Cerrar sesión
             </button>
           </form>

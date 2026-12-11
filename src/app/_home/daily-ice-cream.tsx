@@ -15,7 +15,7 @@ export async function DailyIceCream({ ivaRateBp }: { ivaRateBp: number }) {
           <ProductImage src={picked.imageUrl} alt={picked.name} category={picked.categoryName} sizes="112px" />
         </div>
         <div className="min-w-48 flex-1">
-          <h2 id="daily-ice-cream" className="text-sm font-semibold text-brand">
+          <h2 id="daily-ice-cream" className="text-sm font-semibold text-brand dark:text-brand-3">
             <span aria-hidden>🍨 </span>Helado del día
           </h2>
           <p className="mt-1 font-display text-2xl text-brand-2 dark:text-foreground">{picked.name}</p>

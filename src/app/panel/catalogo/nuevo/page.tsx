@@ -11,7 +11,7 @@ export default function NewProductPage() {
   return (
     <div className="mx-auto grid max-w-2xl gap-5">
       <div>
-        <Link href="/panel/catalogo" className="text-sm font-medium text-brand hover:underline">← Catálogo</Link>
+        <Link href="/panel/catalogo" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline dark:text-brand-3">← Catálogo</Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Nuevo producto</h1>
       </div>
       <Suspense fallback={<div className="skeleton h-96" />}>

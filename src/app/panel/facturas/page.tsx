@@ -70,7 +70,7 @@ async function InvoiceTable({ q, estado }: { q: string; estado: string }) {
   }
 
   return (
-    <div className="animate-fade-up mt-6 overflow-x-auto rounded-2xl border border-border bg-surface">
+    <div className="animate-fade-up mt-6 max-w-full overflow-x-auto rounded-2xl border border-border bg-surface" tabIndex={0} role="region" aria-label="Listado de facturas">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
           <tr>
@@ -86,7 +86,7 @@ async function InvoiceTable({ q, estado }: { q: string; estado: string }) {
           {rows.map((inv) => (
             <tr key={inv.id} className="transition hover:bg-surface-2">
               <td className="px-4 py-3 font-mono">
-                <Link href={`/panel/facturas/${inv.id}`} className="text-brand hover:underline">
+                <Link href={`/panel/facturas/${inv.id}`} className="inline-flex min-h-11 items-center text-brand hover:underline dark:text-brand-3">
                   {formatInvoiceNumber(inv.number)}
                 </Link>
               </td>

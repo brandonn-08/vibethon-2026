@@ -159,13 +159,13 @@ async function HomeContent() {
                     )}
                   </div>
                   <div className="relative z-10 -mt-10 mx-4 rounded-[2rem] bg-surface p-6 shadow-xl md:mt-0 md:-ml-10 md:mr-0 md:p-8">
-                    <h3 className="font-display text-3xl leading-tight text-brand">{p.title}</h3>
+                    <h3 className="font-display text-3xl leading-tight text-brand dark:text-brand-3">{p.title}</h3>
                     <p className="mt-3 text-muted">{p.description}</p>
                     <a
                       href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola Rosinelda, quiero la promoción: ${p.title}`)}`}
                       target="_blank"
                       rel="noopener"
-                      className="mt-5 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                      className="mt-5 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
                     >
                       ¡La quiero!
                     </a>
@@ -182,7 +182,9 @@ async function HomeContent() {
         <div className="mx-auto max-w-5xl px-4 py-16">
           <SectionTitle id="builder-title" kicker="Paso a paso, precio en vivo" title="Arma tu helado" />
           <div className="mt-8 rounded-[2rem] border border-border bg-surface p-4 shadow-xl shadow-brand/5 sm:p-6">
-            <IceCreamBuilder products={builderProducts} ivaRateBp={iva} whatsapp={wa} />
+            <div className="dark:[&_.text-brand]:text-brand-3 dark:[&_.text-cherry]:text-brand-3">
+              <IceCreamBuilder products={builderProducts} ivaRateBp={iva} whatsapp={wa} />
+            </div>
           </div>
         </div>
       </section>
@@ -197,7 +199,7 @@ async function HomeContent() {
               <a
                 key={cat}
                 href={`#cat-${slug(cat)}`}
-                className="shrink-0 rounded-full border border-brand/30 px-4 py-1.5 text-sm font-semibold text-brand-2 transition hover:border-brand hover:bg-brand hover:text-white dark:text-foreground"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-brand/30 px-4 py-1.5 text-sm font-semibold text-brand-2 transition hover:border-brand hover:bg-brand hover:text-white dark:text-foreground"
               >
                 {cat}
               </a>
@@ -230,12 +232,12 @@ async function HomeContent() {
                         <p className="font-semibold">{p.name}</p>
                         <p className="line-clamp-2 text-xs text-muted">{p.description}</p>
                         {p.available === 0 && (
-                          <p className="mt-1 inline-block rounded-full bg-cherry/10 px-2 py-0.5 text-[11px] font-semibold text-cherry">
+                          <p className="mt-1 inline-block rounded-full bg-cherry/10 px-2 py-0.5 text-[11px] font-semibold text-cherry dark:text-brand-3">
                             Agotado hoy
                           </p>
                         )}
                       </div>
-                      <p className="self-start rounded-full bg-brand/10 px-3 py-1 text-sm font-bold text-brand tabular-nums">
+                      <p className="self-start rounded-full bg-brand/10 px-3 py-1 text-sm font-bold text-brand dark:text-brand-3 tabular-nums">
                         {price(p.priceCents)}
                       </p>
                     </li>
@@ -248,7 +250,7 @@ async function HomeContent() {
       </section>
 
       {/* ── Nosotros ── */}
-      <section id="nosotros" className="relative scroll-mt-16 bg-brand-2 text-white" aria-labelledby="nosotros-title">
+      <section id="nosotros" className="relative overflow-x-clip scroll-mt-16 bg-brand-2 text-white" aria-labelledby="nosotros-title">
         <Drip className="text-background" />
         <Fruit name="cereza" size={80} depth={0} className="top-24 right-[6%] hidden md:block" float={{ dur: 7, tilt: 12 }} />
         <Fruit name="mora" size={36} depth={0} className="bottom-24 left-[45%]" float={{ dur: 5 }} />
@@ -302,10 +304,10 @@ async function HomeContent() {
             <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="rounded-full bg-brand px-6 py-3 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5">
               Escríbenos por WhatsApp
             </a>
-            <a href={settings.store_instagram} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand transition hover:border-brand">
+            <a href={settings.store_instagram} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand dark:text-brand-3 transition hover:border-brand">
               Instagram
             </a>
-            <a href={settings.store_facebook} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand transition hover:border-brand">
+            <a href={settings.store_facebook} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand dark:text-brand-3 transition hover:border-brand">
               Facebook
             </a>
           </div>
@@ -322,7 +324,7 @@ async function HomeContent() {
             <ul className="mt-3 space-y-1.5 text-sm text-white/85">
               {byCategory.map(([cat]) => (
                 <li key={cat}>
-                  <a href={`#cat-${slug(cat)}`} className="hover:text-white hover:underline">{cat}</a>
+                  <a href={`#cat-${slug(cat)}`} className="inline-flex min-h-11 items-center hover:text-white hover:underline">{cat}</a>
                 </li>
               ))}
             </ul>
@@ -335,7 +337,7 @@ async function HomeContent() {
           <div>
             <p className="font-display text-xl">Personal</p>
             <p className="mt-3 text-sm text-white/85">Ventas, facturación e inventario de la heladería.</p>
-            <Link href="/login" className="mt-4 inline-block rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5">
+            <Link href="/login" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5">
               Ingresar al sistema
             </Link>
           </div>
@@ -385,7 +387,7 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
 function SectionTitle({ id, kicker, title }: { id: string; kicker: string; title: string }) {
   return (
     <div className="text-center">
-      <p className="font-display text-xl text-brand">{kicker}</p>
+      <p className="font-display text-xl text-brand dark:text-brand-3">{kicker}</p>
       <h2 id={id} className="mt-1 font-display text-4xl text-brand-2 md:text-5xl dark:text-foreground">
         {title}
       </h2>

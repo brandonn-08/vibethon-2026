@@ -168,7 +168,7 @@
 - **Cómo verificar:** `npm run build`. `/no-existe` y `/panel/facturas/999999` muestran el 404 con estilo (la factura ya llama `notFound()`). Para probar el error: lanzar temporalmente un `throw` en una página, ver el estado y **quitarlo antes del commit**.
 
 ### T-17 · Auditoría responsive en celular (375 px) y tablet
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** solo clases/marcado de las páginas con problemas (`src/app/**`). **No tocar lógica, acciones ni `src/lib/**`.**
@@ -242,6 +242,13 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-15 premio detallado en el comprobante y programa de puntos documentado. Build, vista previa Markdown y canje real en SQLite local verificados con una factura normal como control.
 - 2026-12-11 · Codex · T-13 POS táctil con pedido lateral desde 768 px. Build y capturas a 768×1024 y 1024×768. Venta en efectivo y factura verificadas desde la interfaz táctil.
 - 2026-12-11 · Codex · T-16 errores y páginas 404 del sitio, panel y raíz. Build final y recuperación con «Reintentar» verificados en Chromium con fallos temporales retirados.
+- 2026-12-11 · Codex · T-17 auditoría en Chromium a 375×812 y 768×1024 en claro y oscuro, más comprobación de escritorio. 85 vistas sin desbordamiento, errores JS ni respuestas locales 4xx/5xx. Build y lint de archivos modificados aprobados.
+  - Portada y login: recorté el fondo decorativo que desbordaba, amplié los controles del carrusel, menú y acceso, y reforcé el contraste en oscuro. Menú móvil con scroll propio.
+  - Panel y cocina: amplié los controles de navegación y rangos, y reforcé el contraste de indicadores, enlaces y errores.
+  - POS: amplié los controles del pedido y cobro, verifiqué el scroll interno del constructor y los tres medios de pago, y reforcé el contraste de precios y estados.
+  - Facturas y detalle: tabla con scroll identificable, enlaces y acciones más altos, texto imprimible más legible y ajuste de nombres largos.
+  - Inventario y movimientos: contuve el ancho de la tabla, amplié controles de ingreso, ajuste y filtro, y mejoré el contraste de estados y vínculos.
+  - Catálogo y edición, promociones y ajustes: amplié formularios y acciones, reforcé el contraste de estados y limité el ancho de la tabla de usuarios.
 
 ---
 

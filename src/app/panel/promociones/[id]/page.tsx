@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Editar promoción" };
 export default function PromotionPage({ params }: PageProps<"/panel/promociones/[id]">) {
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/panel/promociones" className="text-sm font-medium text-brand hover:underline">← Promociones</Link>
+      <Link href="/panel/promociones" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline dark:text-brand-3">← Promociones</Link>
       <Suspense fallback={<div className="skeleton mt-5 h-96" />}>
         <PromotionEditor params={params} />
       </Suspense>

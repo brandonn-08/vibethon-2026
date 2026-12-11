@@ -34,21 +34,21 @@ async function SettingsContent() {
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight">Ajustes</h1>
-      <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <div className="mt-6 grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <h2 className="text-lg font-semibold">Datos del local</h2>
           <StoreForm values={storeDetails} />
         </section>
-        <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <h2 className="text-lg font-semibold">IVA</h2>
           <IvaForm basisPoints={basisPoints} />
         </section>
       </div>
 
-      <div className="mt-6 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="mt-6 grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <h2 className="mb-4 text-lg font-semibold">Usuarios</h2>
-          <div className="overflow-x-auto rounded-xl border border-border" tabIndex={0} role="region" aria-label="Cuentas del panel">
+          <div className="relative max-w-full overflow-x-auto rounded-xl border border-border" tabIndex={0} role="region" aria-label="Cuentas del panel">
             <table className="w-full min-w-[460px] text-sm">
               <thead className="bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
@@ -67,7 +67,7 @@ async function SettingsContent() {
                     </th>
                     <td className="px-3 py-3">{ROLE_LABELS[role]}</td>
                     <td className="px-3 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-brand/10 text-brand" : "bg-surface-2 text-muted"}`}>
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-brand/10 text-brand dark:text-brand-3" : "bg-surface-2 text-muted"}`}>
                         {active ? "Activo" : "Inactivo"}
                       </span>
                     </td>
@@ -81,7 +81,7 @@ async function SettingsContent() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           <h2 className="text-lg font-semibold">Nuevo usuario</h2>
           <CreateUserForm />
         </section>

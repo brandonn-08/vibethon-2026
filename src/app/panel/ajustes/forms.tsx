@@ -124,7 +124,7 @@ export function ToggleUser({ id, name, active }: { id: number; name: string; act
       <button
         disabled={pending}
         aria-label={`${label} ${name}`}
-        className="rounded-xl border border-border bg-surface px-3 py-2 font-medium hover:bg-surface-2 disabled:opacity-60"
+        className="min-h-11 rounded-xl border border-border bg-surface px-3 py-2 font-medium hover:bg-surface-2 disabled:opacity-60"
       >
         {pending ? "Actualizando…" : label}
       </button>

@@ -7,7 +7,7 @@ import { fieldClass, positiveInteger, primaryClass, secondaryClass } from "./fie
 type Supply = { id: number; name: string; unit: string };
 
 export function Feedback({ state, success }: { state: CatalogState; success?: string }) {
-  if (state.error) return <p role="alert" className="text-sm font-medium text-brand">{state.error}</p>;
+  if (state.error) return <p role="alert" className="text-sm font-medium text-brand dark:text-brand-3">{state.error}</p>;
   if (state.ok && success) return <p role="status" className="text-sm font-medium text-muted">{success}</p>;
   return null;
 }

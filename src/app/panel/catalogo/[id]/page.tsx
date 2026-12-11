@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Editar producto" };
 export default function EditProductPage({ params }: PageProps<"/panel/catalogo/[id]">) {
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/panel/catalogo" className="text-sm font-medium text-brand hover:underline">← Catálogo</Link>
+      <Link href="/panel/catalogo" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline dark:text-brand-3">← Catálogo</Link>
       <Suspense fallback={<div className="skeleton mt-5 h-96" />}>
         <EditProduct params={params} />
       </Suspense>
