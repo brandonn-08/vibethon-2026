@@ -160,7 +160,7 @@
 - **Cómo verificar:** `npm run build` y capturas en tablet vertical/horizontal; una venta sigue funcionando igual.
 
 ### T-16 · Estados de error y 404 (criterio del jurado: «manejo de estados de carga y error»)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos (nuevos):** `src/app/error.tsx`, `src/app/not-found.tsx`, `src/app/panel/error.tsx`, `src/app/panel/not-found.tsx`, `src/app/global-error.tsx`.
@@ -241,6 +241,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-14 README con el uso del constructor en caja y portada y el descuento de stock por envase y sabor. Vista previa de Markdown y build verificados.
 - 2026-12-11 · Codex · T-15 premio detallado en el comprobante y programa de puntos documentado. Build, vista previa Markdown y canje real en SQLite local verificados con una factura normal como control.
 - 2026-12-11 · Codex · T-13 POS táctil con pedido lateral desde 768 px. Build y capturas a 768×1024 y 1024×768. Venta en efectivo y factura verificadas desde la interfaz táctil.
+- 2026-12-11 · Codex · T-16 errores y páginas 404 del sitio, panel y raíz. Build final y recuperación con «Reintentar» verificados en Chromium con fallos temporales retirados.
 
 ---
 
