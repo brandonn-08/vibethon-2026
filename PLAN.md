@@ -61,7 +61,7 @@
 - **Cómo verificar:** `npm run build`. Como admin: cambiar el precio de «Copa Mix» → abrir `/panel/pos` y ver el precio nuevo; desactivarla → desaparece del POS y del sitio `/`. Como cajero: `/panel/catalogo` redirige a `/panel?error=permiso`.
 
 ### T-03 · Inventario — módulo 5
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `src/app/panel/inventario/**` (nuevos).
@@ -131,6 +131,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · T-01 esquema, seed (35 productos reales con fotos del Drive), auth por rol, POS, pagos simulados, facturas con anulación, dashboard y sitio público.
 - 2026-12-11 · Codex · Verifiqué los materiales del Vibe Pack y dejé en `PLAN.md` las indicaciones para retomar T-07 y la verificación de producción pendiente.
 - 2026-12-11 · Codex · T-02 catálogo y recetas con permisos de administrador (`src/app/panel/catalogo/` y `src/lib/blob.ts`). Build y pruebas locales de precio en POS, desactivación, permisos y recetas aprobadas. Carga de 4 MB verificada con Blob simulado.
+- 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
 
 ---
 
