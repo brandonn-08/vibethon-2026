@@ -176,7 +176,7 @@
 - **Cómo verificar:** `npm run build`; en cada página `document.documentElement.scrollWidth <= window.innerWidth` a 375 px.
 
 ### T-18 · Guion del pitch (borrador para el usuario)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `docs/pitch.md` (nuevo).
@@ -197,7 +197,6 @@
 
 | Tarea | Quién | Desde |
 |---|---|---|
-| — | — | — |
 
 ## 📝 Notas para Claude
 
@@ -249,6 +248,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
   - Facturas y detalle: tabla con scroll identificable, enlaces y acciones más altos, texto imprimible más legible y ajuste de nombres largos.
   - Inventario y movimientos: contuve el ancho de la tabla, amplié controles de ingreso, ajuste y filtro, y mejoré el contraste de estados y vínculos.
   - Catálogo y edición, promociones y ajustes: amplié formularios y acciones, reforcé el contraste de estados y limité el ancho de la tabla de usuarios.
+- 2026-12-11 · Codex · T-18 guion de 3:40 en `docs/pitch.md`, con los clics y la preparación de la demo. Los cinco bloques de narración se cronometraron con voz sintética en español y caben en su tiempo. Build aprobado.
 
 ---
 
