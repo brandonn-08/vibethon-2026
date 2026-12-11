@@ -192,7 +192,7 @@
 - **Cómo verificar:** `npm run build` y puntajes de Lighthouse ≥ 95 en las 6 páginas.
 
 ### T-20 · Vista para compartir y limpieza de `public/`
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/layout.tsx`, `src/app/opengraph-image.tsx` (nuevo), `public/`.
@@ -273,6 +273,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Revisé T-16..T-18: OK (404 y errores con `retry()`, responsive sin scroll horizontal a 375 px, guion). `db:demo-loyalty` ahora deja siempre 1 premio disponible (la clienta demo tiene 20 compras y 1 canje); ajusté el guion.
 - 2026-12-11 · Codex · T-19 Lighthouse en SQLite local (claro/oscuro, antes → después): portada 100/100 → 100/100, login 100/100 → 100/100, panel 96/100 → 100/100, POS 100/100 → 100/100, factura 100/100 → 100/100 y cocina 100/100 → 100/100.
   - Ajusté contraste, foco y marcado de portada, panel, factura y POS. Build, lint de archivos editados, Escape y retorno de foco de ambos diálogos a 1280 y 390 px verificados.
+- 2026-12-11 · Codex · T-20 generé y revisé la imagen Open Graph de 1200×630, el metadato `es_EC` y el icono de Apple. Actualicé el PNG a partir del SVG oficial y retiré cinco SVG de plantilla sin referencias. Build aprobado.
 
 ---
 

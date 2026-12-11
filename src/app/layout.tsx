@@ -12,14 +12,23 @@ const openSans = localFont({
   display: "swap",
 });
 
+const siteTitle = "Rosinelda · Heladería, frutería y cafetería en Ibarra";
+const siteDescription = "Helados artesanales, copas, frutas y cafetería desde 1988 en Ibarra, Imbabura. Gestión de ventas, facturación e inventario.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://vibethon-2026.vercel.app"),
   title: {
-    default: "Rosinelda · Heladería, frutería y cafetería en Ibarra",
+    default: siteTitle,
     template: "%s · Rosinelda",
   },
-  description:
-    "Helados artesanales, copas, frutas y cafetería desde 1988 en Ibarra, Imbabura. Gestión de ventas, facturación e inventario.",
-  icons: { icon: "/logo-rosinelda.svg" },
+  description: siteDescription,
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    locale: "es_EC",
+    type: "website",
+  },
+  icons: { icon: "/logo-rosinelda.svg", apple: "/logo-rosinelda.png" },
 };
 
 export const viewport: Viewport = {
