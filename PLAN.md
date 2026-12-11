@@ -99,11 +99,53 @@
 - **Qué hacer:** reescribir con: descripción del reto y la solución; URL de producción; **credenciales de demo**; stack (Next.js 16, Turso/libSQL, Drizzle, Tailwind v4, Vercel, Vercel Blob); **mapa de la base de datos** como diagrama Mermaid `erDiagram` con TODAS las tablas de `schema.ts` y sus relaciones + 1 línea de por qué de cada tabla; explicación de la venta atómica (copiar el comentario de `src/lib/sales.ts`); reglas de pago de prueba (tarjeta 0000 sin fondos, 1111 bloqueada, otra aprobada; transferencia con referencia única; efectivo calcula vuelto); cómo correrlo local (`npm i`, `.env.local`, `npm run db:push`, `npm run db:seed`, `npm run dev`); sección «Uso de IA» (Claude Code como líder técnico: esquema, transacciones, revisión; Codex: módulos CRUD siguiendo `PLAN.md`; coordinación con `AGENTS.md`/`PLAN.md`).
 - **Cómo verificar:** el Mermaid se ve en la vista previa de GitHub.
 
+### T-10 · Pantalla de cocina (anexo)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/panel/cocina/**` (nuevos), `src/app/panel/sidebar.tsx` (solo agregar el ítem al `NAV`).
+- **Contexto (ya hecho por Claude):** `sales.kitchenStatus` (`en_preparacion` | `listo` | `entregado`, null si no está pagada) y `sales.kitchenUpdatedAt`. `attemptPayment` deja cada venta pagada en `en_preparacion`. Constante `KITCHEN_STATUSES` en `schema.ts`.
+- **Qué hacer:**
+  1. `/panel/cocina/page.tsx` (`await requireUser()` dentro del componente con Suspense; admin y cajero): tablero de 3 columnas (En preparación · Listo · Entregado). Mostrar ventas `status = "pagada"` con `kitchenStatus` no nulo; «Entregado» solo las de hoy (`startOfDayEc()` de `src/lib/reports.ts`, comparar con `kitchenUpdatedAt`), máx. 20. Cada tarjeta: n.º de factura (`invoices.number`, formatear como en facturas), hora de pago (`America/Guayaquil`), minutos transcurridos, y líneas `cantidad × productName` de `sale_items`. Orden: más antiguas primero.
+  2. `actions.ts`: `setKitchenStatus(saleId: number, status: KitchenStatus)` con `assertUser()`; validar que `status` esté en `KITCHEN_STATUSES`; `UPDATE sales SET kitchen_status, kitchen_updated_at = now WHERE id = ? AND status = 'pagada'`; si no actualiza filas, devolver `{ error }`. `refresh()` al final.
+  3. Botones grandes (táctiles, ≥ 44 px) en cada tarjeta: «Listo →» en preparación, «Entregado ✓» en listo, y «↺ Volver» para deshacer un paso.
+  4. Client Component pequeño `auto-refresh.tsx` que llame `router.refresh()` cada 10 s (limpiar el intervalo al desmontar) para que la pantalla de cocina se actualice sola.
+  5. Agregar `{ href: "/panel/cocina", label: "Cocina", icon: ... }` al `NAV` (después de «Punto de venta», sin `adminOnly`).
+- **Cómo verificar:** `npm run build`. Hacer una venta en `/panel/pos` → aparece en «En preparación» en ≤ 10 s sin recargar. Pasarla a Listo y Entregado. Una venta anulada no aparece (filtrar `status = "pagada"`).
+
+### T-11 · Ticket imprimible con QR (anexo)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `package.json` (agregar `qrcode` + `@types/qrcode`), `src/app/panel/facturas/[id]/page.tsx`.
+- **Qué hacer:** en el detalle de la factura, generar en el servidor un SVG con `QRCode.toString(texto, { type: "svg", margin: 0 })` y mostrarlo (con `dangerouslySetInnerHTML`, el SVG lo genera la librería) al pie de la factura, visible también al imprimir. Texto del QR: `ROSINELDA|FACTURA 001-001-000000123|TOTAL 8.97|2026-12-11|DEMO SIN VALOR TRIBUTARIO` (número con el mismo formato que la factura, total en dólares con punto). **Sin URLs públicas ni datos del cliente.** Leyenda bajo el QR: «Código de demostración · sin validez tributaria». Si la factura está anulada, el QR lleva `ANULADA` en vez del total.
+- **Cómo verificar:** `npm run build`. Abrir una factura → se ve el QR; vista de impresión (Ctrl+P) lo incluye; escanear con el celular muestra el texto.
+
+### T-12 · Gráfico de ventas por sabor + «Helado del día» (anexo)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/lib/reports.ts` (agregar funciones, **no cambiar las existentes**), `src/app/panel/page.tsx`, `src/app/page.tsx` + componente nuevo en `src/app/_home/`.
+- **Qué hacer:**
+  1. `salesByCategory(from)`: suma de `quantity` y `lineTotalCents` agrupada por `categories.name` (join `sale_items → products → categories`), solo ventas `pagada` desde `from`.
+  2. En `/panel` agregar tarjeta «Ventas por categoría» con barras horizontales en CSS (mismo estilo que «Ventas por hora», sin librerías de gráficos), con el mismo rango que el resto del panel.
+  3. `heladoDelDia()`: producto activo más vendido de los últimos 7 días cuya categoría tenga `kind` `sabor` o `copa`; si no hay ventas, el primer producto `featured` activo. Devuelve el producto (nombre, precio, imagen, descripción) y cuántas unidades se vendieron.
+  4. En la portada `/`, una franja «🍨 Helado del día» entre el hero y «Los más pedidos»: imagen (`ProductImage`), nombre, precio con IVA (como el resto de la portada) y texto «El más pedido esta semana · N vendidos» (o «Recomendado de la casa» en el respaldo). Envolver la lectura en `<Suspense>` con skeleton.
+- **Cómo verificar:** `npm run build`. Vender 3 «Copa Tropical» → al recargar `/` es el helado del día y en `/panel` sube la barra de «Copas».
+
+### T-13 · POS táctil para tablet (anexo, UI)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/app/panel/pos/pos-client.tsx` (solo estilos/marcado, **no tocar la lógica de cobro ni las llamadas a acciones**).
+- **Qué hacer:** probar en 768×1024 y 1024×768. Botones de producto y de cantidad ≥ 48 px de alto, categorías como pestañas con scroll horizontal, en ≥ 768 px el pedido fijo a la derecha (sin cajón), feedback visual al tocar un producto (escala breve + contador en la tarjeta). Respetar `prefers-reduced-motion`.
+- **Cómo verificar:** `npm run build` y capturas en tablet vertical/horizontal; una venta sigue funcionando igual.
+
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
-- T-08 Vercel Blob + imágenes del seed en producción; verificar despliegue.
-- T-09 Extras del anexo: ticket con QR, constructor de helado, pantalla de cocina, programa de puntos.
+- [x] T-08 Producción verificada: `/api/health` con Turso conectado, imágenes servidas desde Vercel Blob y último commit desplegado. Venta completa probada en local contra Turso (misma base): pago efectivo con vuelto, factura n.º 2 sin saltos, 5 insumos descontados.
+- T-09 Extras del anexo repartidos en T-10..T-13 (Codex). Claude se queda con **constructor de helado** y **programa de puntos** (tocan la venta).
 
 ---
 
@@ -130,6 +172,9 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 - La caja y el servicio de ventas respetan el 0 % configurado. La portada aún usa `Number(settings.iva_rate_bp) || 1500` en `src/app/page.tsx`, por lo que muestra precios con IVA del 15 % en ese caso. Revisar la lectura de la tarifa en la portada para que respete el 0 %.
 
+### 11 dic · ⚠️ No usar `npm run db:push`
+- `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
+
 ## 📜 Registro
 
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
@@ -141,6 +186,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Revisé T-02..T-05 (roles, transacciones, Blob firmado: OK), corregí IVA 0 % en la portada y apliqué el Vibe Pack oficial (T-07).
 - 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
 - 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
+- 2026-12-11 · Claude · T-08 producción verificada; esquema: estado de cocina en `sales`; tareas T-10..T-13 para Codex.
 
 ---
 
@@ -158,7 +204,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 - [ ] Los 8 módulos operativos en https://vibethon-2026.vercel.app
 - [ ] Vibe Pack visible (logo, paleta, micro-animación)
-- [ ] Imágenes en Vercel Blob
+- [x] Imágenes en Vercel Blob
 - [ ] Venta de prueba en producción: pago → factura → stock descontado
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción

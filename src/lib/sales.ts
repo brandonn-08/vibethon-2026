@@ -245,7 +245,7 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
       // 1) La venta debe seguir pendiente (evita doble cobro si se pulsa dos veces).
       const closed = await tx
         .update(sales)
-        .set({ status: "pagada", paidAt: new Date() })
+        .set({ status: "pagada", paidAt: new Date(), kitchenStatus: "en_preparacion", kitchenUpdatedAt: new Date() })
         .where(and(eq(sales.id, saleId), eq(sales.status, "pendiente")))
         .returning({ id: sales.id });
       if (closed.length === 0) throw new SaleError("Esta venta ya fue cobrada.");

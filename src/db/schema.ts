@@ -177,6 +177,9 @@ export const customers = sqliteTable(
 );
 
 export const SALE_STATUSES = ["pendiente", "pagada", "anulada", "cancelada"] as const;
+// Pantalla de cocina: solo las ventas pagadas tienen estado de preparación.
+export const KITCHEN_STATUSES = ["en_preparacion", "listo", "entregado"] as const;
+export type KitchenStatus = (typeof KITCHEN_STATUSES)[number];
 
 export const sales = sqliteTable(
   "sales",
@@ -195,6 +198,8 @@ export const sales = sqliteTable(
     totalCents: integer("total_cents").notNull(),
     createdAt: createdAt(),
     paidAt: integer("paid_at", { mode: "timestamp" }),
+    kitchenStatus: text("kitchen_status", { enum: KITCHEN_STATUSES }), // null hasta que se paga
+    kitchenUpdatedAt: integer("kitchen_updated_at", { mode: "timestamp" }),
   },
   (t) => [
     index("sales_status_paid_idx").on(t.status, t.paidAt),
