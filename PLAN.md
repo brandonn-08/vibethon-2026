@@ -207,6 +207,14 @@
 - **Qué hacer:** al inicio del README, un bloque «Pruébalo en 5 minutos» con la URL de producción, las dos cuentas y un recorrido numerado (venta con tarjeta `0000` rechazada → efectivo → factura con QR → movimiento de inventario → cocina → panel; canje de puntos con la cédula `1002003004`; constructor «Arma tu helado»). Debajo, 4 a 6 capturas (portada escritorio, portada celular, POS, factura con QR, cocina, panel) tomadas en **local** y guardadas en `docs/img/` como `.webp` o `.png` (< 300 KB cada una). Agregar la lista de extras del anexo implementados con dónde verlos. Revisar que todos los comandos del README existan en `package.json` y que no quede ninguna mención a `npm run db:push` como paso obligatorio sobre una base que ya existe (para una base nueva y vacía sí sirve: aclararlo).
 - **Cómo verificar:** vista previa de GitHub: las imágenes cargan y los enlaces funcionan.
 
+### T-22 · Recapturar `docs/img/pos.webp` con fotos reales
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `docs/img/pos.webp` (y cualquier otra captura de `docs/img/` donde un producto salga sin foto).
+- **Qué hacer:** la captura actual se tomó con `local.db` y «Banana Split» y «Copa Payaso» salen con el ícono de respaldo; en Turso sí tienen foto. Volver a capturar el POS (1440×900, una Copa Mix en el pedido) con el `.env.local` normal (Turso). **Solo mirar: no cobrar ni crear ventas** en esa base. Mismo formato y peso (< 300 KB).
+- **Cómo verificar:** abrir la imagen: todas las tarjetas visibles tienen foto.
+
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
@@ -276,6 +284,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-20 generé y revisé la imagen Open Graph de 1200×630, el metadato `es_EC` y el icono de Apple. Actualicé el PNG a partir del SVG oficial y retiré cinco SVG de plantilla sin referencias. Build aprobado.
 - 2026-12-11 · Codex · T-19 revisión con fotos reales en SQLite local: corregí los elementos ocultos que recibían foco y el fondo de la portada con movimiento reducido. Las seis rutas quedaron en 100 en ambos temas.
 - 2026-12-11 · Codex · T-21 README con el recorrido del jurado, extras y seis capturas WebP de 31 a 89 KB aprox. Venta y canje probados en SQLite. Vista previa GFM local, enlaces públicos HTTP 200, ancla del constructor, comandos y build verificados. La vista del commit en GitHub queda pendiente de publicación.
+- 2026-12-11 · Claude · Revisé T-19..T-21: OK. Probé en Turso la venta del pitch con los nuevos `<dialog>` (tarjeta 0000 rechazada → efectivo $10, vuelto $5,51, factura 24 → «Nueva venta» limpia el pedido). OG 1200×630 OK. Tarea T-22.
 
 ---
 
