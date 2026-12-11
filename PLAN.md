@@ -159,6 +159,30 @@
 - **Qué hacer:** probar en 768×1024 y 1024×768. Botones de producto y de cantidad ≥ 48 px de alto, categorías como pestañas con scroll horizontal, en ≥ 768 px el pedido fijo a la derecha (sin cajón), feedback visual al tocar un producto (escala breve + contador en la tarjeta). Respetar `prefers-reduced-motion`.
 - **Cómo verificar:** `npm run build` y capturas en tablet vertical/horizontal; una venta sigue funcionando igual.
 
+### T-16 · Estados de error y 404 (criterio del jurado: «manejo de estados de carga y error»)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos (nuevos):** `src/app/error.tsx`, `src/app/not-found.tsx`, `src/app/panel/error.tsx`, `src/app/panel/not-found.tsx`, `src/app/global-error.tsx`.
+- **Qué hacer:** leer antes `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/error.md` y `not-found.md`. **En esta versión el botón usa `retry()`** (no `reset`). Los `error.tsx` son Client Components: mensaje claro en español («No pudimos cargar esta sección»), botón «Reintentar» (`retry()`), enlace a `/panel` o `/`, y `console.error(error)` en un `useEffect`. Nunca mostrar `error.message` al usuario. 404: ilustración simple (emoji 🍦 derretido), «Esta página no existe» y enlaces útiles. `global-error.tsx` debe incluir `<html>` y `<body>`. Usar solo tokens de color.
+- **Cómo verificar:** `npm run build`. `/no-existe` y `/panel/facturas/999999` muestran el 404 con estilo (la factura ya llama `notFound()`). Para probar el error: lanzar temporalmente un `throw` en una página, ver el estado y **quitarlo antes del commit**.
+
+### T-17 · Auditoría responsive en celular (375 px) y tablet
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** solo clases/marcado de las páginas con problemas (`src/app/**`). **No tocar lógica, acciones ni `src/lib/**`.**
+- **Qué hacer:** recorrer en 375×812 y 768×1024 (modo claro y oscuro): `/`, `/login`, `/panel`, `/panel/pos` (incluido el modal «Arma tu helado» y el modal de cobro), `/panel/cocina`, `/panel/facturas`, `/panel/facturas/[id]`, `/panel/inventario`, `/panel/inventario/movimientos`, `/panel/catalogo` + editar, `/panel/promociones`, `/panel/ajustes`. Corregir: scroll horizontal de la página (las tablas anchas van dentro de `overflow-x-auto`), textos cortados, botones < 44 px, contraste bajo en modo oscuro, modales que no caben (deben hacer scroll interno). Anotar en «Registro» qué se corrigió en cada página.
+- **Cómo verificar:** `npm run build`; en cada página `document.documentElement.scrollWidth <= window.innerWidth` a 375 px.
+
+### T-18 · Guion del pitch (borrador para el usuario)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `docs/pitch.md` (nuevo).
+- **Qué hacer:** guion de **3:40 min** (margen dentro de 2:00–4:00) con los bloques y tiempos obligatorios de las bases: 0:00–0:20 La Rosinelda y el problema · 0:20–1:00 frontend en celular y computador (mostrar parallax del hero = interacción del Vibe Pack, modo oscuro, «Arma tu helado») · 1:00–1:40 mapa de la BD (diagrama del README; explicar centavos enteros, venta atómica, `stock_movements` como historial, `reward_cents` y `kitchen_status`) · 1:40–3:20 venta completa EN PRODUCCIÓN (POS → tarjeta `0000` rechazada → efectivo aprobado → factura con QR → stock descontado en inventario → cocina → panel de gestión; y canje de puntos con la cédula `1002003004`) · 3:20–3:40 uso de IA (Claude Code como líder técnico, Codex implementando tareas del `PLAN.md`, coordinación por `AGENTS.md`). Para cada bloque: texto a decir (frases cortas), qué se ve en pantalla y clics exactos. Al final, una **lista de preparación** antes de grabar (sesiones abiertas en dos pestañas admin/cajero, stock suficiente, IVA en 15 %, ventana a 1280×720, celular emulado en DevTools 390×844).
+- **Cómo verificar:** leer en voz alta con cronómetro: cada bloque cabe en su tiempo.
+
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
@@ -209,6 +233,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
 - 2026-12-11 · Claude · T-08 producción verificada; esquema: estado de cocina en `sales`; tareas T-10..T-13 para Codex.
 - 2026-12-11 · Claude · Constructor de helado en POS y portada; categoría `base` y recetas de bolas sin vaso (aplicado en Turso y en el seed).
+- 2026-12-11 · Claude · Revisé T-10..T-15 de Codex (cocina, QR, reportes, helado del día, POS táctil, README): OK. Subidos a producción y verificados. Tareas T-16..T-18.
 - 2026-12-11 · Claude · Programa de puntos con canje validado dentro de la transacción del cobro; clienta demo con 10 compras reales; tarea T-15 para Codex.
 - 2026-12-11 · Codex · T-10 tablero de cocina y acceso desde el menú. Build y prueba local en Chromium de pago, actualización automática, cambios de estado y anulación.
 - 2026-12-11 · Codex · T-11 QR de demostración al pie de la factura. Build y lectura automatizada del QR emitido y anulado en Chromium, también en modo impresión.
@@ -232,7 +257,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 ## 📋 Checklist de entrega
 
 - [ ] Los 8 módulos operativos en https://vibethon-2026.vercel.app
-- [ ] Vibe Pack visible (logo, paleta, micro-animación)
+- [x] Vibe Pack visible (logo, paleta, micro-animación)
 - [x] Imágenes en Vercel Blob
 - [ ] Venta de prueba en producción: pago → factura → stock descontado
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
