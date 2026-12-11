@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Este archivo lo leen **Claude Code** (vía `CLAUDE.md`) y **Codex**. Responder siempre en español.
 
-Hackathon de 72 h: **vie 11 dic 12:00 PM → dom 13 dic 11:59 PM**. Prioridad: **una demo funcional y desplegada**, no código perfecto.
+Hackathon de 72 h: **vie 11 dic 00:00 (según WhatsApp; el afiche decía 12:00 PM) → dom 13 dic 11:59 PM**. Prioridad: **una demo funcional y desplegada**, no código perfecto.
 
 ## Roles y coordinación (OBLIGATORIO)
 
