@@ -7,46 +7,101 @@
 
 ---
 
-## 🎯 El reto
+## 🎯 El reto: «Reto Rosinelda» (bases oficiales en el PDF del evento)
 
-_(Se completa el vie 11 dic, 12:00 PM, cuando se publique la problemática.)_
+- **Problemática:** La Rosinelda (heladería de Ibarra, desde 1988) necesita administrar su local y darse a conocer.
+- **Nuestra solución:** una sola app web responsiva con **gestión** (vender, cobrar, facturar, inventario) y **sitio promocional** público.
+- **Usuarios:** administrador (acceso total) y cajero (vender y consultar).
+- **Regla central:** todo contra Turso; una venta se guarda completa o no se guarda.
+- **8 módulos obligatorios:** 1 Catálogo · 2 Punto de venta · 3 Pago simulado · 4 Facturación · 5 Inventario con recetas · 6 Panel de gestión · 7 Acceso por rol · 8 Sitio promocional.
+- **Vibe Pack** (se revela en el stream): logo SVG + paleta de 3 HEX + una micro-animación. **Pendiente de recibir.**
+- **IA:** se usa durante el desarrollo (Claude + Codex) y se cuenta en el pitch. La app NO consume APIs externas (lo prohíben las bases).
 
-- **Problemática:** —
-- **Nuestra solución (1 frase):** —
-- **Usuario objetivo:** —
-- **Función estrella para la demo:** —
-- **¿Usa IA dentro de la app?:** — (solo si encaja con el problema)
+## 🧱 Decisiones técnicas (Claude)
 
-## 🧱 Decisiones técnicas
+- **Esquema:** `src/db/schema.ts` (comentado). Dinero en **centavos enteros**; cantidades de insumos en unidad base (g, ml, unidad).
+- **Fórmula de totales única:** `computeTotals()` en `src/lib/money.ts` (la usan el POS y el servidor). IVA en puntos básicos (`1500` = 15 %) en `settings.iva_rate_bp`.
+- **Venta atómica:** `src/lib/sales.ts` (`createPendingSale` → `attemptPayment` → `voidInvoice`). **No tocar sin hablar con Claude.**
+- **Auth:** sesiones en tabla `sessions` + cookie httpOnly. `requireUser(role?)` en páginas, `assertUser(role?)` en Server Actions (`src/lib/auth.ts`). **Toda acción de admin llama `assertUser("admin")`.**
+- **Rutas:** `/` sitio público · `/login` · `/panel` (dashboard) · `/panel/pos` · `/panel/facturas` · `/panel/inventario` · `/panel/catalogo` · `/panel/promociones` · `/panel/ajustes`.
+- **Tema:** colores SOLO con tokens Tailwind `brand`, `brand-2`, `brand-3`, `surface`, `surface-2`, `border`, `muted`, `foreground`, `background` (definidos en `globals.css`). Nada de colores hex sueltos: así el Vibe Pack se aplica cambiando 3 valores.
+- **Imágenes:** Vercel Blob (`@vercel/blob`, variable `BLOB_READ_WRITE_TOKEN`). El seed sube las fotos de `scripts/seed-images/`.
+- **Datos de demo:** `npm run db:seed` (⚠️ borra y recarga todas las tablas). Usuarios: `admin@rosinelda.ec / Admin2026!` y `cajero@rosinelda.ec / Cajero2026!`.
 
-_(Las toma Claude. Codex no las cambia; si no está de acuerdo, lo anota en "Notas para Claude".)_
-
-- Esquema de la base: ver `src/db/schema.ts`
-- —
+### Patrones a copiar (Codex)
+- Página con datos: componente que lee la base **dentro de `<Suspense>`** (ver `src/app/panel/facturas/page.tsx`).
+- Formulario con errores: Client Component + `useActionState` (ver `src/app/panel/facturas/[id]/client.tsx` + `../actions.ts`).
+- Server Action: `"use server"`, validar sesión/rol con `assertUser`, devolver `{ error }` legible, `refresh()` al final.
+- Dinero desde inputs: `parseMoneyToCents("4.50")` → `450`. Mostrar: `formatMoney(450)`.
+- Estados de carga: clase `.skeleton`; vacíos: caja `bg-surface-2` con texto `text-muted`.
 
 ---
 
 ## ✅ Tareas
 
-<!--
-Formato de cada tarea (Claude):
-
-### T-XX · Título corto
-- **Estado:** [ ]
-- **Asignada a:** Codex | Claude | Cualquiera
-- **Prioridad:** P0 (demo no funciona sin esto) | P1 (importante) | P2 (si sobra tiempo)
-- **Archivos:** rutas que se pueden tocar
-- **Qué hacer:** pasos concretos y comportamiento esperado
-- **Cómo verificar:** comandos / qué ver en el navegador (siempre incluye `npm run build`)
--->
-
 ### T-00 · Preparación antes del evento
-- **Estado:** [x]
-- **Asignada a:** Claude
-- **Prioridad:** P0
-- **Qué se hizo:** plantilla Next.js 16 + Turso + Drizzle + Tailwind, repo público en GitHub, despliegue en Vercel con `/api/health` conectada.
+- **Estado:** [x] · **Asignada a:** Claude
 
-_(Las tareas del reto se agregan aquí el viernes.)_
+### T-01 · Núcleo: esquema, seed, auth, POS, pago, factura, dashboard, sitio público
+- **Estado:** [x] · **Asignada a:** Claude
+- **Qué se hizo:** venta completa probada de punta a punta (tarjeta rechazada → efectivo aprobado → factura 001-001-000000001 → stock descontado → anulación devuelve stock).
+
+### T-02 · Catálogo (CRUD de productos + receta) — módulo 1
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `src/app/panel/catalogo/**` (nuevos), `src/lib/blob.ts` (nuevo).
+- **Qué hacer:**
+  1. `/panel/catalogo/page.tsx`: `await requireUser("admin")` dentro del componente con Suspense. Tabla/grilla de TODOS los productos (activos e inactivos) con imagen (`ProductImage`), nombre, categoría, precio (`formatMoney`), estado (badge Activo/Inactivo) y botón «Editar». Filtros por categoría y búsqueda (searchParams `?cat=&q=`). Botón «+ Nuevo producto».
+  2. `/panel/catalogo/nuevo/page.tsx` y `/panel/catalogo/[id]/page.tsx`: formulario (Client Component + `useActionState`) con nombre, descripción, categoría (select desde `categories`), precio en dólares (input texto → `parseMoneyToCents`; rechazar inválido), destacado (checkbox), activo (checkbox) e imagen (`<input type="file" accept="image/*">`, máx. 4 MB).
+  3. `src/lib/blob.ts`: `uploadImage(file: File, folder: string): Promise<string>` con `put(\`${folder}/${Date.now()}-${nombre-seguro}\`, file, { access: "public", addRandomSuffix: true })`. Si falta `process.env.BLOB_READ_WRITE_TOKEN`, lanzar error con mensaje claro «Configura Vercel Blob».
+  4. `actions.ts`: `saveProduct(id | null, prev, formData)` (insert o update; en update poner `updatedAt: new Date()`), `toggleProductActive(id)`. Todas con `assertUser("admin")` y `refresh()`. **Desactivar, nunca borrar** (hay ventas que referencian productos).
+  5. **Editor de receta** en la página de edición: lista de `recipe_items` del producto (insumo, cantidad + unidad) con botón quitar, y formulario para agregar (select de `supplies` activos + cantidad entera > 0). Acciones `upsertRecipeItem(productId, supplyId, quantity)` y `removeRecipeItem(productId, supplyId)` (usar `onConflictDoUpdate` sobre la PK compuesta).
+- **Cómo verificar:** `npm run build`. Como admin: cambiar el precio de «Copa Mix» → abrir `/panel/pos` y ver el precio nuevo; desactivarla → desaparece del POS y del sitio `/`. Como cajero: `/panel/catalogo` redirige a `/panel?error=permiso`.
+
+### T-03 · Inventario — módulo 5
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `src/app/panel/inventario/**` (nuevos).
+- **Qué hacer:**
+  1. `/panel/inventario/page.tsx` (`requireUser()`, cajero y admin pueden VER): tabla de insumos con nombre, stock actual + unidad, mínimo, barra de nivel (stock/mínimo) y badge «Stock bajo» (rojo si 0, ámbar si `stock <= minStock`). Ordenar con los bajos primero. Mostrar «Sugerencia de reposición: N unidad» = `max(0, 2*minStock - stock)` para los bajos.
+  2. Solo **admin** ve: formulario «Ingreso de mercadería» (insumo, cantidad > 0, nota) y botón «Nuevo insumo» / «Editar» (nombre, unidad g|ml|unidad, mínimo). Cajero NO ve formularios.
+  3. `actions.ts` (todas `assertUser("admin")`): `addStockEntry(prev, formData)` en **`db.transaction`**: `UPDATE supplies SET stock = stock + n ... RETURNING stock` + insertar `stock_movements` tipo `ingreso` con `stockAfter`, `userId` y `note`. `saveSupply(id | null, prev, formData)`. `adjustStock(prev, formData)` tipo `ajuste` con cantidad con signo y nota obligatoria (no puede dejar stock < 0: el CHECK de la base lo impide; capturar y mostrar error).
+  4. `/panel/inventario/movimientos/page.tsx`: historial (últimos 200) con fecha (zona `America/Guayaquil`), insumo, tipo (badge), cantidad (+ verde / − rojo), stock resultante, usuario, nota y enlace a la factura si `saleId` (buscar la factura por `invoices.saleId`). Filtro `?insumo=ID`.
+- **Cómo verificar:** `npm run build`. Ingresar 300 g de «Frutos secos» → sale de «stock bajo» en `/panel` y aparece el movimiento `ingreso`. Como cajero se ve la tabla pero no los formularios, y las acciones devuelven error si se llaman.
+
+### T-04 · Promociones (CRUD) — módulo 8
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/panel/promociones/**` (nuevos).
+- **Qué hacer:** lista + formulario (título, descripción, badge corto ej. «2x1», producto relacionado opcional, imagen con `uploadImage` de T-02, activa, fechas inicio/fin opcionales `<input type="date">`). Activar/desactivar. Solo admin. `refresh()` al guardar.
+- **Cómo verificar:** `npm run build`. Crear una promo → aparece en `/` sección Promociones; desactivarla → desaparece.
+
+### T-05 · Ajustes y usuarios — IVA configurable + módulo 7
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/panel/ajustes/**` (nuevos).
+- **Qué hacer:**
+  1. Formulario de **IVA** en porcentaje (ej. `15` o `12.5`) → guardar como puntos básicos en `settings` (`iva_rate_bp`, upsert con `onConflictDoUpdate`). Validar 0–100.
+  2. Datos del local (todas las claves de `DEFAULT_SETTINGS` en `src/lib/settings.ts` excepto `iva_rate_bp`, `hero_image_url`, `logo_url`): nombre, eslogan, RUC, dirección, teléfono, WhatsApp, correo, horario, Instagram, Facebook.
+  3. **Usuarios:** lista (nombre, correo, rol, activo), crear usuario (nombre, correo, rol, contraseña ≥ 8 → `hashPassword` de `src/lib/password.ts`), activar/desactivar (no permitir desactivarse a sí mismo).
+- **Cómo verificar:** `npm run build`. Cambiar IVA a 12 → el POS muestra «IVA 12 %» y el total cambia; volver a 15. Los datos de contacto cambian en `/`.
+
+### T-06 · README completo (entregable obligatorio)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `README.md`.
+- **Qué hacer:** reescribir con: descripción del reto y la solución; URL de producción; **credenciales de demo**; stack (Next.js 16, Turso/libSQL, Drizzle, Tailwind v4, Vercel, Vercel Blob); **mapa de la base de datos** como diagrama Mermaid `erDiagram` con TODAS las tablas de `schema.ts` y sus relaciones + 1 línea de por qué de cada tabla; explicación de la venta atómica (copiar el comentario de `src/lib/sales.ts`); reglas de pago de prueba (tarjeta 0000 sin fondos, 1111 bloqueada, otra aprobada; transferencia con referencia única; efectivo calcula vuelto); cómo correrlo local (`npm i`, `.env.local`, `npm run db:push`, `npm run db:seed`, `npm run dev`); sección «Uso de IA» (Claude Code como líder técnico: esquema, transacciones, revisión; Codex: módulos CRUD siguiendo `PLAN.md`; coordinación con `AGENTS.md`/`PLAN.md`).
+- **Cómo verificar:** el Mermaid se ve en la vista previa de GitHub.
+
+### Próximas de Claude (no tomar)
+- T-07 Aplicar el **Vibe Pack** (logo SVG + paleta + micro-animación) cuando se revele.
+- T-08 Vercel Blob + imágenes del seed en producción; verificar despliegue.
+- T-09 Extras del anexo: ticket con QR, constructor de helado, pantalla de cocina, programa de puntos.
 
 ---
 
@@ -64,9 +119,8 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 ## 📜 Registro
 
-_(1-2 líneas por tarea terminada: fecha/hora, quién, qué se hizo, archivos tocados.)_
-
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
+- 2026-12-11 · Claude · T-01 esquema, seed (35 productos reales con fotos del Drive), auth por rol, POS, pagos simulados, facturas con anulación, dashboard y sitio público.
 
 ---
 
@@ -74,19 +128,18 @@ _(1-2 líneas por tarea terminada: fecha/hora, quién, qué se hizo, archivos to
 
 | Bloque | Objetivo |
 |---|---|
-| **Vie 12:00–14:00** | Leer el reto, elegir **una** idea, definir esquema y tareas en este archivo |
-| **Vie 14:00–24:00** | MVP funcional y **desplegado** (flujo principal de punta a punta) |
-| **Sáb** | Función estrella (IA si aplica), pulir UI, datos de demo realistas |
+| **Vie** | Núcleo (hecho) + módulos CRUD (Codex) + Vibe Pack + despliegue con Blob |
+| **Sáb** | Extras del anexo, pulir UI/UX y responsive, datos de demo realistas |
 | **Dom 00:00–12:00** | Solo arreglar bugs y pulir; **congelar features al mediodía** |
-| **Dom 12:00–20:00** | Guion de pitch, grabar demo y pitch, README final |
-| **Dom 20:00–23:59** | Entregar con margen (no esperar al último minuto) |
+| **Dom 12:00–20:00** | Guion de pitch (problema → front → BD → venta completa → IA), grabar en producción, README final |
+| **Dom 20:00–23:59** | Entregar con margen (formulario cierra 72 h exactas tras el inicio) |
 
 ## 📋 Checklist de entrega
 
-- [ ] App desplegada y funcionando en https://vibethon-2026.vercel.app
-- [ ] Datos de demo cargados (sin registros de prueba tipo "Hola desde Turso")
-- [ ] README actualizado: problema, solución, cómo correrlo, link a la demo
-- [ ] Repo público con el último commit subido
-- [ ] Video pitch (2 min) grabado
-- [ ] Video demo (2 min) grabado
+- [ ] Los 8 módulos operativos en https://vibethon-2026.vercel.app
+- [ ] Vibe Pack visible (logo, paleta, micro-animación)
+- [ ] Imágenes en Vercel Blob
+- [ ] Venta de prueba en producción: pago → factura → stock descontado
+- [ ] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
+- [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado
