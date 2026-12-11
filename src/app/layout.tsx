@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-// Fuentes Geist empaquetadas en npm (next/font/local): el build no necesita internet.
+// Fuentes empaquetadas localmente (next/font/local): el build no necesita internet.
 import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Serif de alto contraste parecida a la de los títulos del manual de marca (licencia OFL).
-const gloock = localFont({
-  src: "../fonts/Gloock-Regular.ttf",
-  variable: "--font-gloock",
+// Guía visual: Myriad Pro es comercial, así que la web usa su respaldo oficial, Open Sans (OFL).
+const openSans = localFont({
+  src: "../fonts/OpenSans-Variable.ttf",
+  variable: "--font-open-sans",
+  weight: "300 800",
   display: "swap",
 });
 
@@ -19,11 +19,11 @@ export const metadata: Metadata = {
   },
   description:
     "Helados artesanales, copas, frutas y cafetería desde 1988 en Ibarra, Imbabura. Gestión de ventas, facturación e inventario.",
-  icons: { icon: "/logo-rosinelda.png" },
+  icons: { icon: "/logo-rosinelda.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e81f76",
+  themeColor: "#61340e",
 };
 
 // Aplica el tema guardado antes de pintar (evita el "parpadeo" claro → oscuro).
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} ${gloock.variable} h-full antialiased`}
+      className={`${openSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

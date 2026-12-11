@@ -16,7 +16,7 @@ export default function LoginPage() {
 
       <div className="animate-fade-up relative w-full max-w-sm rounded-3xl border border-border bg-surface p-8 shadow-xl shadow-brand/10">
         <div className="flex flex-col items-center text-center">
-          <Logo size={88} />
+          <Logo size={120} priority />
           <h1 className="mt-4 text-2xl font-bold">Bienvenido</h1>
           <p className="mt-1 text-sm text-muted">Ingresa al sistema de gestión de Rosinelda</p>
         </div>

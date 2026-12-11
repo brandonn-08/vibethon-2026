@@ -48,8 +48,8 @@ export function Sidebar({ user }: { user: SessionUser }) {
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
-        <Link href="/panel" className="flex items-center gap-2 font-serif text-lg font-semibold text-brand">
-          <Logo size={32} /> Rosinelda
+        <Link href="/panel" className="flex items-center gap-2 text-lg font-extrabold text-brand-2 dark:text-foreground">
+          <Logo size={40} /> Rosinelda
         </Link>
         <ThemeToggle />
       </header>
@@ -67,9 +67,9 @@ export function Sidebar({ user }: { user: SessionUser }) {
       >
         <div className="flex items-center justify-between gap-2 p-4">
           <Link href="/panel" className="flex items-center gap-3">
-            <Logo size={44} />
+            <Logo size={52} />
             <span className="leading-tight">
-              <span className="block font-serif text-xl font-semibold text-brand">Rosinelda</span>
+              <span className="block text-xl font-extrabold text-brand-2 dark:text-foreground">Rosinelda</span>
               <span className="block text-xs text-muted">Sistema de gestión</span>
             </span>
           </Link>

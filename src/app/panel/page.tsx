@@ -78,9 +78,9 @@ async function DashboardData({ range }: { range: Range }) {
   const label = range === "hoy" ? "del día" : range === "7d" ? "últimos 7 días" : "últimos 30 días";
   const maxTop = Math.max(1, ...top.map((t) => t.qty));
   const methods = [
-    { key: "efectivo", label: "Efectivo", color: "bg-emerald-500" },
+    { key: "efectivo", label: "Efectivo", color: "bg-brand-3" },
     { key: "tarjeta", label: "Tarjeta", color: "bg-brand" },
-    { key: "transferencia", label: "Transferencia", color: "bg-sky-500" },
+    { key: "transferencia", label: "Transferencia", color: "bg-sky" },
   ] as const;
   const methodTotal = methods.reduce((s, m) => s + byMethod[m.key].totalCents, 0);
   const maxHour = Math.max(1, ...hours.map((h) => h.totalCents));

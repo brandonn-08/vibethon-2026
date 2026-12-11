@@ -69,9 +69,9 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
         )}
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-6">
           <div className="flex items-center gap-4">
-            <Logo size={64} />
+            <Logo size={80} />
             <div className="text-sm">
-              <p className="font-serif text-2xl font-semibold text-[#e4157a]">{store.store_name}</p>
+              <p className="text-2xl font-extrabold text-[#61340E]">{store.store_name}</p>
               <p className="text-zinc-500">{store.store_tagline}</p>
               <p>RUC: {store.store_ruc}</p>
               <p className="text-zinc-500">{store.store_address}</p>

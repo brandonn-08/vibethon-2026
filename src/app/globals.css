@@ -4,44 +4,52 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * ── Identidad visual ──────────────────────────────────────────────
- * Las 3 variables --brand-* son la paleta base de TODA la app.
- * Para aplicar la paleta del Vibe Pack, cambia solo estos 3 valores.
+ * ── Identidad visual: Vibe Pack oficial (Guía visual · La Rosinelda) ──
+ * Los 7 colores del logo con sus HEX exactos. Cada token sigue el uso
+ * que sugiere la guía. Los fondos suaves son mezclas de esos mismos colores.
  */
 :root {
-  /* Paleta oficial del manual de marca Rosinelda (LS Studio) */
-  --brand-primary: #e81f76; /* magenta */
-  --brand-secondary: #5c300d; /* chocolate */
-  --brand-accent: #f5ce3e; /* vainilla / mango */
-  --brand-sky: #6bc4e8; /* celeste del eslogan */
-  --brand-cherry: #bc1f34; /* cereza */
-  --brand-caramel: #905f36; /* caramelo */
+  --rs-marron: #61340e; /* Marrón principal: títulos, textos y banner */
+  --rs-marron-claro: #875c38; /* Marrón claro: detalles y texto secundario */
+  --rs-beige: #d9c090; /* Beige: fondos suaves y tarjetas */
+  --rs-rojo: #bb1f34; /* Rojo: botones y llamadas a la acción */
+  --rs-amarillo: #fbd356; /* Amarillo: resaltados y promociones */
+  --rs-celeste: #7dcbe3; /* Celeste: fondos y detalles frescos */
+  --rs-blanco: #ffffff; /* Blanco crema: fondo principal y tarjetas */
 
-  --background: #fffaf7;
-  --surface: #ffffff;
-  --surface-2: #fdeef3;
-  --foreground: #2b1607;
-  --muted: #7c6558;
-  --border: #f2dde5;
+  --brand-primary: var(--rs-rojo);
+  --brand-secondary: var(--rs-marron);
+  --brand-accent: var(--rs-amarillo);
+  --brand-sky: var(--rs-celeste);
+  --brand-cherry: var(--rs-rojo);
+  --brand-caramel: var(--rs-marron-claro);
+  --brand-beige: var(--rs-beige);
 
-  --hero-bg: #fff4f7;
-  --hero-dot: #f6d3df;
-  --dome-1: #e81f76;
-  --dome-2: #f7b3cf;
+  --background: var(--rs-blanco);
+  --surface: var(--rs-blanco);
+  --surface-2: color-mix(in srgb, var(--rs-beige) 22%, white);
+  --foreground: var(--rs-marron);
+  --muted: var(--rs-marron-claro);
+  --border: color-mix(in srgb, var(--rs-beige) 55%, white);
+
+  --hero-bg: color-mix(in srgb, var(--rs-celeste) 14%, white);
+  --hero-dot: color-mix(in srgb, var(--rs-celeste) 45%, white);
+  --dome-1: var(--rs-marron);
+  --dome-2: var(--rs-celeste);
 }
 
 .dark {
-  --background: #150b07;
-  --surface: #21130c;
-  --surface-2: #2c1a11;
-  --foreground: #fbefe7;
-  --muted: #bda69a;
-  --border: #3e2a1f;
+  --background: #1a0e05;
+  --surface: #25160b;
+  --surface-2: #311e0f;
+  --foreground: #fbf4ea;
+  --muted: var(--rs-beige);
+  --border: #4a2f17;
 
-  --hero-bg: #1a0e09;
-  --hero-dot: #2f1d14;
-  --dome-1: #b3145b;
-  --dome-2: #4a1f2c;
+  --hero-bg: #1a0e05;
+  --hero-dot: #2f1c0c;
+  --dome-1: var(--rs-marron);
+  --dome-2: color-mix(in srgb, var(--rs-celeste) 35%, #1a0e05);
 }
 
 @theme inline {
@@ -57,18 +65,27 @@
   --color-sky: var(--brand-sky);
   --color-cherry: var(--brand-cherry);
   --color-caramel: var(--brand-caramel);
-  --font-display: var(--font-gloock);
-  --font-sans: var(--font-geist-sans);
+  --color-beige: var(--brand-beige);
+  --font-display: var(--font-open-sans);
+  --font-sans: var(--font-open-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-open-sans), Arial, Helvetica, sans-serif;
   transition:
     background-color 0.35s ease,
     color 0.35s ease;
+}
+
+/* Títulos con Open Sans (respaldo web de Myriad Pro según la guía) */
+@layer components {
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
 }
 
 /* Enfoque visible y accesible en toda la app */

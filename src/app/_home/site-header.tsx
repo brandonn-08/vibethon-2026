@@ -42,18 +42,13 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label="Rosinelda, inicio"
-            className={`flag-tab relative z-10 grid origin-top place-items-center bg-brand px-2.5 pt-2 pb-5 shadow-xl transition-all duration-300 hover:pt-3 md:px-3 md:pb-7 ${
+            className={`flag-tab relative z-10 grid origin-top place-items-center bg-brand-2 px-2.5 pt-2 pb-5 shadow-xl transition-all duration-300 hover:pt-3 md:px-3 md:pb-7 ${
               scrolled ? "scale-[.82]" : ""
             }`}
           >
-            <Image
-              src="/logo-rosinelda-blanco.webp"
-              alt="Rosinelda"
-              width={88}
-              height={88}
-              priority
-              className="size-16 rounded-full ring-2 ring-white/70 md:size-[88px]"
-            />
+            <span className="grid size-16 place-items-center rounded-full bg-white p-1 ring-2 ring-brand-3/80 md:size-[88px]">
+              <Image src="/logo-rosinelda.svg" alt="Rosinelda" width={88} height={88} priority unoptimized className="size-full" />
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-1 self-center lg:flex" aria-label="Secciones">
@@ -75,7 +70,7 @@ export function SiteHeader() {
             <ThemeToggle />
             <Link
               href="/login"
-              className="hidden rounded-full bg-brand-2 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-2/30 transition hover:-translate-y-0.5 hover:bg-brand sm:inline-block dark:bg-brand"
+              className="hidden rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 hover:brightness-110 sm:inline-block"
             >
               Ingresar
             </Link>
@@ -109,7 +104,7 @@ export function SiteHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú"
-          className={`absolute inset-y-0 right-0 flex w-[min(88vw,380px)] flex-col overflow-hidden rounded-l-[2.5rem] bg-brand p-8 text-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1.2,.36,1)] ${
+          className={`absolute inset-y-0 right-0 flex w-[min(88vw,380px)] flex-col overflow-hidden rounded-l-[2.5rem] bg-brand-2 p-8 text-white shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1.2,.36,1)] ${
             open ? "translate-x-0" : "translate-x-full"
           }`}
         >
@@ -144,7 +139,7 @@ export function SiteHeader() {
           <Link
             href="/login"
             tabIndex={open ? 0 : -1}
-            className="mt-auto rounded-full bg-white py-3 text-center font-bold text-brand shadow-lg"
+            className="mt-auto rounded-full bg-brand py-3 text-center font-bold text-white shadow-lg"
           >
             Ingresar al sistema
           </Link>

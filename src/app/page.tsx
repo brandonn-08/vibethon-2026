@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
+import { Logo } from "@/components/brand";
 import { ProductImage } from "@/components/product-image";
 import { db, promotions } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
@@ -264,13 +265,7 @@ async function HomeContent() {
                 <Image src={aboutPhoto.imageUrl!} alt={aboutPhoto.name} fill sizes="(max-width: 768px) 90vw, 450px" className="object-cover" />
               )}
             </div>
-            <Image
-              src="/logo-rosinelda-blanco.webp"
-              alt=""
-              width={110}
-              height={110}
-              className="absolute -bottom-6 -left-6 size-24 rounded-full border-4 border-brand shadow-xl md:size-28"
-            />
+            <Logo size={112} className="absolute -bottom-6 -left-6 border-4 border-brand-3 shadow-xl" />
           </div>
         </div>
       </section>
@@ -286,7 +281,7 @@ async function HomeContent() {
             <ContactCard icon="📞" title="Contacto" text={`${settings.store_phone} · ${settings.store_email}`} color="bg-brand-3" />
           </div>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="rounded-full bg-emerald-500 px-6 py-3 font-bold text-white shadow-lg shadow-emerald-500/30 transition hover:-translate-y-0.5">
+            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="rounded-full bg-brand px-6 py-3 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5">
               Escríbenos por WhatsApp
             </a>
             <a href={settings.store_instagram} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand transition hover:border-brand">
@@ -300,10 +295,10 @@ async function HomeContent() {
       </section>
 
       {/* ── Pie ── */}
-      <footer className="relative bg-brand text-white">
+      <footer className="relative bg-brand-2 text-white">
         <Drip className="text-background" />
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-10 md:grid-cols-[auto_1fr_1fr_1fr]">
-          <Image src="/logo-rosinelda-blanco.webp" alt="Rosinelda" width={120} height={120} className="size-28 rounded-full shadow-xl" />
+          <Logo size={120} className="shadow-xl" />
           <div>
             <p className="font-display text-xl">Menú</p>
             <ul className="mt-3 space-y-1.5 text-sm text-white/85">
@@ -322,7 +317,7 @@ async function HomeContent() {
           <div>
             <p className="font-display text-xl">Personal</p>
             <p className="mt-3 text-sm text-white/85">Ventas, facturación e inventario de la heladería.</p>
-            <Link href="/login" className="mt-4 inline-block rounded-full bg-white px-5 py-2 text-sm font-bold text-brand shadow-lg transition hover:-translate-y-0.5">
+            <Link href="/login" className="mt-4 inline-block rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5">
               Ingresar al sistema
             </Link>
           </div>
@@ -353,7 +348,7 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
         Heladería · frutería · cafetería. Helados artesanales, copas y frutas 100 % naturales preparadas cada día.
       </p>
       <div className="hero-enter mt-8 flex flex-wrap justify-center gap-3" style={enterVars("40px", "1150ms")}>
-        <a href="#menu" className="rounded-full bg-white px-7 py-3.5 font-bold text-brand shadow-xl transition hover:-translate-y-0.5 hover:shadow-2xl">
+        <a href="#menu" className="rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110">
           Explora nuestro menú
         </a>
         <a

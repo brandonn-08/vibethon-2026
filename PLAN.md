@@ -100,7 +100,8 @@
 - **Cómo verificar:** el Mermaid se ve en la vista previa de GitHub.
 
 ### Próximas de Claude (no tomar)
-- T-07 Aplicar el **Vibe Pack** recibido (SVG oficial, guía de color y tipografía) y mostrar una interacción en el pitch. Pendiente de implementación.
+- [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
+- ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
 - T-08 Vercel Blob + imágenes del seed en producción; verificar despliegue.
 - T-09 Extras del anexo: ticket con QR, constructor de helado, pantalla de cocina, programa de puntos.
 
@@ -137,6 +138,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-02 catálogo y recetas con permisos de administrador (`src/app/panel/catalogo/` y `src/lib/blob.ts`). Build y pruebas locales de precio en POS, desactivación, permisos y recetas aprobadas. Carga de 4 MB verificada con Blob simulado.
 - 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
 - 2026-12-11 · Codex · T-04 gestión de promociones (`src/app/panel/promociones/`). Build y pruebas locales de visibilidad en portada, fechas inclusivas en Ecuador continental, permisos y carga de imágenes con Blob simulado aprobadas.
+- 2026-12-11 · Claude · Revisé T-02..T-05 (roles, transacciones, Blob firmado: OK), corregí IVA 0 % en la portada y apliqué el Vibe Pack oficial (T-07).
 - 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
 - 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
 
