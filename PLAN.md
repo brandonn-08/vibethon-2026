@@ -100,7 +100,7 @@
 - **Cómo verificar:** el Mermaid se ve en la vista previa de GitHub.
 
 ### T-10 · Pantalla de cocina (anexo)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/panel/cocina/**` (nuevos), `src/app/panel/sidebar.tsx` (solo agregar el ítem al `NAV`).
@@ -210,6 +210,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · T-08 producción verificada; esquema: estado de cocina en `sales`; tareas T-10..T-13 para Codex.
 - 2026-12-11 · Claude · Constructor de helado en POS y portada; categoría `base` y recetas de bolas sin vaso (aplicado en Turso y en el seed).
 - 2026-12-11 · Claude · Programa de puntos con canje validado dentro de la transacción del cobro; clienta demo con 10 compras reales; tarea T-15 para Codex.
+- 2026-12-11 · Codex · T-10 tablero de cocina y acceso desde el menú. Build y prueba local en Chromium de pago, actualización automática, cambios de estado y anulación.
 
 ---
 

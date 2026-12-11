@@ -13,6 +13,7 @@ type NavItem = { href: string; label: string; icon: string; adminOnly?: boolean 
 export const NAV: NavItem[] = [
   { href: "/panel", label: "Panel de gestión", icon: "M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z" },
   { href: "/panel/pos", label: "Punto de venta", icon: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" },
+  { href: "/panel/cocina", label: "Cocina", icon: "M3 16h18M5 16v-2a7 7 0 0 1 14 0v2M12 5V3M5 20h14" },
   { href: "/panel/facturas", label: "Facturas", icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.6a1 1 0 0 1 .7.3l5.4 5.4a1 1 0 0 1 .3.7V19a2 2 0 0 1-2 2z" },
   { href: "/panel/inventario", label: "Inventario", icon: "M20 7 12 3 4 7m16 0-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
   { href: "/panel/catalogo", label: "Catálogo", icon: "M4 6h16M4 10h16M4 14h16M4 18h16", adminOnly: true },
