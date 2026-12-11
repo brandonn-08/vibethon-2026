@@ -249,6 +249,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
   - Inventario y movimientos: contuve el ancho de la tabla, amplié controles de ingreso, ajuste y filtro, y mejoré el contraste de estados y vínculos.
   - Catálogo y edición, promociones y ajustes: amplié formularios y acciones, reforcé el contraste de estados y limité el ancho de la tabla de usuarios.
 - 2026-12-11 · Codex · T-18 guion de 3:40 en `docs/pitch.md`, con los clics y la preparación de la demo. Los cinco bloques de narración se cronometraron con voz sintética en español y caben en su tiempo. Build aprobado.
+- 2026-12-11 · Claude · Revisé T-16..T-18: OK (404 y errores con `retry()`, responsive sin scroll horizontal a 375 px, guion). `db:demo-loyalty` ahora deja siempre 1 premio disponible (la clienta demo tiene 20 compras y 1 canje); ajusté el guion.
 
 ---
 

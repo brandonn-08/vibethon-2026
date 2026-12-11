@@ -42,7 +42,7 @@
 >
 > En el historial veo la salida de los insumos y cuánto queda. El mismo pedido llega a cocina, donde lo marco listo y entregado. El panel actualiza las ventas y el total cobrado en efectivo.
 >
-> Para el canje, identifico a la clienta de demostración. Ya tiene diez compras pagadas. Marco el premio, cobro el pedido y la factura muestra el helado gratis dentro del descuento.
+> Para el canje, identifico a la clienta de demostración. Completó diez compras desde su último premio. Marco el premio, cobro el pedido y la factura muestra el helado gratis dentro del descuento.
 
 | Tiempo | Pantalla y clics |
 | --- | --- |
@@ -51,7 +51,7 @@
 | 2:17–2:48 | En **Inventario → Ver movimientos**, elige **Helado de vainilla** y pulsa **Filtrar**. Muestra la fila **Venta** con la salida, el stock resultante y el enlace a la misma factura. En **Cocina**, localiza ese número y pulsa **Listo →** y luego **Entregado ✓**. Abre **Panel de gestión → Hoy** y señala **Ventas del día** y el total de **Efectivo**. |
 | 2:48–3:20 | Vuelve a caja y pulsa **Nueva venta**. Agrega **Copa Amor** y un **Topping: chispas de chocolate** para que quede un saldo por cobrar. En **Cliente**, elige **Cédula** y escribe `1002003004`. Marca **Canjear helado gratis** → **Cobrar** → **Efectivo** → **Exacto** → **Confirmar pago**. En **Facturas**, abre el comprobante del canje y señala **Incluye helado gratis (programa de puntos)**. |
 
-Si la cédula ya consumió su premio, comprueba ese estado antes de grabar. Como respaldo, muestra el comprobante de canje existente desde **Facturas** y explica que el premio ya figura aplicado.
+Si ensayaste el canje, el premio ya se usó: corre `npm run db:demo-loyalty` en el proyecto para volver a dejarle un helado gratis (completa con compras reales). Como respaldo, muestra un comprobante de canje existente desde **Facturas**.
 
 ## 3:20–3:40 · Cómo usamos IA
 
@@ -63,6 +63,6 @@ Si la cédula ya consumió su premio, comprueba ese estado antes de grabar. Como
 
 - [ ] Abre dos pestañas de trabajo con sesiones separadas. Deja **Cajero** en el POS y **Administrador** en Facturas. Usa perfiles distintos, o una ventana normal y otra privada, para que no compartan la sesión.
 - [ ] Comprueba en producción que **Copa Mix**, **Copa Amor** y **Topping: chispas de chocolate** están activos y tienen stock suficiente. Anota el saldo de **Helado de vainilla** antes de la primera venta.
-- [ ] Confirma que el IVA está al **15 %** en **Ajustes** y que la cédula ficticia `1002003004` tiene un canje disponible. Guarda el número de la factura de canje si ya se utilizó.
+- [ ] Confirma que el IVA está al **15 %** en **Ajustes** y que la cédula ficticia `1002003004` muestra **Canjear helado gratis (1 disponible)** en el POS. Si no, corre `npm run db:demo-loyalty`.
 - [ ] Prepara la ventana de escritorio a **1280×720** y una pestaña de la portada con DevTools y el celular emulado a **390×844**. Deja el tema claro al inicio y el movimiento reducido desactivado para que el parallax se vea.
 - [ ] Deja abiertos el diagrama del README y la sección **Uso de IA**. Ensaya las transiciones y el desplazamiento antes de grabar la venta.
