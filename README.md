@@ -1,27 +1,45 @@
 # La Rosinelda · VIBETHON 2026
 
-La Rosinelda es una heladería, frutería y cafetería de Ibarra. El reto consistía en darle una forma de vender, cobrar, facturar y controlar sus insumos, junto con un sitio para que sus clientes conozcan el local, consulten el menú y vean las promociones.
+Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, facture y controle su inventario. Sus clientes pueden consultar el menú y las promociones en el sitio público.
 
-La aplicación reúne ambos recorridos. El cajero registra pedidos y cobra en el punto de venta. El administrador también gestiona el catálogo, las recetas, el inventario, las promociones, los usuarios y el IVA. El panel resume las ventas del día, los cobros por forma de pago y las alertas de stock. El sitio público refleja el catálogo y las promociones guardados en la misma base.
+## Pruébalo en 5 minutos
 
 **[Abrir la aplicación en Vercel](https://vibethon-2026.vercel.app/)** · **[Ingresar al panel](https://vibethon-2026.vercel.app/login)**
-
-## Acceso de demostración
-
-Estas cuentas se crean al cargar los datos de demostración.
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
 | Administrador | `admin@rosinelda.ec` | `Admin2026!` |
 | Cajero | `cajero@rosinelda.ec` | `Cajero2026!` |
 
-## Probar una venta
+1. **Venta.** Como cajero, agrega **Copa Mix** en **Punto de venta** y deja **Consumidor final**. Pulsa **Cobrar → Tarjeta**, elige `0000` y confirma. Ante el rechazo, selecciona **Efectivo**, ingresa `10.00` y pulsa **Reintentar pago**. La caja muestra el vuelto y el número de factura.
+2. **Factura e inventario.** En **Facturas**, abre ese comprobante y baja hasta el QR. Ve a **Inventario → Ver movimientos**, selecciona **Helado de vainilla** y pulsa **Filtrar**. Comprueba la salida en la fila **Venta**, el stock resultante y su enlace a la factura.
+3. **Cocina y panel.** Localiza el mismo número de factura en **Cocina**, pulsa **Listo →** y luego **Entregado ✓**. Abre **Panel de gestión → Hoy** para ver la venta en los indicadores y el total en efectivo.
+4. **Canje de puntos.** En una nueva venta, agrega **Copa Amor** y **Topping: chispas de chocolate**. En **Cliente → Cédula**, ingresa `1002003004` y activa **Canjear helado gratis** si hay un premio disponible. Cobra el saldo en efectivo y revisa el descuento en la factura. La base de demo es compartida. Si el premio ya se usó, el comprobante del canje sigue visible en **Facturas**.
+5. **Constructor.** Abre [Arma tu helado en el sitio público](https://vibethon-2026.vercel.app/#arma-tu-helado). Elige un envase, una bola y un topping para ver el precio con IVA y el botón **Pedir por WhatsApp**. La misma herramienta está en caja para agregar el pedido a la venta.
 
-1. Ingresa como cajero. En **Punto de venta**, agrega una Copa Mix y elige **Consumidor final**.
-2. Intenta pagar con tarjeta `0000`. El intento queda registrado como rechazado y puedes volver a cobrar el mismo pedido.
-3. Repite con tarjeta `4242` o paga en efectivo. Abre el comprobante generado en **Facturas**.
-4. En **Inventario → Ver movimientos**, revisa la salida de los insumos de la receta. El movimiento enlaza a la factura.
-5. Para probar la devolución de stock, ingresa como administrador, abre la factura y anúlala indicando el motivo.
+## Capturas de la demo
+
+| Portada en computador | Portada en celular |
+| --- | --- |
+| ![Portada con el carrusel de copas y el logo de La Rosinelda](docs/img/portada-escritorio.webp) | ![Portada en celular con navegación compacta](docs/img/portada-celular.webp) |
+
+| Punto de venta | Factura con QR |
+| --- | --- |
+| ![Punto de venta con el catálogo y una Copa Mix en el pedido](docs/img/pos.webp) | ![Factura de demostración con el total y el código QR](docs/img/factura.webp) |
+
+| Pantalla de cocina | Panel de gestión |
+| --- | --- |
+| ![Cocina con pedidos en preparación, listos y entregados](docs/img/cocina.webp) | ![Panel de gestión con ventas, IVA y totales por forma de pago](docs/img/panel.webp) |
+
+## Extras del anexo
+
+- **Pantalla de cocina.** Sigue los pedidos pagados en **Cocina** y actualiza su estado desde el tablero.
+- **Ticket imprimible con QR.** Abre un detalle en **Facturas** para ver o imprimir el código de demostración.
+- **Ventas por categoría y Helado del día.** Compara categorías en el **Panel de gestión** y ve la recomendación en la portada.
+- **POS táctil para tablet.** Abre **Punto de venta** en una tablet para usar el catálogo y el pedido lado a lado.
+- **Constructor y puntos.** Personaliza un helado en la portada o en caja y canjea el premio de un cliente identificado en el POS.
+
+## Medios de pago de prueba
 
 Todos los pagos y comprobantes son de demostración.
 
@@ -41,7 +59,7 @@ Los envases son productos de la categoría «Arma tu helado», de tipo `base`. E
 
 Cada 10 compras pagadas, un cliente identificado gana un helado gratis. En el **Punto de venta**, ingresa su cédula, RUC o pasaporte y selecciona **Canjear helado gratis** cuando aparezca un premio disponible. El sistema aplica el precio de una unidad del helado más caro del pedido (copa, cono o bola) como descuento. La factura detalla el canje dentro del descuento aplicado.
 
-Para probarlo, usa la cédula ficticia `1002003004`. En una base local de pruebas, ejecuta `npm run db:demo-loyalty` después de cargar el seed para crear la clienta de demostración y sus diez compras.
+Para probarlo, usa la cédula ficticia `1002003004`. En una base local de pruebas, ejecuta `npm run db:demo-loyalty` después de cargar el seed para crear la clienta de demostración y dejar un premio disponible.
 
 ## Ejecutar en local
 
@@ -54,15 +72,14 @@ TURSO_AUTH_TOKEN=local-development
 
 `local-development` es un valor de ejemplo para Drizzle Kit al usar SQLite. Para conectarte a una base Turso de pruebas, usa su URL `libsql://…` y su token en esas dos variables. Agrega `BLOB_READ_WRITE_TOKEN` si quieres subir imágenes a un almacén público de Vercel Blob. Con ese token, el seed también carga las fotos de `scripts/seed-images/`. Mantén `.env.local` fuera de Git.
 
-**Ejecuta el seed sobre una base de pruebas.** `npm run db:seed` borra el contenido de las tablas de la aplicación y luego carga el catálogo, las recetas, las existencias, las promociones y las cuentas de demostración.
+Para inicializar **una base nueva y vacía de pruebas**, ejecuta los siguientes comandos. `npm run db:push` se usa aquí para crear las tablas. `npm run db:seed` reemplaza los datos de la aplicación con el catálogo, las recetas, las existencias, las promociones y las cuentas de demostración.
 
 ```bash
 npm run db:push
 npm run db:seed
-npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) e ingresa con una de las cuentas de demostración. Para verificar la compilación, ejecuta `npm run build`.
+Para una **base existente con el esquema aplicado**, inicia directamente con `npm run dev`. Abre [http://localhost:3000](http://localhost:3000) e ingresa con una de las cuentas de demostración. Para verificar la compilación, ejecuta `npm run build`.
 
 ## Stack
 
