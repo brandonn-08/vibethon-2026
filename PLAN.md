@@ -29,6 +29,7 @@
 - **Datos de demo:** `npm run db:seed` (⚠️ borra y recarga todas las tablas). Usuarios: `admin@rosinelda.ec / Admin2026!` y `cajero@rosinelda.ec / Cajero2026!`.
 
 ### Patrones a copiar (Codex)
+- ⚠️ **Seguridad:** en Next 16 el layout y la página se renderizan EN PARALELO. Cada componente que lee datos del panel debe llamar `await requireUser()` (o `requireUser("admin")`) ANTES de consultar la base. El layout no protege los datos de la página.
 - Página con datos: componente que lee la base **dentro de `<Suspense>`** (ver `src/app/panel/facturas/page.tsx`).
 - Formulario con errores: Client Component + `useActionState` (ver `src/app/panel/facturas/[id]/client.tsx` + `../actions.ts`).
 - Server Action: `"use server"`, validar sesión/rol con `assertUser`, devolver `{ error }` legible, `refresh()` al final.

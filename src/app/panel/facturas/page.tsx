@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db, invoices } from "@/db";
+import { requireUser } from "@/lib/auth";
 import { formatInvoiceNumber, formatMoney } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Facturas" };
@@ -40,6 +41,7 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/panel/f
 }
 
 async function InvoiceTable({ q, estado }: { q: string; estado: string }) {
+  await requireUser();
   const filters = [];
   if (estado === "emitida" || estado === "anulada") filters.push(eq(invoices.status, estado));
   if (q) {

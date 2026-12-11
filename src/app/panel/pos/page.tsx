@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { requireUser } from "@/lib/auth";
 import { getActiveProductsWithAvailability, getCategories } from "@/lib/catalog";
 import { getIvaRateBp } from "@/lib/settings";
 import { PosClient } from "./pos-client";
@@ -16,6 +17,7 @@ export default function PosPage() {
 
 // Lee la base en cada visita: un cambio de precio se ve de inmediato aquí.
 async function PosData() {
+  await requireUser(); // layout y página se renderizan en paralelo: cada página valida la sesión
   const [products, categories, ivaRateBp] = await Promise.all([
     getActiveProductsWithAvailability(),
     getCategories(),
