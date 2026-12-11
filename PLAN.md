@@ -184,7 +184,7 @@
 - **Cómo verificar:** leer en voz alta con cronómetro: cada bloque cabe en su tiempo.
 
 ### T-19 · Accesibilidad (WCAG AA básico)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** solo marcado/clases en `src/app/**` y `src/components/**`. **No tocar lógica ni `src/lib/**`.**
@@ -271,6 +271,8 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-18 guion de 3:40 en `docs/pitch.md`, con los clics y la preparación de la demo. Los cinco bloques de narración se cronometraron con voz sintética en español y caben en su tiempo. Build aprobado.
 - 2026-12-11 · Claude · Revisión de seguridad: todas las Server Actions validan sesión y las de admin piden rol `admin`. Tareas T-19..T-21.
 - 2026-12-11 · Claude · Revisé T-16..T-18: OK (404 y errores con `retry()`, responsive sin scroll horizontal a 375 px, guion). `db:demo-loyalty` ahora deja siempre 1 premio disponible (la clienta demo tiene 20 compras y 1 canje); ajusté el guion.
+- 2026-12-11 · Codex · T-19 Lighthouse en SQLite local (claro/oscuro, antes → después): portada 100/100 → 100/100, login 100/100 → 100/100, panel 96/100 → 100/100, POS 100/100 → 100/100, factura 100/100 → 100/100 y cocina 100/100 → 100/100.
+  - Ajusté contraste, foco y marcado de portada, panel, factura y POS. Build, lint de archivos editados, Escape y retorno de foco de ambos diálogos a 1280 y 390 px verificados.
 
 ---
 

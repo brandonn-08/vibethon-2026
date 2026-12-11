@@ -90,8 +90,12 @@ body {
 
 /* Enfoque visible y accesible en toda la app */
 :focus-visible {
-  outline: 3px solid color-mix(in oklab, var(--brand-primary) 70%, white);
+  outline: 3px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: var(--brand-accent);
 }
 
 /* Esqueletos de carga */

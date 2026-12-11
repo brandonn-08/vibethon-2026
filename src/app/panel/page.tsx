@@ -220,7 +220,7 @@ async function DashboardData({ range }: { range: Range }) {
                     {s.name}
                   </span>
                   <span className="tabular-nums">
-                    <span className={s.stock === 0 ? "font-bold text-red-600" : "font-semibold text-amber-600"}>{s.stock}</span>
+                    <span className={s.stock === 0 ? "font-bold text-red-700 dark:text-red-400" : "font-semibold text-amber-800 dark:text-brand-3"}>{s.stock}</span>
                     <span className="text-muted"> / mín. {s.minStock} {s.unit}</span>
                   </span>
                 </li>

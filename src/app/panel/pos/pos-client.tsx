@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { type BuilderLine, IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
 import type { PosProduct } from "@/lib/catalog";
@@ -49,6 +49,10 @@ export function PosClient({
   const [saleId, setSaleId] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const builderTrigger = useRef<HTMLButtonElement>(null);
+  const checkoutTrigger = useRef<HTMLButtonElement>(null);
+  const cartTrigger = useRef<HTMLButtonElement>(null);
+  const productSearch = useRef<HTMLInputElement>(null);
   const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
   const [redeem, setRedeem] = useState(false);
 
@@ -186,6 +190,11 @@ export function PosClient({
     });
   }
 
+  function closeBuilder() {
+    setBuilderOpen(false);
+    requestAnimationFrame(() => builderTrigger.current?.focus());
+  }
+
   return (
     <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(19rem,42%)] xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-6">
       {/* ─────────── Catálogo ─────────── */}
@@ -195,6 +204,7 @@ export function PosClient({
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Punto de venta</h1>
             <button
               type="button"
+              ref={builderTrigger}
               onClick={() => setBuilderOpen(true)}
               className="min-h-12 rounded-full bg-brand-3 px-4 text-sm font-bold text-brand-2 shadow-md transition motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
             >
@@ -208,17 +218,18 @@ export function PosClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar producto…"
-              className="min-h-12 w-full rounded-xl border border-border bg-surface py-2.5 pr-3 pl-9 outline-none focus:border-brand"
+              ref={productSearch}
+              className="min-h-12 w-full rounded-xl border border-border bg-surface py-2.5 pr-3 pl-9 focus:border-brand"
             />
           </label>
         </div>
 
-        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-2" role="tablist" aria-label="Categorías">
+        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1.5 pb-2" role="group" aria-label="Categorías">
           {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
             <button
               key={c.id}
-              role="tab"
-              aria-selected={cat === c.id}
+              type="button"
+              aria-pressed={cat === c.id}
               onClick={() => setCat(c.id)}
               className={`min-h-12 shrink-0 snap-start rounded-full px-4 py-2 text-sm font-medium motion-safe:transition motion-safe:active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
             >
@@ -268,11 +279,11 @@ export function PosClient({
       </section>
 
       {builderOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="builder-title" onKeyDown={(e) => e.key === "Escape" && setBuilderOpen(false)}>
+        <dialog ref={showModal} className={modalClass} aria-labelledby="builder-title" onCancel={(event) => { event.preventDefault(); closeBuilder(); }}>
           <div className="animate-fade-up max-h-[95dvh] w-full max-w-3xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-3xl bg-background p-4 shadow-2xl sm:rounded-3xl sm:p-5 dark:[&_.text-brand]:text-brand-3 dark:[&_.text-cherry]:text-brand-3">
             <div className="mb-4 flex items-center justify-between">
               <h2 id="builder-title" className="text-xl font-bold">🍦 Arma tu helado</h2>
-              <button type="button" autoFocus onClick={() => setBuilderOpen(false)} className="min-h-11 rounded-xl border border-border px-4 text-sm">Cerrar</button>
+              <button type="button" data-modal-focus onClick={closeBuilder} className="min-h-11 rounded-xl border border-border px-4 text-sm">Cerrar</button>
             </div>
             <IceCreamBuilder
               products={products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, available: p.available, kind: p.categoryKind }))}
@@ -280,12 +291,14 @@ export function PosClient({
               onAdd={(newLines) => addMany(newLines)}
             />
           </div>
-        </div>
+        </dialog>
       )}
 
       {/* Botón flotante del carrito en celular */}
       <button
         type="button"
+        ref={cartTrigger}
+        aria-label={`Abrir pedido, ${itemCount} productos, ${formatMoney(totals.totalCents)}`}
         onClick={() => setCartOpen(true)}
         className="fixed right-4 bottom-4 z-20 flex min-h-12 items-center gap-3 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-xl shadow-brand/40 md:hidden"
       >
@@ -435,6 +448,7 @@ export function PosClient({
 
             <button
               type="button"
+              ref={checkoutTrigger}
               onClick={checkout}
               disabled={lines.length === 0 || pending}
               className="w-full rounded-2xl bg-brand py-4 text-lg font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
@@ -453,6 +467,12 @@ export function PosClient({
             if (!paid) await cancelSaleAction(saleId);
             if (paid) reset();
             else setSaleId(null);
+            requestAnimationFrame(() => {
+              checkoutTrigger.current?.focus();
+              if (document.activeElement === checkoutTrigger.current) return;
+              cartTrigger.current?.focus();
+              if (document.activeElement !== cartTrigger.current) productSearch.current?.focus();
+            });
           }}
         />
       )}
@@ -476,6 +496,15 @@ const METHODS = [
   { id: "tarjeta", label: "Tarjeta", icon: "💳" },
   { id: "transferencia", label: "Transferencia", icon: "🏦" },
 ] as const;
+
+const modalClass = "fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none place-items-end bg-transparent text-foreground open:grid backdrop:bg-black/50 backdrop:backdrop-blur-sm sm:place-items-center sm:p-4";
+
+function showModal(dialog: HTMLDialogElement | null) {
+  if (!dialog) return;
+  dialog.showModal();
+  dialog.querySelector<HTMLElement>("[data-modal-focus]")?.focus();
+  return () => dialog.close();
+}
 
 function PaymentDialog({
   saleId,
@@ -519,7 +548,7 @@ function PaymentDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <dialog ref={showModal} className={modalClass} aria-labelledby="pay-title" onCancel={(event) => { event.preventDefault(); if (!pending) onClose(done !== null); }}>
       <div className="animate-fade-up max-h-[95dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-surface p-4 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6">
         {done ? (
           <div className="text-center">
@@ -552,12 +581,12 @@ function PaymentDialog({
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label="Forma de pago">
+            <div className="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Forma de pago">
               {METHODS.map((m) => (
                 <button
                   key={m.id}
-                  role="tab"
-                  aria-selected={method === m.id}
+                  type="button"
+                  aria-pressed={method === m.id}
                   onClick={() => { setMethod(m.id); setError(null); }}
                   className={`rounded-xl border py-3 text-sm font-semibold transition active:scale-95 ${method === m.id ? "border-brand bg-brand/10 text-brand dark:text-brand-3" : "border-border"}`}
                 >
@@ -571,7 +600,7 @@ function PaymentDialog({
               {method === "efectivo" && (
                 <>
                   <label className="block text-sm font-medium" htmlFor="received">Monto recibido</label>
-                  <input id="received" inputMode="decimal" autoFocus value={received} onChange={(e) => setReceived(e.target.value)} placeholder="0.00" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-2xl font-bold tabular-nums outline-none focus:border-brand" />
+                  <input id="received" inputMode="decimal" data-modal-focus value={received} onChange={(e) => setReceived(e.target.value)} placeholder="0.00" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-2xl font-bold tabular-nums focus:border-brand" />
                   <div className="flex flex-wrap gap-2">
                     {quick.map((v) => (
                       <button key={v} type="button" onClick={() => setReceived((v / 100).toFixed(2))} className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
@@ -619,7 +648,7 @@ function PaymentDialog({
               )}
             </div>
 
-            {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600">{error}</p>}
+            {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
             {attempts.length > 0 && (
               <ul className="mt-4 space-y-1" aria-live="polite" aria-label="Intentos de pago">
@@ -643,6 +672,6 @@ function PaymentDialog({
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

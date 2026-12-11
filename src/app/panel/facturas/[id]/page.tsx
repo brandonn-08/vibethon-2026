@@ -90,8 +90,10 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
             </div>
           </div>
           <div className="rounded-2xl bg-zinc-100 p-4 text-right text-sm">
-            <p className="text-xs uppercase tracking-widest text-zinc-600">Factura</p>
-            <p className="font-mono text-lg font-bold">{number}</p>
+            <h1>
+              <span className="block text-xs uppercase tracking-widest text-zinc-600">Factura</span>{" "}
+              <span className="block font-mono text-lg font-bold">{number}</span>
+            </h1>
             <p className="text-zinc-600">{fmtDate(inv.createdAt)}</p>
             <p className="mt-1 text-xs text-zinc-700">Comprobante de demostración · sin validez tributaria</p>
           </div>

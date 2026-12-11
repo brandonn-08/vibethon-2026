@@ -132,7 +132,7 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
                   >
                     <Image
                       src={item.imageUrl}
-                      alt={item.name}
+                      alt=""
                       fill
                       priority={d <= 1}
                       sizes="(max-width: 768px) 64vw, 24vw"
@@ -176,13 +176,12 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
               <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <div className="flex min-w-0 overflow-x-auto overscroll-x-contain px-1" role="tablist" aria-label="Elegir producto">
+          <div className="flex min-w-0 overflow-x-auto overscroll-x-contain px-1" role="group" aria-label="Elegir producto">
             {items.map((it, i) => (
               <button
                 key={it.id}
                 type="button"
-                role="tab"
-                aria-selected={i === active}
+                aria-pressed={i === active}
                 aria-label={it.name}
                 onClick={() => setActive(i)}
                 className="group grid size-11 shrink-0 place-items-center rounded-full"
