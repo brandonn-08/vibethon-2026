@@ -50,7 +50,8 @@ async function HomeContent() {
       )
       .orderBy(desc(promotions.id)),
   ]);
-  const iva = Number(settings.iva_rate_bp) || 1500;
+  const ivaBp = Number(settings.iva_rate_bp);
+  const iva = Number.isInteger(ivaBp) && ivaBp >= 0 && ivaBp <= 10000 ? ivaBp : 1500; // 0 % es válido
   const price = (cents: number) => formatMoney(priceWithIva(cents, iva));
   const withPhoto = products.filter((p) => p.imageUrl);
   const heroItems: HeroItem[] = [...withPhoto.filter((p) => p.featured), ...withPhoto.filter((p) => !p.featured)]

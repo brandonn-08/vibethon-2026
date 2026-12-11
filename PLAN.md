@@ -92,7 +92,7 @@
 - **Cómo verificar:** `npm run build`. Cambiar IVA a 12 → el POS muestra «IVA 12 %» y el total cambia; volver a 15. Los datos de contacto cambian en `/`.
 
 ### T-06 · README completo (entregable obligatorio)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `README.md`.
@@ -138,6 +138,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-03 existencias, alertas, ingresos y ajustes transaccionales e historial filtrable (`src/app/panel/inventario/`). Build y pruebas locales de reposición, permisos, ajustes, edición y vínculo a factura aprobadas.
 - 2026-12-11 · Codex · T-04 gestión de promociones (`src/app/panel/promociones/`). Build y pruebas locales de visibilidad en portada, fechas inclusivas en Ecuador continental, permisos y carga de imágenes con Blob simulado aprobadas.
 - 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
+- 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build, seed local y diagrama de 14 tablas y 18 relaciones verificados. Vista del README en GitHub pendiente de comprobación directa.
 
 ---
 
@@ -157,6 +158,6 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - [ ] Vibe Pack visible (logo, paleta, micro-animación)
 - [ ] Imágenes en Vercel Blob
 - [ ] Venta de prueba en producción: pago → factura → stock descontado
-- [ ] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
+- [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado
