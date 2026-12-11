@@ -118,14 +118,14 @@ export function HeroStage({ items, children }: { items: HeroItem[]; children: Re
               key={item.id}
               className="arc-slot absolute top-0 left-1/2 size-[var(--disc)]"
               style={slot}
-              aria-hidden={d !== 0}
+              aria-hidden={!visible}
             >
               <div className="hero-enter size-full" style={enter}>
                 <div className="float relative size-full" style={float}>
                   <Fruit name={back} size={56} depth={-18} className="-top-[6%] right-[4%] -z-10 scale-110" float={{ dur: 7, delay: -i }} />
                   <button
                     type="button"
-                    tabIndex={d === 0 ? -1 : 0}
+                    tabIndex={d === 0 ? 0 : -1}
                     onClick={() => (d === 0 ? document.getElementById(`p-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }) : setActive(i))}
                     className="relative block size-full cursor-pointer overflow-hidden rounded-full border-[6px] border-white bg-white shadow-[0_25px_50px_-12px_rgba(92,48,13,.45)] transition-transform duration-300 hover:scale-[1.03] md:border-8"
                     aria-label={d === 0 ? `Ver ${item.name} en el menú` : `Mostrar ${item.name}`}

@@ -200,7 +200,7 @@
 - **Cómo verificar:** `npm run build`; abrir `/opengraph-image` en local y ver la imagen.
 
 ### T-21 · README final para el jurado
-- **Estado:** [ ]
+- **Estado:** [~]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `README.md`, `docs/img/*` (capturas nuevas).
@@ -221,6 +221,7 @@
 
 | Tarea | Quién | Desde |
 |---|---|---|
+| T-21 | Codex | 2026-12-11 |
 
 ## 📝 Notas para Claude
 
@@ -274,6 +275,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-19 Lighthouse en SQLite local (claro/oscuro, antes → después): portada 100/100 → 100/100, login 100/100 → 100/100, panel 96/100 → 100/100, POS 100/100 → 100/100, factura 100/100 → 100/100 y cocina 100/100 → 100/100.
   - Ajusté contraste, foco y marcado de portada, panel, factura y POS. Build, lint de archivos editados, Escape y retorno de foco de ambos diálogos a 1280 y 390 px verificados.
 - 2026-12-11 · Codex · T-20 generé y revisé la imagen Open Graph de 1200×630, el metadato `es_EC` y el icono de Apple. Actualicé el PNG a partir del SVG oficial y retiré cinco SVG de plantilla sin referencias. Build aprobado.
+- 2026-12-11 · Codex · T-19 revisión con fotos reales en SQLite local: corregí los elementos ocultos que recibían foco y el fondo de la portada con movimiento reducido. Las seis rutas quedaron en 100 en ambos temas.
 
 ---
 

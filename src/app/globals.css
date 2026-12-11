@@ -166,6 +166,7 @@ body {
   position: absolute;
   left: 50%;
   border-radius: 50%;
+  transform: translateX(-50%);
   animation: dome-morph 14s ease-in-out infinite;
   will-change: transform;
 }
