@@ -50,7 +50,7 @@ export const sessions = sqliteTable(
 
 // ───────────────────────── Catálogo ─────────────────────────
 
-export const CATEGORY_KINDS = ["sabor", "cono", "copa", "topping", "bebida", "postre", "cafeteria"] as const;
+export const CATEGORY_KINDS = ["sabor", "cono", "copa", "topping", "bebida", "postre", "cafeteria", "base"] as const; // base = envase del constructor de helado
 
 export const categories = sqliteTable("categories", {
   id: integer("id").primaryKey({ autoIncrement: true }),

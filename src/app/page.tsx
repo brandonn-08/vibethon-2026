@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
 import { Logo } from "@/components/brand";
+import { IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
 import { db, promotions } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
@@ -60,7 +61,9 @@ async function HomeContent() {
     .map((p) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl!, price: price(p.priceCents) }));
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const aboutPhoto = withPhoto.find((p) => p.name === "Copa Rosinelda") ?? withPhoto[0];
-  const byCategory = [...Map.groupBy(products, (p) => p.categoryName)];
+  // Los envases del constructor no son productos de menú: se eligen en «Arma tu helado».
+  const byCategory = [...Map.groupBy(products.filter((p) => p.categoryKind !== "base"), (p) => p.categoryName)];
+  const builderProducts = products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, available: p.available, kind: p.categoryKind }));
   const wa = settings.store_whatsapp.replace(/\D/g, "");
   const years = new Date().getFullYear() - Number(settings.store_since || 1988);
 
@@ -166,6 +169,16 @@ async function HomeContent() {
               ))}
             </ul>
           )}
+        </div>
+      </section>
+
+      {/* ── Constructor de helado ── */}
+      <section id="arma-tu-helado" className="relative scroll-mt-16 bg-sky/15" aria-labelledby="builder-title">
+        <div className="mx-auto max-w-5xl px-4 py-16">
+          <SectionTitle id="builder-title" kicker="Paso a paso, precio en vivo" title="Arma tu helado" />
+          <div className="mt-8 rounded-[2rem] border border-border bg-surface p-4 shadow-xl shadow-brand/5 sm:p-6">
+            <IceCreamBuilder products={builderProducts} ivaRateBp={iva} whatsapp={wa} />
+          </div>
         </div>
       </section>
 

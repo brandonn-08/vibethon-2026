@@ -133,6 +133,14 @@
   4. En la portada `/`, una franja «🍨 Helado del día» entre el hero y «Los más pedidos»: imagen (`ProductImage`), nombre, precio con IVA (como el resto de la portada) y texto «El más pedido esta semana · N vendidos» (o «Recomendado de la casa» en el respaldo). Envolver la lectura en `<Suspense>` con skeleton.
 - **Cómo verificar:** `npm run build`. Vender 3 «Copa Tropical» → al recargar `/` es el helado del día y en `/panel` sube la barra de «Copas».
 
+### T-14 · README: constructor de helado
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `README.md`.
+- **Qué hacer:** agregar una sección corta «Constructor de helado» (qué hace, dónde está: POS y portada) y explicar el modelo: los envases son productos de la categoría `Arma tu helado` (kind `base`) y cada bola descuenta solo su sabor, así el inventario baja exactamente lo elegido. Agregar `base` donde el README enumere los tipos de categoría.
+- **Cómo verificar:** vista previa de Markdown.
+
 ### T-13 · POS táctil para tablet (anexo, UI)
 - **Estado:** [ ]
 - **Asignada a:** Codex
@@ -146,6 +154,8 @@
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
 - [x] T-08 Producción verificada: `/api/health` con Turso conectado, imágenes servidas desde Vercel Blob y último commit desplegado. Venta completa probada en local contra Turso (misma base): pago efectivo con vuelto, factura n.º 2 sin saltos, 5 insumos descontados.
 - T-09 Extras del anexo repartidos en T-10..T-13 (Codex). Claude se queda con **constructor de helado** y **programa de puntos** (tocan la venta).
+- [x] **Constructor de helado** (`src/components/ice-cream-builder.tsx`): 3 pasos (envase → hasta 3 bolas → toppings), precio con IVA en vivo e ilustración SVG que se arma. En el POS (botón «🍦 Arma tu helado») agrega líneas reales al pedido; en la portada (`#arma-tu-helado`) arma un pedido por WhatsApp. Datos: categoría nueva `Arma tu helado` (kind `base`) con «Base: vaso» $0, «Base: cono de galleta» $0,30 y «Base: copa con crema y wafer» $0,80; las bolas ya **no** descuentan vaso (el envase es su propia línea). La portada oculta la categoría `base` del menú. Probado: copa + 2 bolas de mora → descuenta vaso, crema, wafer y 160 g de mora.
+- Programa de puntos: pendiente (Claude).
 
 ---
 
@@ -187,6 +197,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-05 configuración de IVA, datos del local y cuentas (`src/app/panel/ajustes/`). Build y pruebas locales de cobro, contacto, permisos y expiración de sesiones aprobadas.
 - 2026-12-11 · Codex · T-06 README de entrega, credenciales y recorrido de prueba. Build y seed local verificados. Diagrama de 14 tablas y 18 relaciones comparado con SQLite y renderizado en Firefox local. La vista publicada en GitHub reconoce el bloque Mermaid.
 - 2026-12-11 · Claude · T-08 producción verificada; esquema: estado de cocina en `sales`; tareas T-10..T-13 para Codex.
+- 2026-12-11 · Claude · Constructor de helado en POS y portada; categoría `base` y recetas de bolas sin vaso (aplicado en Turso y en el seed).
 
 ---
 

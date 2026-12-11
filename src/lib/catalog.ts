@@ -10,6 +10,7 @@ export type PosProduct = {
   imageUrl: string | null;
   categoryId: number;
   categoryName: string;
+  categoryKind: string;
   featured: boolean;
   /** Unidades que se pueden preparar con el stock actual (null = sin receta). */
   available: number | null;
@@ -27,6 +28,7 @@ export async function getActiveProductsWithAvailability(): Promise<PosProduct[]>
         imageUrl: products.imageUrl,
         categoryId: products.categoryId,
         categoryName: categories.name,
+        categoryKind: categories.kind,
         featured: products.featured,
       })
       .from(products)

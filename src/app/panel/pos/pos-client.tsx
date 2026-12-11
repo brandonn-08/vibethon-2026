@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { type BuilderLine, IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
 import type { PosProduct } from "@/lib/catalog";
 import {
@@ -44,6 +45,7 @@ export function PosClient({
   const [error, setError] = useState<string | null>(null);
   const [saleId, setSaleId] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   // El carrito siempre usa el precio ACTUAL que llega del servidor.
@@ -87,6 +89,30 @@ export function PosClient({
     setTimeout(() => setBump(null), 350);
   }
 
+  /** Constructor de helado: agrega varias líneas a la vez, validando stock de cada una. */
+  function addMany(newLines: BuilderLine[]): string | null {
+    for (const nl of newLines) {
+      const p = priceOf(nl.productId);
+      if (!p) return "Uno de los productos ya no está disponible.";
+      const inCart = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
+      if (p.available !== null && inCart + nl.quantity > p.available) {
+        return `No hay stock suficiente de ${p.name} (quedan ${Math.max(0, p.available - inCart)}).`;
+      }
+    }
+    setCart((c) => {
+      let next = c;
+      for (const nl of newLines) {
+        const p = priceOf(nl.productId)!;
+        next = next.some((l) => l.product.id === p.id)
+          ? next.map((l) => (l.product.id === p.id ? { ...l, quantity: l.quantity + nl.quantity } : l))
+          : [...next, { product: p, quantity: nl.quantity }];
+      }
+      return next;
+    });
+    setError(null);
+    return null;
+  }
+
   function setQty(id: number, q: number) {
     const p = priceOf(id);
     if (p && p.available !== null && q > p.available) {
@@ -125,7 +151,16 @@ export function PosClient({
       {/* ─────────── Catálogo ─────────── */}
       <section aria-label="Productos" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Punto de venta</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Punto de venta</h1>
+            <button
+              type="button"
+              onClick={() => setBuilderOpen(true)}
+              className="min-h-11 rounded-full bg-brand-3 px-4 text-sm font-bold text-brand-2 shadow-md transition hover:-translate-y-0.5 active:scale-95"
+            >
+              🍦 Arma tu helado
+            </button>
+          </div>
           <label className="relative w-full sm:w-72">
             <span className="sr-only">Buscar producto</span>
             <svg viewBox="0 0 24 24" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -191,6 +226,22 @@ export function PosClient({
           </ul>
         )}
       </section>
+
+      {builderOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="builder-title" onKeyDown={(e) => e.key === "Escape" && setBuilderOpen(false)}>
+          <div className="animate-fade-up max-h-[95dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-background p-5 shadow-2xl sm:rounded-3xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id="builder-title" className="text-xl font-bold">🍦 Arma tu helado</h2>
+              <button type="button" autoFocus onClick={() => setBuilderOpen(false)} className="min-h-11 rounded-xl border border-border px-4 text-sm">Cerrar</button>
+            </div>
+            <IceCreamBuilder
+              products={products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, available: p.available, kind: p.categoryKind }))}
+              ivaRateBp={ivaRateBp}
+              onAdd={(newLines) => addMany(newLines)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Botón flotante del carrito (celular/tablet) */}
       <button

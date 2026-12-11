@@ -133,6 +133,18 @@ body {
   animation: fade-up 0.4s ease-out both;
 }
 
+/* Constructor de helado: cada bola "cae" sobre la anterior */
+@keyframes scoop-drop {
+  0% { transform: translateY(-40px) scale(0.9); opacity: 0; }
+  70% { transform: translateY(3px) scale(1.04, 0.96); opacity: 1; }
+  100% { transform: translateY(0) scale(1); }
+}
+.animate-scoop {
+  animation: scoop-drop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
 /* ── Sitio público: hero con productos en arco ─────────────────────── */
 .hero-texture {
   background-color: var(--hero-bg);

@@ -97,6 +97,7 @@ const CATEGORIES: [string, (typeof s.CATEGORY_KINDS)[number]][] = [
   ["Bebidas", "bebida"],
   ["Toppings", "topping"],
   ["Cafetería", "cafeteria"],
+  ["Arma tu helado", "base"], // envases del constructor de helado (no salen en el menú público)
 ];
 
 const BOLA = 80; // g por bola de helado
@@ -124,7 +125,7 @@ const PRODUCTS: P[] = [
   { name: "Banana Split", cat: "Copas", price: 480, img: "banana-split.jpg",
     desc: "Banano, tres bolas, salsa de chocolate, frutos secos y cereza.",
     recipe: [["Banano", 1], ["Helado de vainilla", BOLA], ["Helado de chocolate", BOLA], ["Helado de fresa", BOLA], ["Salsa de chocolate", 25], ["Frutos secos", 15], ["Cereza marrasquino", 1], ["Vaso de copa (desechable)", 1]] },
-  // Sabores (una bola en vaso)
+  // Sabores: la bola descuenta solo su helado; el envase (vaso, cono o copa) es otra línea.
   ...([
     ["Vainilla", "Helado de vainilla"],
     ["Chocolate", "Helado de chocolate"],
@@ -139,7 +140,7 @@ const PRODUCTS: P[] = [
     cat: "Sabores",
     price: 120,
     desc: `Una bola de helado artesanal de ${flavor.toLowerCase()}.`,
-    recipe: [[supply, BOLA], ["Vaso de copa (desechable)", 1]],
+    recipe: [[supply, BOLA]],
   })),
   // Conos y paletas
   { name: "Cono simple", cat: "Conos y paletas", price: 150,
@@ -183,6 +184,14 @@ const PRODUCTS: P[] = [
   { name: "Affogato", cat: "Bebidas", price: 320, img: "afogato.jpg",
     desc: "Bola de vainilla \"ahogada\" en un espresso caliente.",
     recipe: [["Café espresso (grano)", 18], ["Helado de vainilla", BOLA]] },
+  // Envases del constructor «Arma tu helado»
+  { name: "Base: vaso", cat: "Arma tu helado", price: 0,
+    desc: "Vaso desechable para tus bolas favoritas.", recipe: [["Vaso de copa (desechable)", 1]] },
+  { name: "Base: cono de galleta", cat: "Arma tu helado", price: 30,
+    desc: "Cono de galleta crocante.", recipe: [["Cono de galleta", 1]] },
+  { name: "Base: copa con crema y wafer", cat: "Arma tu helado", price: 80,
+    desc: "Copa con crema chantilly y galleta wafer.",
+    recipe: [["Vaso de copa (desechable)", 1], ["Crema chantilly", 30], ["Galleta wafer", 1]] },
   // Toppings
   { name: "Topping: chispas de chocolate", cat: "Toppings", price: 40, desc: "Porción extra.", recipe: [["Chispas de chocolate", 15]] },
   { name: "Topping: crema chantilly", cat: "Toppings", price: 50, desc: "Porción extra.", recipe: [["Crema chantilly", 30]] },

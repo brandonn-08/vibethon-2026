@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const NAV = [
   { href: "#menu", kicker: "Copas, helados y café", label: "Menú" },
   { href: "#promociones", kicker: "Ofertas de la semana", label: "Promos" },
+  { href: "#arma-tu-helado", kicker: "Elige envase, sabores y toppings", label: "Arma tu helado" },
   { href: "#nosotros", kicker: "Desde 1988 en Ibarra", label: "Nosotros" },
   { href: "#contacto", kicker: "Visítanos o escríbenos", label: "Contacto" },
 ];
