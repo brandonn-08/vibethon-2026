@@ -1,6 +1,6 @@
 import "server-only";
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
-import { db, invoices, saleItems, sales, supplies } from "@/db";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { categories, db, invoices, products, saleItems, sales, supplies } from "@/db";
 
 // Ecuador continental: UTC-5 todo el año (sin horario de verano).
 const EC_OFFSET_MS = 5 * 3600 * 1000;
@@ -99,4 +99,53 @@ export async function salesByHour(from: Date) {
     .groupBy(sql`1`);
   const byHour = new Map(rows.map((r) => [Number(r.hour), { totalCents: Number(r.total), count: Number(r.count) }]));
   return Array.from({ length: 24 }, (_, h) => ({ hour: h, ...(byHour.get(h) ?? { totalCents: 0, count: 0 }) }));
+}
+
+export async function salesByCategory(from: Date) {
+  const quantity = sql<number>`sum(${saleItems.quantity})`.mapWith(Number);
+  const totalCents = sql<number>`sum(${saleItems.lineTotalCents})`.mapWith(Number);
+  return db
+    .select({ name: categories.name, quantity, totalCents })
+    .from(saleItems)
+    .innerJoin(sales, eq(saleItems.saleId, sales.id))
+    .innerJoin(products, eq(saleItems.productId, products.id))
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(eq(sales.status, "pagada"), gte(sales.paidAt, from)))
+    .groupBy(categories.name)
+    .orderBy(desc(quantity), asc(categories.name));
+}
+
+export async function heladoDelDia() {
+  const details = {
+    id: products.id,
+    name: products.name,
+    priceCents: products.priceCents,
+    imageUrl: products.imageUrl,
+    description: products.description,
+    categoryName: categories.name,
+  };
+  const quantity = sql<number>`sum(${saleItems.quantity})`.mapWith(Number);
+  const [winner] = await db
+    .select({ ...details, quantity })
+    .from(saleItems)
+    .innerJoin(sales, eq(saleItems.saleId, sales.id))
+    .innerJoin(products, eq(saleItems.productId, products.id))
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(
+      eq(sales.status, "pagada"), gte(sales.paidAt, startOfDayEc(6)),
+      eq(products.active, true), inArray(categories.kind, ["sabor", "copa"]),
+    ))
+    .groupBy(products.id)
+    .orderBy(desc(quantity), asc(products.id))
+    .limit(1);
+  if (winner) return winner;
+
+  const [featured] = await db
+    .select(details)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(eq(products.active, true), eq(products.featured, true)))
+    .orderBy(asc(products.id))
+    .limit(1);
+  return featured ? { ...featured, quantity: 0 } : null;
 }

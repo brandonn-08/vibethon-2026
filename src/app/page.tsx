@@ -10,6 +10,7 @@ import { db, promotions } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
 import { formatMoney, priceWithIva } from "@/lib/money";
 import { getSettings, type Settings } from "@/lib/settings";
+import { DailyIceCream, DailyIceCreamSkeleton } from "./_home/daily-ice-cream";
 import { Drip, Fruit } from "./_home/fruits";
 import { HeroStage, type HeroItem } from "./_home/hero-stage";
 import { SiteHeader } from "./_home/site-header";
@@ -79,6 +80,10 @@ async function HomeContent() {
           <HeroText settings={settings} wa={wa} />
         </section>
       )}
+
+      <Suspense fallback={<DailyIceCreamSkeleton />}>
+        <DailyIceCream ivaRateBp={iva} />
+      </Suspense>
 
       {/* ── Los más pedidos ── */}
       {featured.length > 0 && (

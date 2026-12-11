@@ -122,7 +122,7 @@
 - **Cómo verificar:** `npm run build`. Abrir una factura → se ve el QR; vista de impresión (Ctrl+P) lo incluye; escanear con el celular muestra el texto.
 
 ### T-12 · Gráfico de ventas por sabor + «Helado del día» (anexo)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/lib/reports.ts` (agregar funciones, **no cambiar las existentes**), `src/app/panel/page.tsx`, `src/app/page.tsx` + componente nuevo en `src/app/_home/`.
@@ -212,6 +212,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Programa de puntos con canje validado dentro de la transacción del cobro; clienta demo con 10 compras reales; tarea T-15 para Codex.
 - 2026-12-11 · Codex · T-10 tablero de cocina y acceso desde el menú. Build y prueba local en Chromium de pago, actualización automática, cambios de estado y anulación.
 - 2026-12-11 · Codex · T-11 QR de demostración al pie de la factura. Build y lectura automatizada del QR emitido y anulado en Chromium, también en modo impresión.
+- 2026-12-11 · Codex · T-12 ventas por categoría en el panel y Helado del día en portada. Build y prueba con tres Copas Tropical, anulación y recomendación de respaldo.
 
 ---
 

@@ -8,6 +8,7 @@ import {
   lowStockSupplies,
   type Range,
   rangeStart,
+  salesByCategory,
   salesByHour,
   salesSummary,
   topProducts,
@@ -66,14 +67,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
 }
 
 async function DashboardData({ range }: { range: Range }) {
+  await requireUser();
   await connection(); // "hoy" depende de la hora actual
   const from = rangeStart(range);
-  const [summary, byMethod, top, low, hours] = await Promise.all([
+  const [summary, byMethod, top, low, hours, byCategory] = await Promise.all([
     salesSummary(from),
     totalsByPaymentMethod(from),
     topProducts(from, 6),
     lowStockSupplies(),
     salesByHour(from),
+    salesByCategory(from),
   ]);
   const label = range === "hoy" ? "del día" : range === "7d" ? "últimos 7 días" : "últimos 30 días";
   const maxTop = Math.max(1, ...top.map((t) => t.qty));
@@ -84,6 +87,7 @@ async function DashboardData({ range }: { range: Range }) {
   ] as const;
   const methodTotal = methods.reduce((s, m) => s + byMethod[m.key].totalCents, 0);
   const maxHour = Math.max(1, ...hours.map((h) => h.totalCents));
+  const maxCategory = Math.max(1, ...byCategory.map((category) => category.quantity));
   const openHours = hours.filter((h) => h.hour >= 8 && h.hour <= 22);
 
   return (
@@ -149,6 +153,28 @@ async function DashboardData({ range }: { range: Range }) {
           </ul>
         </section>
       </div>
+
+      <section className="rounded-2xl border border-border bg-surface p-5" aria-labelledby="category-sales">
+        <h2 id="category-sales" className="font-semibold">Ventas por categoría</h2>
+        <p className="text-xs text-muted">Unidades y subtotal {label}</p>
+        {byCategory.length === 0 ? (
+          <Empty text="Todavía no hay ventas en este período." />
+        ) : (
+          <ul className="mt-4 grid gap-3">
+            {byCategory.map(({ name, quantity, totalCents }) => (
+              <li key={name}>
+                <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+                  <span className="font-medium">{name}</span>
+                  <span className="text-muted tabular-nums">{quantity} u · {formatMoney(totalCents)}</span>
+                </div>
+                <div aria-hidden className="mt-1 h-2 rounded-full bg-surface-2">
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${(quantity / maxCategory) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Más vendidos */}
