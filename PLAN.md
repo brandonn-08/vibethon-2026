@@ -3,6 +3,13 @@
 > Fuente única de verdad del trabajo. **Claude** (líder) escribe y prioriza las tareas; **Codex** las implementa en orden.
 > Reglas completas en `AGENTS.md` → "Roles y coordinación".
 
+## 🙋 Pendientes del usuario (no de los agentes)
+
+1. [ ] **Hoy:** hacer una venta completa desde https://vibethon-2026.vercel.app (filtro de admisión). Entrar como Cajero (las cuentas demo se llenan con un toque), cobrar y abrir la factura. Fijarse cuánto tarda «Procesando pago…».
+2. [ ] **Día de la grabación:** correr `npm run db:demo-day` dos veces separadas por unas horas, luego `npm run db:check` (debe decir 12/12). Si se ensaya el canje, correr `npm run db:demo-loyalty`.
+3. [ ] **Grabar el video** (2 a 4 min) sobre la URL de producción, siguiendo `docs/pitch.md`. Ensayar una vez con cronómetro antes.
+4. [ ] **Enviar el formulario de entrega** cuando lo habiliten (cierra el dom 13 dic, 11:59 PM).
+
 **Estados:** `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (explicar en Notas para Claude)
 
 ---
