@@ -250,6 +250,17 @@ El flujo está documentado así en [`src/lib/sales.ts`](src/lib/sales.ts).
  */
 ```
 
+### Auditoría de consistencia
+
+`npm run db:check` revisa los datos reales de la base (solo lectura) y falla si alguna regla se rompe:
+
+- el stock de cada insumo es la suma de su historial de movimientos y nunca es negativo;
+- toda venta pagada tiene una factura y un pago aprobado, y ninguna venta pendiente o cancelada tiene factura, pago aprobado ni stock descontado;
+- subtotal, descuento, IVA y total cuadran al centavo en ventas y facturas;
+- los números de factura son consecutivos, sin huecos ni repetidos;
+- una factura anulada devolvió todo su stock, y cada venta descontó lo que indica la receta;
+- cada helado gratis canjeado fue ganado con 10 compras pagadas.
+
 ## Uso de IA
 
 Claude Code lideró el trabajo técnico. Diseñó el esquema y las transacciones de venta, implementó el núcleo y quedó a cargo de la revisión. Codex implementó los módulos de gestión de catálogo y recetas, inventario, promociones, ajustes y usuarios siguiendo el [tablero de trabajo](PLAN.md). Ambos agentes usaron [`AGENTS.md`](AGENTS.md) para coordinar el alcance, las verificaciones y los cambios de estado de cada tarea.

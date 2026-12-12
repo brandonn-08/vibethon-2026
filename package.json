@@ -13,6 +13,7 @@
     "db:studio": "drizzle-kit studio",
     "typecheck": "next typegen && tsc --noEmit",
     "db:seed": "node scripts/seed.mts",
+    "db:check": "node scripts/check-db.mts",
     "db:demo-loyalty": "node --conditions=react-server --import ./scripts/ts-hooks/register.mjs scripts/demo-loyalty.mts"
   },
   "dependencies": {

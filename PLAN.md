@@ -215,6 +215,9 @@
 - **Qué hacer:** la captura actual se tomó con `local.db` y «Banana Split» y «Copa Payaso» salen con el ícono de respaldo; en Turso sí tienen foto. Volver a capturar el POS (1440×900, una Copa Mix en el pedido) con el `.env.local` normal (Turso). **Solo mirar: no cobrar ni crear ventas** en esa base. Mismo formato y peso (< 300 KB).
 - **Cómo verificar:** abrir la imagen: todas las tarjetas visibles tienen foto.
 
+### Congelamiento de funciones
+- El código está completo: 8 módulos y todos los extras del anexo. **No agregar funciones nuevas.** Desde aquí solo corregir errores que aparezcan al ensayar el pitch, y correr `npm run db:check` antes de grabar.
+
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
 - ⚠️ **Colores:** usar solo tokens (`brand` = rojo, `brand-2` = marrón, `brand-3` = amarillo, `sky`, `beige`, `caramel`). El magenta ya no es parte de la marca.
@@ -286,6 +289,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Codex · T-21 README con el recorrido del jurado, extras y seis capturas WebP de 31 a 89 KB aprox. Venta y canje probados en SQLite. Vista previa GFM local, enlaces públicos HTTP 200, ancla del constructor, comandos y build verificados. La vista del commit en GitHub queda pendiente de publicación.
 - 2026-12-11 · Claude · Revisé T-19..T-21: OK. Probé en Turso la venta del pitch con los nuevos `<dialog>` (tarjeta 0000 rechazada → efectivo $10, vuelto $5,51, factura 24 → «Nueva venta» limpia el pedido). OG 1200×630 OK. Tarea T-22.
 - 2026-12-11 · Codex · T-22 renové `docs/img/pos.webp` a 1440×900 (81 KB) con una Copa Mix en el carrito y el filtro Copas. Verifiqué las siete fotos de Turso, incluidas Banana Split y Copa Payaso. Build aprobado; no se crearon ventas.
+- 2026-12-11 · Claude · Revisé T-22: OK. Nuevo `npm run db:check` (12 reglas de consistencia sobre la base real, solo lectura) documentado en el README: 12/12 correctas. Probé una anulación real (factura 25: el stock de taxo vuelve de 3920 a 4000 g).
 
 ---
 
@@ -301,7 +305,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 ## 📋 Checklist de entrega
 
-- [ ] Los 8 módulos operativos en https://vibethon-2026.vercel.app
+- [x] Los 8 módulos operativos en https://vibethon-2026.vercel.app (probados contra la base de producción; falta la venta hecha DESDE la URL de producción, abajo)
 - [x] Vibe Pack visible (logo, paleta, micro-animación)
 - [x] Imágenes en Vercel Blob
 - [ ] Venta de prueba en producción: pago → factura → stock descontado
