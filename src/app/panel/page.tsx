@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import {
+  heladoDelDia,
   lowStockSupplies,
   type Range,
   rangeStart,
@@ -70,13 +71,14 @@ async function DashboardData({ range }: { range: Range }) {
   await requireUser();
   await connection(); // "hoy" depende de la hora actual
   const from = rangeStart(range);
-  const [summary, byMethod, top, low, hours, byCategory] = await Promise.all([
+  const [summary, byMethod, top, low, hours, byCategory, star] = await Promise.all([
     salesSummary(from),
     totalsByPaymentMethod(from),
     topProducts(from, 6),
     lowStockSupplies(),
     salesByHour(from),
     salesByCategory(from),
+    heladoDelDia(),
   ]);
   const label = range === "hoy" ? "del día" : range === "7d" ? "últimos 7 días" : "últimos 30 días";
   const maxTop = Math.max(1, ...top.map((t) => t.qty));
@@ -105,7 +107,7 @@ async function DashboardData({ range }: { range: Range }) {
         <section className="rounded-2xl border border-border bg-surface p-5 lg:col-span-2">
           <h2 className="font-semibold">Ventas por hora</h2>
           <p className="text-xs text-muted">Hora de Ecuador · {label}</p>
-          <div className="mt-4 flex h-44 items-end gap-1" role="img" aria-label="Gráfico de ventas por hora">
+          <div className="mt-4 flex h-44 items-stretch gap-1" role="img" aria-label="Gráfico de ventas por hora">
             {openHours.map((h) => (
               <div key={h.hour} className="group flex flex-1 flex-col items-center gap-1">
                 <div className="relative flex w-full flex-1 items-end">
@@ -190,7 +192,7 @@ async function DashboardData({ range }: { range: Range }) {
                     <span className="font-medium">
                       <span className="mr-2 text-muted">{i + 1}.</span>
                       {t.name}
-                      {i === 0 && <span className="ml-2 rounded-full bg-brand-3 px-2 py-0.5 text-xs text-brand-2">⭐ Helado del día</span>}
+                      {t.productId === star?.id && <span className="ml-2 rounded-full bg-brand-3 px-2 py-0.5 text-xs text-brand-2">⭐ Helado del día</span>}
                     </span>
                     <span className="tabular-nums text-muted">{t.qty} u · {formatMoney(t.totalCents)}</span>
                   </div>

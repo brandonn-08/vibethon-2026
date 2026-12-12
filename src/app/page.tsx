@@ -194,7 +194,7 @@ async function HomeContent() {
         <Drip className="text-surface-2" />
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-20">
           <SectionTitle id="menu-title" kicker="Precios en USD, IVA incluido" title="Nuestro menú" />
-          <nav className="sticky top-16 z-20 -mx-4 mt-8 flex gap-2 overflow-x-auto bg-background/90 px-4 py-3 backdrop-blur md:top-20 md:justify-center" aria-label="Categorías del menú">
+          <nav className="sticky top-16 z-20 -mx-4 mt-8 flex gap-2 overflow-x-auto [scrollbar-width:none] bg-background/90 px-4 py-3 backdrop-blur md:top-20 md:justify-center" aria-label="Categorías del menú">
             {byCategory.map(([cat]) => (
               <a
                 key={cat}

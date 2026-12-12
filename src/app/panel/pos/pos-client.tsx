@@ -224,7 +224,7 @@ export function PosClient({
           </label>
         </div>
 
-        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1.5 pb-2" role="group" aria-label="Categorías">
+        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1.5 pb-2 [scrollbar-width:none]" role="group" aria-label="Categorías">
           {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
             <button
               key={c.id}
@@ -603,7 +603,7 @@ function PaymentDialog({
                   <input id="received" inputMode="decimal" data-modal-focus value={received} onChange={(e) => setReceived(e.target.value)} placeholder="0.00" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-2xl font-bold tabular-nums focus:border-brand" />
                   <div className="flex flex-wrap gap-2">
                     {quick.map((v) => (
-                      <button key={v} type="button" onClick={() => setReceived((v / 100).toFixed(2))} className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
+                      <button key={v} type="button" onClick={() => { setReceived((v / 100).toFixed(2)); (document.activeElement as HTMLElement | null)?.blur(); }} className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-sm font-medium tabular-nums hover:border-brand hover:text-brand">
                         {v === totalCents ? "Exacto" : formatMoney(v)}
                       </button>
                     ))}

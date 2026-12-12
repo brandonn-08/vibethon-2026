@@ -10,11 +10,11 @@ export async function DailyIceCream({ ivaRateBp }: { ivaRateBp: number }) {
 
   return (
     <section id="helado-del-dia" className="bg-[var(--dome-1)] px-4 pb-8" aria-labelledby="daily-ice-cream">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 rounded-3xl bg-surface p-5 sm:gap-6 sm:p-6">
-        <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl sm:size-28">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 rounded-3xl bg-surface p-5 sm:gap-6 sm:p-6">
+        <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl sm:size-28 self-start sm:self-center">
           <ProductImage src={picked.imageUrl} alt={picked.name} category={picked.categoryName} sizes="112px" />
         </div>
-        <div className="min-w-48 flex-1">
+        <div className="min-w-0 flex-1">
           <h2 id="daily-ice-cream" className="text-sm font-semibold text-brand dark:text-brand-3">
             <span aria-hidden>🍨 </span>Helado del día
           </h2>
@@ -23,8 +23,11 @@ export async function DailyIceCream({ ivaRateBp }: { ivaRateBp: number }) {
           <p className="mt-1 text-xs font-semibold text-muted">
             {picked.quantity ? `El más pedido esta semana · ${picked.quantity} ${picked.quantity === 1 ? "vendido" : "vendidos"}` : "Recomendado de la casa"}
           </p>
+          <p className="mt-2 inline-block rounded-full bg-brand-3 px-3 py-1 font-bold text-brand-2 tabular-nums sm:hidden">
+            {formatMoney(priceWithIva(picked.priceCents, ivaRateBp))}
+          </p>
         </div>
-        <p className="rounded-full bg-brand-3 px-4 py-2 font-bold whitespace-nowrap text-brand-2 tabular-nums">
+        <p className="hidden rounded-full bg-brand-3 px-4 py-2 font-bold whitespace-nowrap text-brand-2 tabular-nums sm:block">
           {formatMoney(priceWithIva(picked.priceCents, ivaRateBp))}
         </p>
       </div>
