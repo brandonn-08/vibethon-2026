@@ -14,6 +14,10 @@ export const DEFAULT_SETTINGS = {
   store_hours: "Lunes a domingo · 10:00 – 21:00",
   store_instagram: "https://www.instagram.com/",
   store_facebook: "https://www.facebook.com/",
+  // Redes opcionales: el sitio solo muestra el ícono de las que tienen enlace.
+  store_tiktok: "",
+  store_youtube: "",
+  store_x: "",
   hero_image_url: "",
   logo_url: "",
 } as const;

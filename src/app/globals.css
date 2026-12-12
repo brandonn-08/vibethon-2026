@@ -209,6 +209,43 @@ body {
     filter 0.9s ease;
 }
 
+/* Foto horizontal dentro de un marco redondo/cuadrado (ver ProductImage framed):
+   se amplía lo justo para llenar el círculo sin cortar el producto, y sus bordes
+   superior e inferior (22 % y 78 % del cuadro con fotos 16:9) se funden con el fondo. */
+.framed-photo {
+  transform: scale(var(--frame-zoom, 1.4));
+  mask-image: linear-gradient(to bottom, transparent 22%, #000 31%, #000 69%, transparent 78%);
+}
+
+/* Cinta de reseñas: se desliza sola de derecha a izquierda y se detiene al pasar
+   el mouse, al tocarla o al enfocar una tarjeta con el teclado. */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee var(--marquee-dur, 60s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:active .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+.edge-fade {
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Sin animación: la cinta queda quieta y se recorre deslizando. */
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-dup {
+    display: none;
+  }
+}
+
 /* Ola de "helado derretido" para separar secciones */
 .drip-divider {
   display: block;

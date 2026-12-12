@@ -6,13 +6,17 @@ import { Suspense, type CSSProperties } from "react";
 import { Logo } from "@/components/brand";
 import { IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
+import { SocialLinks } from "@/components/social-links";
 import { db, promotions } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
 import { formatMoney, priceWithIva } from "@/lib/money";
+import { REVIEWS } from "@/lib/reviews";
 import { getSettings, type Settings } from "@/lib/settings";
 import { DailyIceCream, DailyIceCreamSkeleton } from "./_home/daily-ice-cream";
 import { Drip, Fruit } from "./_home/fruits";
+import { Carousel } from "./_home/carousel";
 import { HeroStage, type HeroItem } from "./_home/hero-stage";
+import { Reviews } from "./_home/reviews";
 import { SiteHeader } from "./_home/site-header";
 
 export default function Home() {
@@ -54,19 +58,50 @@ async function HomeContent() {
       .orderBy(desc(promotions.id)),
   ]);
   const ivaBp = Number(settings.iva_rate_bp);
-  const iva = Number.isInteger(ivaBp) && ivaBp >= 0 && ivaBp <= 10000 ? ivaBp : 1500; // 0 % es válido
+  const iva =
+    Number.isInteger(ivaBp) && ivaBp >= 0 && ivaBp <= 10000 ? ivaBp : 1500; // 0 % es válido
   const price = (cents: number) => formatMoney(priceWithIva(cents, iva));
   const withPhoto = products.filter((p) => p.imageUrl);
-  const heroItems: HeroItem[] = [...withPhoto.filter((p) => p.featured), ...withPhoto.filter((p) => !p.featured)]
+  const heroItems: HeroItem[] = [
+    ...withPhoto.filter((p) => p.featured),
+    ...withPhoto.filter((p) => !p.featured),
+  ]
     .slice(0, 7)
-    .map((p) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl!, price: price(p.priceCents) }));
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      imageUrl: p.imageUrl!,
+      price: price(p.priceCents),
+    }));
   const featured = products.filter((p) => p.featured).slice(0, 4);
-  const aboutPhoto = withPhoto.find((p) => p.name === "Copa Rosinelda") ?? withPhoto[0];
+  const aboutPhoto =
+    withPhoto.find((p) => p.name === "Copa Rosinelda") ?? withPhoto[0];
   // Los envases del constructor no son productos de menú: se eligen en «Arma tu helado».
-  const byCategory = [...Map.groupBy(products.filter((p) => p.categoryKind !== "base"), (p) => p.categoryName)];
-  const builderProducts = products.map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, available: p.available, kind: p.categoryKind }));
+  const byCategory = [
+    ...Map.groupBy(
+      products.filter((p) => p.categoryKind !== "base"),
+      (p) => p.categoryName,
+    ),
+  ];
+  const builderProducts = products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    priceCents: p.priceCents,
+    available: p.available,
+    kind: p.categoryKind,
+  }));
   const wa = settings.store_whatsapp.replace(/\D/g, "");
   const years = new Date().getFullYear() - Number(settings.store_since || 1988);
+  const socials = {
+    instagram: settings.store_instagram,
+    facebook: settings.store_facebook,
+    tiktok: settings.store_tiktok,
+    youtube: settings.store_youtube,
+    x: settings.store_x,
+  };
+  const mapQuery = encodeURIComponent(
+    `${settings.store_name}, ${settings.store_address}`,
+  );
 
   return (
     <>
@@ -87,10 +122,14 @@ async function HomeContent() {
 
       {/* ── Los más pedidos ── */}
       {featured.length > 0 && (
-        <section className="relative" aria-labelledby="destacados">
+        <section className="relative overflow-x-clip" aria-labelledby="destacados">
           <Drip className="text-[var(--dome-1)]" />
           <div className="mx-auto max-w-6xl px-4 pt-10 pb-20">
-            <SectionTitle id="destacados" kicker="Los favoritos de Ibarra" title="Los más pedidos" />
+            <SectionTitle
+              id="destacados"
+              kicker="Los favoritos de Ibarra"
+              title="Los más pedidos"
+            />
             <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4">
               {featured.map((p, i) => (
                 <li key={p.id} className="group text-center">
@@ -102,10 +141,23 @@ async function HomeContent() {
                         style={{ transform: `rotate(${i * 40}deg)` }}
                       />
                       <div className="absolute inset-[6%] overflow-hidden rounded-full border-[6px] border-white shadow-xl transition duration-500 group-hover:-translate-y-2 group-hover:rotate-3 dark:border-surface">
-                        <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} sizes="(max-width: 768px) 45vw, 260px" />
+                        <ProductImage
+                          src={p.imageUrl}
+                          alt={p.name}
+                          category={p.categoryName}
+                          sizes="(max-width: 768px) 45vw, 260px"
+                          framed
+                        />
                       </div>
                       <Image
-                        src={["/hero/fresa.webp", "/hero/cereza.webp", "/hero/kiwi.webp", "/hero/frambuesa.webp"][i % 4]}
+                        src={
+                          [
+                            "/hero/fresa.webp",
+                            "/hero/cereza.webp",
+                            "/hero/kiwi.webp",
+                            "/hero/frambuesa.webp",
+                          ][i % 4]
+                        }
                         alt=""
                         width={56}
                         height={56}
@@ -113,8 +165,12 @@ async function HomeContent() {
                         className="pointer-events-none absolute -right-1 bottom-2 w-12 drop-shadow-lg transition duration-500 group-hover:-translate-y-3 group-hover:rotate-12 md:w-14"
                       />
                     </div>
-                    <h3 className="mt-4 font-display text-xl text-brand-2 dark:text-foreground">{p.name}</h3>
-                    <p className="mx-auto mt-1 line-clamp-2 max-w-[22ch] text-sm text-muted">{p.description}</p>
+                    <h3 className="mt-4 font-display text-xl text-brand-2 dark:text-foreground">
+                      {p.name}
+                    </h3>
+                    <p className="mx-auto mt-1 line-clamp-2 max-w-[22ch] text-sm text-muted">
+                      {p.description}
+                    </p>
                     <p className="mt-2 inline-block rounded-full bg-brand px-3 py-1 text-sm font-bold text-white tabular-nums">
                       {price(p.priceCents)}
                     </p>
@@ -127,74 +183,135 @@ async function HomeContent() {
       )}
 
       {/* ── Promociones ── */}
-      <section id="promociones" className="relative scroll-mt-20 bg-surface-2" aria-labelledby="promos-title">
+      <section
+        id="promociones"
+        className="relative scroll-mt-20 bg-surface-2"
+        aria-labelledby="promos-title"
+      >
         <Drip className="text-background" />
-        <Fruit name="mora" size={40} depth={0} className="top-20 right-[10%]" float={{ dur: 6 }} />
-        <Fruit name="naranja" blur size={80} depth={0} className="bottom-10 left-[2%] hidden md:block" float={{ dur: 8 }} />
+        <Fruit
+          name="mora"
+          size={40}
+          depth={0}
+          className="top-20 right-[10%]"
+          float={{ dur: 6 }}
+        />
+        <Fruit
+          name="naranja"
+          blur
+          size={80}
+          depth={0}
+          className="bottom-10 left-[2%] hidden md:block"
+          float={{ dur: 8 }}
+        />
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-20">
-          <SectionTitle id="promos-title" kicker="Solo por tiempo limitado" title="Promociones" />
+          <SectionTitle
+            id="promos-title"
+            kicker="Solo por tiempo limitado"
+            title="Promociones"
+          />
           {promos.length === 0 ? (
-            <p className="mt-6 text-center text-muted">Pronto tendremos nuevas promociones. ¡Síguenos en redes!</p>
+            <p className="mt-6 text-center text-muted">
+              Pronto tendremos nuevas promociones. ¡Síguenos en redes!
+            </p>
           ) : (
-            <ul className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 [scrollbar-width:thin]">
-              {promos.map((p, i) => (
-                <li
-                  key={p.id}
-                  className="grid w-[88%] shrink-0 snap-center items-center gap-0 md:w-[min(900px,85%)] md:grid-cols-[1.1fr_1fr]"
-                >
+            <div className="-mx-4 mt-6">
+              <Carousel
+                label="Promociones"
+                widthClassName="[--slide:88%] md:[--slide:min(900px,85%)]"
+              >
+                {promos.map((p, i) => (
                   <div
-                    className={`relative aspect-[4/3] overflow-hidden rounded-[2rem] border-8 border-white bg-brand/20 shadow-2xl dark:border-surface ${
-                      i % 2 ? "md:rotate-2" : "md:-rotate-2"
-                    }`}
+                    key={p.id}
+                    className="grid items-center gap-0 md:grid-cols-[1.1fr_1fr]"
                   >
-                    {p.imageUrl ? (
-                      <Image src={p.imageUrl} alt="" fill sizes="(max-width: 768px) 88vw, 480px" className="object-cover" />
-                    ) : (
-                      <div className="grid size-full place-items-center text-7xl">🍨</div>
-                    )}
-                    {p.badge && (
-                      <span className="absolute top-4 left-4 rotate-[-6deg] rounded-full bg-brand-3 px-4 py-1.5 font-display text-lg text-brand-2 shadow-lg">
-                        {p.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="relative z-10 -mt-10 mx-4 rounded-[2rem] bg-surface p-6 shadow-xl md:mt-0 md:-ml-10 md:mr-0 md:p-8">
-                    <h3 className="font-display text-3xl leading-tight text-brand dark:text-brand-3">{p.title}</h3>
-                    <p className="mt-3 text-muted">{p.description}</p>
-                    <a
-                      href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola Rosinelda, quiero la promoción: ${p.title}`)}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="mt-5 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                    <div
+                      className={`relative aspect-[4/3] overflow-hidden rounded-[2rem] border-8 border-white bg-brand/20 shadow-2xl dark:border-surface ${
+                        i % 2 ? "md:rotate-2" : "md:-rotate-2"
+                      }`}
                     >
-                      ¡La quiero!
-                    </a>
+                      {p.imageUrl ? (
+                        <Image
+                          src={p.imageUrl}
+                          alt=""
+                          fill
+                          sizes="(max-width: 768px) 88vw, 480px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="grid size-full place-items-center text-7xl">
+                          🍨
+                        </div>
+                      )}
+                      {p.badge && (
+                        <span className="absolute top-4 left-4 rotate-[-6deg] rounded-full bg-brand-3 px-4 py-1.5 font-display text-lg text-brand-2 shadow-lg">
+                          {p.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative z-10 -mt-10 mx-4 rounded-[2rem] bg-surface p-6 shadow-xl md:mt-0 md:-ml-10 md:mr-0 md:p-8">
+                      <h3 className="font-display text-3xl leading-tight text-brand dark:text-brand-3">
+                        {p.title}
+                      </h3>
+                      <p className="mt-3 text-muted">{p.description}</p>
+                      <a
+                        href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola Rosinelda, quiero la promoción: ${p.title}`)}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="mt-5 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                      >
+                        ¡La quiero!
+                      </a>
+                    </div>
                   </div>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </Carousel>
+            </div>
           )}
         </div>
       </section>
 
       {/* ── Constructor de helado ── */}
-      <section id="arma-tu-helado" className="relative scroll-mt-16 bg-sky/15" aria-labelledby="builder-title">
+      <section
+        id="arma-tu-helado"
+        className="relative scroll-mt-16 bg-sky/15"
+        aria-labelledby="builder-title"
+      >
         <div className="mx-auto max-w-5xl px-4 py-16">
-          <SectionTitle id="builder-title" kicker="Paso a paso, precio en vivo" title="Arma tu helado" />
+          <SectionTitle
+            id="builder-title"
+            kicker="Paso a paso, precio en vivo"
+            title="Arma tu helado"
+          />
           <div className="mt-8 rounded-[2rem] border border-border bg-surface p-4 shadow-xl shadow-brand/5 sm:p-6">
             <div className="dark:[&_.text-brand]:text-brand-3 dark:[&_.text-cherry]:text-brand-3">
-              <IceCreamBuilder products={builderProducts} ivaRateBp={iva} whatsapp={wa} />
+              <IceCreamBuilder
+                products={builderProducts}
+                ivaRateBp={iva}
+                whatsapp={wa}
+              />
             </div>
           </div>
         </div>
       </section>
 
       {/* ── Menú completo ── */}
-      <section id="menu" className="relative scroll-mt-16" aria-labelledby="menu-title">
+      <section
+        id="menu"
+        className="relative scroll-mt-16"
+        aria-labelledby="menu-title"
+      >
         <Drip className="text-surface-2" />
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-20">
-          <SectionTitle id="menu-title" kicker="Precios en USD, IVA incluido" title="Nuestro menú" />
-          <nav className="sticky top-16 z-20 -mx-4 mt-8 flex gap-2 overflow-x-auto [scrollbar-width:none] bg-background/90 px-4 py-3 backdrop-blur md:top-20 md:justify-center" aria-label="Categorías del menú">
+          <SectionTitle
+            id="menu-title"
+            kicker="Precios en USD, IVA incluido"
+            title="Nuestro menú"
+          />
+          <nav
+            className="sticky top-16 z-20 -mx-4 mt-8 flex gap-2 overflow-x-auto [scrollbar-width:none] bg-background/90 px-4 py-3 backdrop-blur md:top-20 md:justify-center"
+            aria-label="Categorías del menú"
+          >
             {byCategory.map(([cat]) => (
               <a
                 key={cat}
@@ -225,12 +342,15 @@ async function HomeContent() {
                           alt={p.name}
                           category={p.categoryName}
                           sizes="80px"
+                          framed
                           className="transition duration-500 group-hover:scale-110"
                         />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold">{p.name}</p>
-                        <p className="line-clamp-2 text-xs text-muted">{p.description}</p>
+                        <p className="line-clamp-2 text-xs text-muted">
+                          {p.description}
+                        </p>
                         {p.available === 0 && (
                           <p className="mt-1 inline-block rounded-full bg-cherry/10 px-2 py-0.5 text-[11px] font-semibold text-cherry dark:text-brand-3">
                             Agotado hoy
@@ -250,19 +370,42 @@ async function HomeContent() {
       </section>
 
       {/* ── Nosotros ── */}
-      <section id="nosotros" className="relative overflow-x-clip scroll-mt-16 bg-brand-2 text-white" aria-labelledby="nosotros-title">
+      <section
+        id="nosotros"
+        className="relative overflow-x-clip scroll-mt-16 bg-brand-2 text-white"
+        aria-labelledby="nosotros-title"
+      >
         <Drip className="text-background" />
-        <Fruit name="cereza" size={80} depth={0} className="top-24 right-[6%] hidden md:block" float={{ dur: 7, tilt: 12 }} />
-        <Fruit name="mora" size={36} depth={0} className="bottom-24 left-[45%]" float={{ dur: 5 }} />
+        <Fruit
+          name="cereza"
+          size={80}
+          depth={0}
+          className="top-24 right-[6%] hidden md:block"
+          float={{ dur: 7, tilt: 12 }}
+        />
+        <Fruit
+          name="mora"
+          size={36}
+          depth={0}
+          className="bottom-24 left-[45%]"
+          float={{ dur: 5 }}
+        />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-24 md:grid-cols-2">
           <div>
-            <p className="font-display text-2xl text-brand-3">Una tradición ibarreña</p>
-            <h2 id="nosotros-title" className="mt-1 font-display text-5xl leading-tight md:text-6xl">
+            <p className="font-display text-2xl text-brand-3">
+              Una tradición ibarreña
+            </p>
+            <h2
+              id="nosotros-title"
+              className="mt-1 font-display text-5xl leading-tight md:text-6xl"
+            >
               Más de {years} años endulzando Imbabura
             </h2>
             <p className="mt-5 text-lg text-white/85">
-              Heladería, frutería y cafetería icónica que abre sus puertas desde {settings.store_since} para brindar un
-              producto natural y de alta calidad. Preparamos todo de forma artesanal, con frutas escogidas una a una.
+              Heladería, frutería y cafetería icónica que abre sus puertas desde{" "}
+              {settings.store_since} para brindar un producto natural y de alta
+              calidad. Preparamos todo de forma artesanal, con frutas escogidas
+              una a una.
             </p>
             <dl className="mt-8 grid grid-cols-3 gap-3 text-center">
               {[
@@ -270,7 +413,10 @@ async function HomeContent() {
                 [settings.store_since, "nuestro inicio"],
                 [`${products.length}+`, "delicias"],
               ].map(([n, l]) => (
-                <div key={l} className="rounded-3xl bg-white/10 px-2 py-4 backdrop-blur">
+                <div
+                  key={l}
+                  className="rounded-3xl bg-white/10 px-2 py-4 backdrop-blur"
+                >
                   <dt className="sr-only">{l}</dt>
                   <dd className="font-display text-3xl text-brand-3">{n}</dd>
                   <dd className="text-xs text-white/75 uppercase">{l}</dd>
@@ -279,37 +425,100 @@ async function HomeContent() {
             </dl>
           </div>
           <div className="relative mx-auto w-full max-w-md">
-            <div aria-hidden className="absolute inset-0 translate-x-4 translate-y-4 rotate-3 rounded-[2.5rem] bg-brand" />
+            <div
+              aria-hidden
+              className="absolute inset-0 translate-x-4 translate-y-4 rotate-3 rounded-[2.5rem] bg-brand"
+            />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border-8 border-white/90 shadow-2xl">
               {aboutPhoto && (
-                <Image src={aboutPhoto.imageUrl!} alt={aboutPhoto.name} fill sizes="(max-width: 768px) 90vw, 450px" className="object-cover" />
+                <Image
+                  src={aboutPhoto.imageUrl!}
+                  alt={aboutPhoto.name}
+                  fill
+                  sizes="(max-width: 768px) 90vw, 450px"
+                  className="object-cover"
+                />
               )}
             </div>
-            <Logo size={112} className="absolute -bottom-6 -left-6 border-4 border-brand-3 shadow-xl" />
+            <Logo
+              size={112}
+              className="absolute -bottom-6 -left-6 border-4 border-brand-3 shadow-xl"
+            />
           </div>
         </div>
       </section>
 
+      {/* ── Reseñas (solo si hay reseñas reales cargadas en src/lib/reviews.ts) ── */}
+      <Reviews />
+
       {/* ── Contacto ── */}
-      <section id="contacto" className="relative scroll-mt-16" aria-labelledby="contacto-title">
-        <Drip className="text-brand-2" />
+      <section
+        id="contacto"
+        className="relative scroll-mt-16"
+        aria-labelledby="contacto-title"
+      >
+        <Drip
+          className={REVIEWS.length > 0 ? "text-surface-2" : "text-brand-2"}
+        />
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-20">
-          <SectionTitle id="contacto-title" kicker="Te esperamos" title="Visítanos" />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <ContactCard icon="📍" title="Dirección" text={settings.store_address} color="bg-brand" />
-            <ContactCard icon="🕒" title="Horario" text={settings.store_hours} color="bg-sky" />
-            <ContactCard icon="📞" title="Contacto" text={`${settings.store_phone} · ${settings.store_email}`} color="bg-brand-3" />
-          </div>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="rounded-full bg-brand px-6 py-3 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5">
-              Escríbenos por WhatsApp
-            </a>
-            <a href={settings.store_instagram} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand dark:text-brand-3 transition hover:border-brand">
-              Instagram
-            </a>
-            <a href={settings.store_facebook} target="_blank" rel="noopener" className="rounded-full border-2 border-brand/30 px-6 py-3 font-bold text-brand dark:text-brand-3 transition hover:border-brand">
-              Facebook
-            </a>
+          <SectionTitle
+            id="contacto-title"
+            kicker="Te esperamos"
+            title="Visítanos"
+          />
+          <div className="mt-10 grid items-stretch gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+            <div className="flex flex-col gap-4">
+              <ContactCard
+                icon="📍"
+                title="Dirección"
+                text={settings.store_address}
+                color="bg-brand"
+              />
+              <ContactCard
+                icon="🕒"
+                title="Horario"
+                text={settings.store_hours}
+                color="bg-sky"
+              />
+              <ContactCard
+                icon="📞"
+                title="Contacto"
+                text={`${settings.store_phone} · ${settings.store_email}`}
+                color="bg-brand-3"
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-4">
+                <a
+                  href={`https://wa.me/${wa}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-3 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                >
+                  Escríbenos por WhatsApp
+                </a>
+                <SocialLinks
+                  links={socials}
+                  itemClassName="border-2 border-brand/25 bg-surface text-brand transition hover:border-brand hover:bg-brand hover:text-white dark:text-brand-3"
+                />
+              </div>
+            </div>
+            <figure className="relative min-h-80 overflow-hidden rounded-[2rem] border-8 border-white bg-surface-2 shadow-2xl md:min-h-0 dark:border-surface">
+              {/* Mapa insertado de Google Maps (sin clave ni llamadas a APIs desde nuestro servidor). */}
+              <iframe
+                title={`Mapa: ${settings.store_name}, ${settings.store_address}`}
+                src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 size-full border-0"
+              />
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                target="_blank"
+                rel="noopener"
+                className="absolute right-4 bottom-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5"
+              >
+                📍 Cómo llegar
+              </a>
+            </figure>
           </div>
         </div>
       </section>
@@ -324,38 +533,60 @@ async function HomeContent() {
             <ul className="mt-3 space-y-1.5 text-sm text-white/85">
               {byCategory.map(([cat]) => (
                 <li key={cat}>
-                  <a href={`#cat-${slug(cat)}`} className="inline-flex min-h-11 items-center hover:text-white hover:underline">{cat}</a>
+                  <a
+                    href={`#cat-${slug(cat)}`}
+                    className="inline-flex min-h-11 items-center hover:text-white hover:underline"
+                  >
+                    {cat}
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
           <div>
             <p className="font-display text-xl">Visítanos</p>
-            <p className="mt-3 text-sm text-white/85">{settings.store_address}</p>
+            <p className="mt-3 text-sm text-white/85">
+              {settings.store_address}
+            </p>
             <p className="mt-2 text-sm text-white/85">{settings.store_hours}</p>
+            <SocialLinks
+              links={socials}
+              className="mt-4"
+              itemClassName="bg-white/15 text-white hover:bg-brand"
+            />
           </div>
           <div>
             <p className="font-display text-xl">Personal</p>
-            <p className="mt-3 text-sm text-white/85">Ventas, facturación e inventario de la heladería.</p>
-            <Link href="/login" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5">
+            <p className="mt-3 text-sm text-white/85">
+              Ventas, facturación e inventario de la heladería.
+            </p>
+            <Link
+              href="/login"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5"
+            >
               Ingresar al sistema
             </Link>
           </div>
         </div>
         <p className="border-t border-white/20 py-5 text-center text-xs text-white/75">
-          © {new Date().getFullYear()} {settings.store_name} · heladería · frutería · cafetería · Ibarra, Ecuador
+          © {new Date().getFullYear()} {settings.store_name} · heladería ·
+          frutería · cafetería · Ibarra, Ecuador
         </p>
       </footer>
     </>
   );
 }
 
-const enterVars = (y: string, delay: string) => ({ "--from-y": y, "--delay": delay }) as CSSProperties;
+const enterVars = (y: string, delay: string) =>
+  ({ "--from-y": y, "--delay": delay }) as CSSProperties;
 
 function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8 pb-24 text-center text-white md:pt-4 md:pb-28">
-      <p className="hero-enter font-display text-2xl text-brand-3 md:text-3xl" style={enterVars("30px", "700ms")}>
+      <p
+        className="hero-enter font-display text-2xl text-brand-3 md:text-3xl"
+        style={enterVars("30px", "700ms")}
+      >
         Desde {settings.store_since} en Ibarra
       </p>
       <h1
@@ -364,11 +595,21 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
       >
         El placer de saborear
       </h1>
-      <p className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90" style={enterVars("40px", "1000ms")}>
-        Heladería · frutería · cafetería. Helados artesanales, copas y frutas 100 % naturales preparadas cada día.
+      <p
+        className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90"
+        style={enterVars("40px", "1000ms")}
+      >
+        Heladería · frutería · cafetería. Helados artesanales, copas y frutas
+        100 % naturales preparadas cada día.
       </p>
-      <div className="hero-enter mt-8 flex flex-wrap justify-center gap-3" style={enterVars("40px", "1150ms")}>
-        <a href="#menu" className="rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110">
+      <div
+        className="hero-enter mt-8 flex flex-wrap justify-center gap-3"
+        style={enterVars("40px", "1150ms")}
+      >
+        <a
+          href="#menu"
+          className="rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110"
+        >
           Explora nuestro menú
         </a>
         <a
@@ -384,23 +625,53 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
   );
 }
 
-function SectionTitle({ id, kicker, title }: { id: string; kicker: string; title: string }) {
+function SectionTitle({
+  id,
+  kicker,
+  title,
+}: {
+  id: string;
+  kicker: string;
+  title: string;
+}) {
   return (
     <div className="text-center">
-      <p className="font-display text-xl text-brand dark:text-brand-3">{kicker}</p>
-      <h2 id={id} className="mt-1 font-display text-4xl text-brand-2 md:text-5xl dark:text-foreground">
+      <p className="font-display text-xl text-brand dark:text-brand-3">
+        {kicker}
+      </p>
+      <h2
+        id={id}
+        className="mt-1 font-display text-4xl text-brand-2 md:text-5xl dark:text-foreground"
+      >
         {title}
       </h2>
     </div>
   );
 }
 
-function ContactCard({ icon, title, text, color }: { icon: string; title: string; text: string; color: string }) {
+function ContactCard({
+  icon,
+  title,
+  text,
+  color,
+}: {
+  icon: string;
+  title: string;
+  text: string;
+  color: string;
+}) {
   return (
-    <div className="rounded-[2rem] border border-border bg-surface p-6 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      <p className={`mx-auto grid size-14 place-items-center rounded-full text-2xl shadow-lg ${color}`}>{icon}</p>
-      <p className="mt-3 font-display text-xl">{title}</p>
-      <p className="mt-1 text-sm text-muted">{text}</p>
+    <div className="flex items-center gap-4 rounded-[2rem] border border-border bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+      <p
+        aria-hidden
+        className={`grid size-12 shrink-0 place-items-center rounded-full text-xl shadow-md ${color}`}
+      >
+        {icon}
+      </p>
+      <div className="min-w-0">
+        <p className="font-display text-lg leading-tight">{title}</p>
+        <p className="text-sm text-muted">{text}</p>
+      </div>
     </div>
   );
 }
