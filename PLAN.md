@@ -302,6 +302,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Datos reales del local en `DEFAULT_SETTINGS` (Instagram, Facebook, correo, teléfono/WhatsApp, horario 9:00–19:00). Rediseño de «Arma tu helado» (`src/components/ice-cream-builder.tsx`, misma lógica de precios y stock): pasos con barra de progreso, envases ilustrados, sabores como bolas de color con contador, bolas elegidas que se quitan con un toque, toppings con miniatura, escenario grande que se tiñe con el sabor, detalle de precios y, solo en el sitio, nombre divertido de la creación y botón «Sorpréndeme». Probado en PC, celular y en el modal del POS (agrega al pedido).
 
 ---
+- 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
 
 ## 🗓️ Plan de 72 h (guía)
 
@@ -322,4 +323,3 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado
-- 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
