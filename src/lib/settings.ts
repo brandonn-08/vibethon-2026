@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS = {
   store_phone: "+593 99 257 9079",
   store_whatsapp: "+593 99 257 9079",
   store_email: "artisanrosinelda@gmail.com",
-  store_hours: "Lunes a domingo · 10:00 – 21:00",
+  store_hours: "Lunes a domingo · 10:00 – 19:00",
   store_instagram: "https://www.instagram.com/rosinelda_ec",
   store_facebook: "https://www.facebook.com/rosineldaec/",
   // Redes opcionales: el sitio solo muestra el ícono de las que tienen enlace.
