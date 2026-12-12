@@ -290,6 +290,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Revisé T-19..T-21: OK. Probé en Turso la venta del pitch con los nuevos `<dialog>` (tarjeta 0000 rechazada → efectivo $10, vuelto $5,51, factura 24 → «Nueva venta» limpia el pedido). OG 1200×630 OK. Tarea T-22.
 - 2026-12-11 · Codex · T-22 renové `docs/img/pos.webp` a 1440×900 (81 KB) con una Copa Mix en el carrito y el filtro Copas. Verifiqué las siete fotos de Turso, incluidas Banana Split y Copa Payaso. Build aprobado; no se crearon ventas.
 - 2026-12-11 · Claude · Revisé T-22: OK. Nuevo `npm run db:check` (12 reglas de consistencia sobre la base real, solo lectura) documentado en el README: 12/12 correctas. Probé una anulación real (factura 25: el stock de taxo vuelve de 3920 a 4000 g).
+- 2026-12-11 · Claude · Revisión con ojos de jurado en PC (1366 px) y en un celular real (Poco F3, Chrome, por ADB): sitio público, login, POS, cobro, factura, cocina y panel. Venta completa desde el celular (factura 26, efectivo $20, vuelto $9,02). Corregí: barras de «Ventas por hora» casi planas (el contenedor no estiraba las columnas), insignia «Helado del día» del panel distinta a la del sitio, botón de tema tapado por la tarjeta del login, cuentas demo que se llenan con un toque, login redirige si ya hay sesión, los montos rápidos cierran el teclado del celular, barras de scroll de las categorías ocultas y precio del «Helado del día» junto al texto en celular. Nuevo `npm run db:demo-day` (12 ventas reales variadas + cocina viva; 12/12 en `db:check`). Guion: agregué «a quién afecta» e «impacto» sin pasar de 3:40.
 
 ---
 
@@ -308,7 +309,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - [x] Los 8 módulos operativos en https://vibethon-2026.vercel.app (probados contra la base de producción; falta la venta hecha DESDE la URL de producción, abajo)
 - [x] Vibe Pack visible (logo, paleta, micro-animación)
 - [x] Imágenes en Vercel Blob
-- [ ] Venta de prueba en producción: pago → factura → stock descontado
+- [ ] Venta de prueba en producción: pago → factura → stock descontado (en local contra la misma base y desde un celular real ya funciona; falta hacerla en la URL pública)
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado

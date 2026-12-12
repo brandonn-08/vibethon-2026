@@ -4,7 +4,7 @@
 
 ## 0:00–0:20 · La Rosinelda y el problema
 
-> La Rosinelda es una heladería de Ibarra que atiende desde 1988. El reto era mostrar su menú a los clientes y registrar, con cada venta, cuánto se cobró y qué ingredientes salieron del inventario.
+> La Rosinelda es una heladería de Ibarra que atiende desde 1988. El reto era mostrar su menú a los clientes y registrar, con cada venta, cuánto se cobró y qué ingredientes salieron del inventario. Sin eso, la dueña no sabe qué se vendió, el cajero calcula a mano y los insumos se acaban sin aviso.
 
 **Pantalla y clics.** Abre la portada a 1280×720 y deja visible el logo y las copas del inicio. Mantén el puntero quieto hasta el siguiente bloque.
 
@@ -55,12 +55,13 @@ Si ensayaste el canje, el premio ya se usó: corre `npm run db:demo-loyalty` en 
 
 ## 3:20–3:40 · Cómo usamos IA
 
-> Claude Code lideró el diseño técnico, el esquema y la venta atómica. Codex implementó los módulos y mejoras asignados en el plan. Coordinamos el trabajo y las pruebas con las reglas compartidas del repositorio.
+> El resultado: cada venta cuadra con su factura y su inventario, y una auditoría lo comprueba. Claude Code lideró el diseño técnico, el esquema y la venta atómica. Codex implementó los módulos asignados en el plan, con reglas compartidas en el repositorio.
 
 **Pantalla y clics.** Abre **Uso de IA** en el README. Muestra los enlaces a [PLAN.md](../PLAN.md) y [AGENTS.md](../AGENTS.md). Cierra en el enlace al sitio de producción.
 
 ## Preparación antes de grabar
 
+- [ ] El día de la grabación corre `npm run db:demo-day` (mejor dos veces, separadas por unas horas) para que el panel y la cocina se vean con ventas variadas. Luego corre `npm run db:check` y confirma **12/12 reglas correctas**.
 - [ ] Abre dos pestañas de trabajo con sesiones separadas. Deja **Cajero** en el POS y **Administrador** en Facturas. Usa perfiles distintos, o una ventana normal y otra privada, para que no compartan la sesión.
 - [ ] Comprueba en producción que **Copa Mix**, **Copa Amor** y **Topping: chispas de chocolate** están activos y tienen stock suficiente. Anota el saldo de **Helado de vainilla** antes de la primera venta.
 - [ ] Confirma que el IVA está al **15 %** en **Ajustes** y que la cédula ficticia `1002003004` muestra **Canjear helado gratis (1 disponible)** en el POS. Si no, corre `npm run db:demo-loyalty`.

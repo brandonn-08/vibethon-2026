@@ -79,6 +79,8 @@ npm run db:push
 npm run db:seed
 ```
 
+Para llenar el panel con un día de ventas variadas, ejecuta `npm run db:demo-day`. Hace ventas reales con los mismos pasos del POS (efectivo, tarjeta y transferencia, con y sin cliente identificado), usa la hora real y deja pedidos en cocina.
+
 Para una **base existente con el esquema aplicado**, inicia directamente con `npm run dev`. Abre [http://localhost:3000](http://localhost:3000) e ingresa con una de las cuentas de demostración. Para verificar la compilación, ejecuta `npm run build`.
 
 ## Stack
