@@ -12,13 +12,13 @@
 
 > En el computador, el logo oficial y los colores de La Rosinelda identifican la página desde el primer vistazo. Al mover el cursor, las copas y las frutas se desplazan a distinta velocidad. Ese parallax es la interacción de nuestro Vibe Pack.
 >
-> En el celular se puede recorrer el menú, cambiar a modo oscuro y armar un helado. Elijo el envase, añado un sabor y veo el precio con IVA. El cliente puede enviar su elección por WhatsApp.
+> En el celular las copas se pasan deslizando con el dedo, y más abajo están las reseñas reales que dejaron los clientes en Google. El cliente también puede armar su helado: elige el envase, los sabores y un topping, y ve el dibujo y el precio con IVA al instante. Su creación llega a la heladería por WhatsApp.
 
 | Tiempo | Pantalla y clics |
 | --- | --- |
 | 0:20–0:35 | En la portada de escritorio, mueve el puntero de izquierda a derecha sobre las copas y detente un segundo para que se note el efecto. |
-| 0:35–0:43 | Pasa a la pestaña con DevTools en **390×844**. Haz clic en **Cambiar a modo oscuro** y luego en **Abrir menú**. |
-| 0:43–1:00 | En el menú móvil, elige [**Arma tu helado**](https://vibethon-2026.vercel.app/#arma-tu-helado). Pulsa **Copa con crema y wafer** → **Siguiente →** → **+** junto a **Mora**. Baja al resumen y muestra el total y **Pedir por WhatsApp**. |
+| 0:35–0:43 | Pasa a la pestaña con DevTools en **390×844** (táctil activado). Arrastra el carrusel de copas hacia la izquierda dos veces. Pulsa **Abrir menú**. |
+| 0:43–1:00 | En el menú móvil, elige [**Arma tu helado**](https://vibethon-2026.vercel.app/#arma-tu-helado). Pulsa **Copa con crema y wafer** → **Siguiente →** → **Mora** y **Fresa** → **Siguiente →** → **Chispas de chocolate**. Baja a **Tu creación** y muestra el dibujo, el total y **Pedir por WhatsApp**. |
 
 ## 1:00–1:40 · Qué guarda la base de datos
 
@@ -65,5 +65,6 @@ Si ensayaste el canje, el premio ya se usó: corre `npm run db:demo-loyalty` en 
 - [ ] Abre dos pestañas de trabajo con sesiones separadas. Deja **Cajero** en el POS y **Administrador** en Facturas. Usa perfiles distintos, o una ventana normal y otra privada, para que no compartan la sesión.
 - [ ] Comprueba en producción que **Copa Mix**, **Copa Amor** y **Topping: chispas de chocolate** están activos y tienen stock suficiente. Anota el saldo de **Helado de vainilla** antes de la primera venta.
 - [ ] Confirma que el IVA está al **15 %** en **Ajustes** y que la cédula ficticia `1002003004` muestra **Canjear helado gratis (1 disponible)** en el POS. Si no, corre `npm run db:demo-loyalty`.
-- [ ] Prepara la ventana de escritorio a **1280×720** y una pestaña de la portada con DevTools y el celular emulado a **390×844**. Deja el tema claro al inicio y el movimiento reducido desactivado para que el parallax se vea.
+- [ ] Prepara la ventana de escritorio a **1280×720** y una pestaña de la portada con DevTools y el celular emulado a **390×844** con el modo táctil activado. El sitio abre en tema claro. Si antes cambiaste a oscuro, vuelve a claro con el botón del sol. Deja el movimiento reducido desactivado para que el parallax se vea.
+- [ ] Si grabas en un celular real, abre la URL de producción, desliza el carrusel de portada y comprueba que la página baja con normalidad.
 - [ ] Deja abiertos el diagrama del README y la sección **Uso de IA**. Ensaya las transiciones y el desplazamiento antes de grabar la venta.

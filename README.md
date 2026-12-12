@@ -15,13 +15,17 @@ Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, fa
 2. **Factura e inventario.** En **Facturas**, abre ese comprobante y baja hasta el QR. Ve a **Inventario → Ver movimientos**, selecciona **Helado de vainilla** y pulsa **Filtrar**. Comprueba la salida en la fila **Venta**, el stock resultante y su enlace a la factura.
 3. **Cocina y panel.** Localiza el mismo número de factura en **Cocina**, pulsa **Listo →** y luego **Entregado ✓**. Abre **Panel de gestión → Hoy** para ver la venta en los indicadores y el total en efectivo.
 4. **Canje de puntos.** En una nueva venta, agrega **Copa Amor** y **Topping: chispas de chocolate**. En **Cliente → Cédula**, ingresa `1002003004` y activa **Canjear helado gratis** si hay un premio disponible. Cobra el saldo en efectivo y revisa el descuento en la factura. La base de demo es compartida. Si el premio ya se usó, el comprobante del canje sigue visible en **Facturas**.
-5. **Constructor.** Abre [Arma tu helado en el sitio público](https://vibethon-2026.vercel.app/#arma-tu-helado). Elige un envase, una bola y un topping para ver el precio con IVA y el botón **Pedir por WhatsApp**. La misma herramienta está en caja para agregar el pedido a la venta.
+5. **Constructor.** Abre [Arma tu helado en el sitio público](https://vibethon-2026.vercel.app/#arma-tu-helado). Elige un envase, una bola y un topping para ver el dibujo, el precio con IVA y el botón **Pedir por WhatsApp**. La misma herramienta está en caja para agregar el pedido a la venta.
 
 ## Capturas de la demo
 
 | Portada en computador | Portada en celular |
 | --- | --- |
 | ![Portada con el carrusel de copas y el logo de La Rosinelda](docs/img/portada-escritorio.webp) | ![Portada en celular con navegación compacta](docs/img/portada-celular.webp) |
+
+| Arma tu helado (celular) | Reseñas reales de Google |
+| --- | --- |
+| ![Constructor con copa, dos bolas, chispas de chocolate, precio con IVA y botón de WhatsApp](docs/img/arma-tu-helado.webp) | ![Cinta de reseñas de clientes con enlace a Google](docs/img/resenas.webp) |
 
 | Punto de venta | Factura con QR |
 | --- | --- |

@@ -86,6 +86,27 @@ export function HeroStage({
     setPaused(false);
   };
 
+  // Deslizar con el dedo (celular): horizontal cambia de producto; el gesto
+  // vertical sigue siendo scroll normal de la página (touch-action: pan-y).
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const onSwipeStart = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+    swiped.current = false;
+  };
+  const onSwipeEnd = (e: React.PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swiped.current = true;
+      go(dx < 0 ? 1 : -1);
+    }
+  };
+
   const current = items[active];
 
   return (
@@ -149,8 +170,11 @@ export function HeroStage({
 
       {/* Escenario con los productos en arco */}
       <div
-        className="relative mx-auto h-[calc(var(--disc)*1.32)] max-w-[1600px]"
+        className="relative mx-auto h-[calc(var(--disc)*1.32)] max-w-[1600px] touch-pan-y select-none"
         aria-live="polite"
+        onPointerDown={onSwipeStart}
+        onPointerUp={onSwipeEnd}
+        onPointerCancel={() => (swipe.current = null)}
       >
         {items.map((item, i) => {
           const o = offsetOf(i, active, n);
@@ -197,7 +221,9 @@ export function HeroStage({
                     type="button"
                     tabIndex={d === 0 ? 0 : -1}
                     onClick={() =>
-                      d === 0
+                      swiped.current
+                        ? (swiped.current = false)
+                        : d === 0
                         ? document
                             .getElementById(`p-${item.id}`)
                             ?.scrollIntoView({
@@ -274,7 +300,7 @@ export function HeroStage({
             </svg>
           </button>
           <div
-            className="flex min-w-0 overflow-x-auto overscroll-x-contain px-1"
+            className="flex min-w-0 overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label="Elegir producto"
           >
@@ -285,7 +311,7 @@ export function HeroStage({
                 aria-pressed={i === active}
                 aria-label={it.name}
                 onClick={() => setActive(i)}
-                className="group grid size-11 shrink-0 place-items-center rounded-full"
+                className="group grid size-8 shrink-0 place-items-center rounded-full sm:size-11"
               >
                 <span
                   className={`h-2.5 rounded-full transition-all ${i === active ? "w-7 bg-white" : "w-2.5 bg-white/50 group-hover:bg-white/80"}`}

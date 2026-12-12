@@ -36,7 +36,9 @@ export const REVIEWS: Review[] = [
 ];
 
 /**
- * Calificación del perfil de Google Maps de Rosinelda (Ibarra), tal como la mostraba la
- * ficha del mapa el 11 dic 2026. Actualizarla si cambia; null = no mostrarla.
+ * Enlace a la ficha de Google Maps donde están todas las reseñas. La insignia de la
+ * sección no muestra promedio ni total a propósito (pedido del cliente): resalta que las
+ * opiniones son reales y lleva a leerlas.
  */
-export const GOOGLE_RATING: { average: number; count: number } | null = { average: 4.4, count: 206 };
+export const GOOGLE_REVIEWS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Helader%C3%ADa%20Rosinelda%2C%20Ibarra";

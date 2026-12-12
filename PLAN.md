@@ -322,3 +322,4 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado
+- 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
