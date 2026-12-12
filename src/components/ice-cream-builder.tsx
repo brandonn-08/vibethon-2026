@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { formatMoney, formatRate, priceWithIva } from "@/lib/money";
 
 /**
@@ -10,6 +10,9 @@ import { formatMoney, formatRate, priceWithIva } from "@/lib/money";
  * (envase de la categoría "Arma tu helado", bolas de "Sabores" y "Toppings").
  * En el POS el resultado se agrega al pedido como líneas normales, así la venta
  * descuenta del inventario exactamente el sabor, el envase y los toppings elegidos.
+ *
+ * En el sitio público (sin `onAdd`) se muestra en modo vitrina: escenario más grande,
+ * nombre divertido para la creación, botón «Sorpréndeme» y pedido por WhatsApp.
  */
 
 export type BuilderProduct = {
@@ -24,19 +27,19 @@ export type BuilderLine = { productId: number; quantity: number };
 
 const MAX_SCOOPS = 3;
 
-// Colores de ilustración de cada sabor (no son colores de interfaz).
-const FLAVOR_COLORS: [string, string][] = [
-  ["vainilla", "#F6E7B8"],
-  ["chocolate", "#6B3E26"],
-  ["fresa", "#F49AB8"],
-  ["mora", "#7A2150"],
-  ["taxo", "#F7C948"],
-  ["guan", "#F3F0E4"],
-  ["coco", "#FFFDF7"],
-  ["ron", "#C49A6C"],
+// Colores de ilustración de cada sabor y apodo para nombrar la creación (no son colores de interfaz).
+const FLAVORS: { key: string; color: string; nick: string }[] = [
+  { key: "vainilla", color: "#F6E7B8", nick: "Nube de vainilla" },
+  { key: "chocolate", color: "#6B3E26", nick: "Volcán de chocolate" },
+  { key: "fresa", color: "#F49AB8", nick: "Fresa enamorada" },
+  { key: "mora", color: "#7A2150", nick: "Mora andina" },
+  { key: "taxo", color: "#F7C948", nick: "Taxo tropical" },
+  { key: "guan", color: "#F3F0E4", nick: "Guanábana cremosa" },
+  { key: "coco", color: "#FFFDF7", nick: "Coco playero" },
+  { key: "ron", color: "#C49A6C", nick: "Ron pasas de la casa" },
 ];
-const flavorColor = (name: string) =>
-  FLAVOR_COLORS.find(([k]) => name.toLowerCase().includes(k))?.[1] ?? "#F2C6D6";
+const flavorOf = (name: string) => FLAVORS.find((f) => name.toLowerCase().includes(f.key));
+const flavorColor = (name: string) => flavorOf(name)?.color ?? "#F2C6D6";
 
 const shortName = (p: BuilderProduct) =>
   p.name.replace(/^Base:\s*/i, "").replace(/^Bola de\s*/i, "").replace(/^Topping:\s*/i, "");
@@ -45,6 +48,32 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 type BaseShape = "cono" | "copa" | "vaso";
 const shapeOf = (p?: BuilderProduct): BaseShape =>
   !p ? "vaso" : /cono/i.test(p.name) ? "cono" : /copa/i.test(p.name) ? "copa" : "vaso";
+const BASE_HINT: Record<BaseShape, string> = {
+  cono: "Crocante, para caminar",
+  copa: "Con crema y wafer",
+  vaso: "Práctico para llevar",
+};
+
+const STEPS = [
+  { title: "Envase", hint: "¿Dónde lo servimos?" },
+  { title: "Sabores", hint: `Hasta ${MAX_SCOOPS} bolas` },
+  { title: "Toppings", hint: "El toque final" },
+];
+
+/** Combinación al azar para «Sorpréndeme»: un envase, 2 o 3 bolas y 1 o 2 toppings disponibles. */
+function randomCombo(bases: BuilderProduct[], flavors: BuilderProduct[], toppings: BuilderProduct[]) {
+  if (bases.length === 0 || flavors.length === 0) return null;
+  const shuffle = <T,>(arr: T[]) => [...arr].sort(() => Math.random() - 0.5);
+  const fl = shuffle(flavors);
+  const n = 2 + Math.floor(Math.random() * 2);
+  return {
+    baseId: shuffle(bases)[0].id,
+    scoops: Array.from({ length: n }, (_, i) => fl[i % fl.length].id),
+    tops: shuffle(toppings)
+      .slice(0, 1 + Math.floor(Math.random() * 2))
+      .map((t) => t.id),
+  };
+}
 
 export function IceCreamBuilder({
   products,
@@ -59,6 +88,7 @@ export function IceCreamBuilder({
   /** Sitio público: número de WhatsApp (solo dígitos) para pedir lo armado. */
   whatsapp?: string;
 }) {
+  const showcase = !onAdd;
   const bases = products.filter((p) => p.kind === "base");
   const flavors = products.filter((p) => p.kind === "sabor");
   const toppings = products.filter((p) => p.kind === "topping");
@@ -70,6 +100,7 @@ export function IceCreamBuilder({
   const [tops, setTops] = useState<number[]>([]);
   const [qty, setQty] = useState(1);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [spin, setSpin] = useState(0); // fuerza la animación de «Sorpréndeme»
 
   if (bases.length === 0 || flavors.length === 0) {
     return (
@@ -81,10 +112,9 @@ export function IceCreamBuilder({
 
   const byId = new Map(products.map((p) => [p.id, p]));
   const base = baseId ? byId.get(baseId) : undefined;
-  const unitCents =
-    (base?.priceCents ?? 0) +
-    scoops.reduce((s, id) => s + (byId.get(id)?.priceCents ?? 0), 0) +
-    tops.reduce((s, id) => s + (byId.get(id)?.priceCents ?? 0), 0);
+  const scoopCents = scoops.reduce((s, id) => s + (byId.get(id)?.priceCents ?? 0), 0);
+  const topCents = tops.reduce((s, id) => s + (byId.get(id)?.priceCents ?? 0), 0);
+  const unitCents = (base?.priceCents ?? 0) + scoopCents + topCents;
   const totalWithIva = priceWithIva(unitCents * qty, ivaRateBp);
 
   // Unidades por producto (una bola repetida suma).
@@ -99,17 +129,28 @@ export function IceCreamBuilder({
     (tops.length ? ` + ${tops.map((id) => shortName(byId.get(id)!)).join(", ")}` : "");
   const ready = !!base && scoops.length > 0;
 
-  function addScoop(id: number) {
+  // Nombre divertido: el apodo del sabor que más se repite (o el de abajo) + tamaño.
+  const dominant = [...scoops].sort((a, b) => scoops.filter((x) => x === b).length - scoops.filter((x) => x === a).length)[0];
+  const nickname = dominant
+    ? `${flavorOf(byId.get(dominant)?.name ?? "")?.nick ?? cap(shortName(byId.get(dominant)!))}${
+        scoops.length === 3 ? " en torre" : scoops.length === 2 ? " doble" : ""
+      }${tops.length >= 3 ? " con todo" : ""}`
+    : null;
+
+  const scoopAllowed = (f: BuilderProduct) => {
+    const n = scoops.filter((x) => x === f.id).length;
+    return !isOut(f) && !(f.available !== null && (n + 1) * qty > f.available);
+  };
+
+  function addScoop(f: BuilderProduct) {
     setMsg(null);
-    if (scoops.length >= MAX_SCOOPS) return setMsg({ ok: false, text: `Máximo ${MAX_SCOOPS} bolas por helado.` });
-    setScoops((s) => [...s, id]);
+    if (scoops.length >= MAX_SCOOPS) return setMsg({ ok: false, text: `Ya tienes ${MAX_SCOOPS} bolas: toca una de arriba para quitarla y elegir otra.` });
+    if (!scoopAllowed(f)) return setMsg({ ok: false, text: `No queda suficiente ${shortName(f)} hoy.` });
+    setScoops((s) => [...s, f.id]);
   }
-  function removeScoop(id: number) {
+  function removeScoopAt(i: number) {
     setMsg(null);
-    setScoops((s) => {
-      const i = s.lastIndexOf(id);
-      return i < 0 ? s : [...s.slice(0, i), ...s.slice(i + 1)];
-    });
+    setScoops((s) => [...s.slice(0, i), ...s.slice(i + 1)]);
   }
   function toggleTop(id: number) {
     setMsg(null);
@@ -120,6 +161,17 @@ export function IceCreamBuilder({
     setTops([]);
     setQty(1);
     setStep(0);
+  }
+  function surprise() {
+    const combo = randomCombo(bases.filter((b) => !isOut(b)), flavors.filter((f) => !isOut(f)), toppings.filter((t) => !isOut(t)));
+    if (!combo) return;
+    setBaseId(combo.baseId);
+    setScoops(combo.scoops);
+    setTops(combo.tops);
+    setQty(1);
+    setStep(2);
+    setMsg(null);
+    setSpin((s) => s + 1);
   }
 
   function submit() {
@@ -133,79 +185,144 @@ export function IceCreamBuilder({
   }
 
   const waText = encodeURIComponent(
-    `¡Hola Rosinelda! Quiero ${qty} helado${qty === 1 ? "" : "s"}: ${label}. Total aprox. ${formatMoney(totalWithIva)}.`,
+    `¡Hola Rosinelda! Quiero ${qty} helado${qty === 1 ? "" : "s"}${nickname ? ` «${nickname}»` : ""}: ${label}. Total aprox. ${formatMoney(totalWithIva)}.`,
   );
 
-  const STEPS = ["Envase", "Sabores", "Toppings"];
+  const topColor = scoops.length ? flavorColor(byId.get(scoops[scoops.length - 1])?.name ?? "") : "#F2C6D6";
+  const canNext = step === 0 ? !!base : step === 1 ? scoops.length > 0 : false;
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
+    <div className={`grid gap-6 ${showcase ? "lg:grid-cols-[minmax(0,1fr)_340px]" : "md:grid-cols-[minmax(0,1fr)_260px]"}`}>
       <div className="min-w-0">
-        {/* Indicador de pasos */}
-        <ol className="flex gap-2" aria-label="Pasos">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex-1">
-              <button
-                type="button"
-                onClick={() => setStep(i)}
-                aria-current={step === i ? "step" : undefined}
-                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border px-2 text-sm font-semibold transition active:scale-95 ${step === i ? "border-brand bg-brand text-white shadow-md shadow-brand/30" : "border-border bg-surface hover:border-brand"}`}
-              >
-                <span className={`grid size-6 place-items-center rounded-full text-xs ${step === i ? "bg-white/25" : "bg-surface-2"}`}>{i + 1}</span>
-                {s}
-              </button>
-            </li>
-          ))}
-        </ol>
+        {/* Pasos con barra de progreso */}
+        <div className="flex items-start justify-between gap-3">
+          <ol className="relative flex flex-1 justify-between" aria-label="Pasos">
+            <span aria-hidden className="absolute top-6 right-[16%] left-[16%] h-1 rounded-full bg-border" />
+            <span
+              aria-hidden
+              className="absolute top-6 left-[16%] h-1 rounded-full bg-brand transition-all duration-500"
+              style={{ width: `${step * 34}%` }}
+            />
+            {STEPS.map((s, i) => {
+              const done = i < step || (i === 1 && scoops.length > 0 && step !== 1) || (i === 0 && !!base && step > 0);
+              return (
+                <li key={s.title} className="relative z-10 flex flex-1 flex-col items-center text-center">
+                  <button
+                    type="button"
+                    onClick={() => setStep(i)}
+                    aria-current={step === i ? "step" : undefined}
+                    aria-label={`Paso ${i + 1}: ${s.title}`}
+                    className={`grid size-12 place-items-center rounded-full border-4 text-lg font-bold transition active:scale-90 ${
+                      step === i
+                        ? "scale-110 border-brand bg-brand text-white shadow-lg shadow-brand/30"
+                        : done
+                          ? "border-brand bg-surface text-brand dark:text-brand-3"
+                          : "border-border bg-surface text-muted hover:border-brand/50"
+                    }`}
+                  >
+                    {done && step !== i ? "✓" : i + 1}
+                  </button>
+                  <span className={`mt-1.5 text-sm font-bold ${step === i ? "text-brand dark:text-brand-3" : ""}`}>{s.title}</span>
+                  <span className="hidden text-xs text-muted sm:block">{s.hint}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
-        <div key={step} className="animate-fade-up mt-4">
+        <div key={`${step}-${spin}`} className="animate-fade-up mt-6">
           {step === 0 && (
             <fieldset>
-              <legend className="mb-3 text-sm text-muted">¿Dónde lo servimos?</legend>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {bases.map((b) => (
-                  <label
-                    key={b.id}
-                    className={`flex min-h-20 cursor-pointer flex-col justify-between rounded-2xl border-2 p-3 transition has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ${baseId === b.id ? "border-brand bg-brand/5" : "border-border bg-surface hover:border-brand/50"}`}
-                  >
-                    <input type="radio" name="base" className="sr-only" checked={baseId === b.id} disabled={isOut(b)} onChange={() => setBaseId(b.id)} />
-                    <span className="font-semibold">{cap(shortName(b))}</span>
-                    <span className="text-sm text-brand tabular-nums">{b.priceCents ? `+ ${formatMoney(b.priceCents)}` : "Sin costo"}</span>
-                    {isOut(b) && <span className="text-xs text-cherry">Agotado</span>}
-                  </label>
-                ))}
+              <legend className="sr-only">Elige el envase</legend>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                {bases.map((b) => {
+                  const on = baseId === b.id;
+                  const shape = shapeOf(b);
+                  return (
+                    <label
+                      key={b.id}
+                      className={`group relative flex cursor-pointer flex-col items-center rounded-3xl border-2 p-2 pb-3 text-center transition has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand/40 sm:p-3 ${
+                        on ? "-translate-y-1 border-brand bg-brand/5 shadow-lg shadow-brand/15" : "border-border bg-surface hover:-translate-y-0.5 hover:border-brand/50"
+                      }`}
+                    >
+                      <input type="radio" name="base" className="sr-only" checked={on} disabled={isOut(b)} onChange={() => { setBaseId(b.id); setMsg(null); }} />
+                      {on && <span aria-hidden className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-brand text-xs font-bold text-white">✓</span>}
+                      <IceCreamArt shape={shape} scoops={[]} toppings={[]} variant="base" className="h-20 w-16 transition group-hover:scale-105 sm:h-24 sm:w-20" />
+                      <span className="mt-1 text-sm leading-tight font-bold sm:text-base">{cap(shortName(b))}</span>
+                      <span className="hidden text-xs text-muted sm:block">{BASE_HINT[shape]}</span>
+                      <span className="mt-1.5 rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand tabular-nums dark:text-brand-3">
+                        {b.priceCents ? `+ ${formatMoney(b.priceCents)}` : "Sin costo"}
+                      </span>
+                      {isOut(b) && <span className="mt-1 text-xs font-semibold text-cherry">Agotado</span>}
+                    </label>
+                  );
+                })}
               </div>
             </fieldset>
           )}
 
           {step === 1 && (
             <div>
-              <p className="mb-3 text-sm text-muted">
-                Elige hasta {MAX_SCOOPS} bolas (puedes repetir sabor) · <strong className="text-foreground">{scoops.length}/{MAX_SCOOPS}</strong>
-              </p>
-              <ul className="grid gap-2 min-[420px]:grid-cols-2">
+              {/* Bolas elegidas: tocar una la quita */}
+              <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-surface-2 p-3">
+                <span className="text-sm font-semibold">Tu helado:</span>
+                <ul className="flex gap-2" aria-label="Bolas elegidas">
+                  {Array.from({ length: MAX_SCOOPS }, (_, i) => {
+                    const f = scoops[i] ? byId.get(scoops[i]) : undefined;
+                    return (
+                      <li key={i}>
+                        {f ? (
+                          <button
+                            type="button"
+                            onClick={() => removeScoopAt(i)}
+                            aria-label={`Quitar bola ${i + 1}: ${shortName(f)}`}
+                            title="Quitar"
+                            className="group relative grid size-12 place-items-center"
+                          >
+                            <ScoopBall color={flavorColor(f.name)} className="animate-pop size-12" />
+                            <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-cherry text-[11px] font-bold text-white opacity-80 transition group-hover:opacity-100">×</span>
+                          </button>
+                        ) : (
+                          <span aria-hidden className="grid size-12 place-items-center rounded-full border-2 border-dashed border-border text-xs font-bold text-muted">
+                            {i + 1}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <span className="ml-auto text-sm text-muted tabular-nums">
+                  <strong className="text-foreground">{scoops.length}</strong>/{MAX_SCOOPS} · puedes repetir
+                </span>
+              </div>
+
+              <ul className="mt-4 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:grid-cols-4 sm:gap-3">
                 {flavors.map((f) => {
                   const n = scoops.filter((x) => x === f.id).length;
-                  const out = isOut(f) || (f.available !== null && n * qty >= f.available);
+                  const disabled = !scoopAllowed(f); // con 3 bolas sigue activo y avisa cómo cambiar una
                   return (
-                    <li key={f.id} className={`flex items-center gap-2 rounded-2xl border p-2 ${n ? "border-brand bg-brand/5" : "border-border bg-surface"} ${isOut(f) ? "opacity-50" : ""}`}>
-                      <span aria-hidden className="size-8 shrink-0 rounded-full border border-black/10 shadow-inner" style={{ background: flavorColor(f.name) }} />
-                      <span className="min-w-0 flex-1 text-sm leading-tight font-medium">
-                        {cap(shortName(f))}
-                        <span className="block text-xs text-muted tabular-nums">{formatMoney(f.priceCents)}</span>
-                      </span>
-                      {n > 0 && (
-                        <button type="button" onClick={() => removeScoop(f.id)} aria-label={`Quitar una bola de ${shortName(f)}`} className="grid size-11 place-items-center rounded-xl border border-border text-lg">−</button>
-                      )}
-                      {n > 0 && <span className="w-4 text-center text-sm font-bold tabular-nums">{n}</span>}
+                    <li key={f.id}>
                       <button
                         type="button"
-                        onClick={() => addScoop(f.id)}
-                        disabled={out || scoops.length >= MAX_SCOOPS}
-                        aria-label={`Agregar una bola de ${shortName(f)}`}
-                        className="grid size-11 place-items-center rounded-xl bg-brand text-lg text-white transition active:scale-90 disabled:opacity-40"
+                        onClick={() => addScoop(f)}
+                        disabled={disabled}
+                        aria-label={`Agregar una bola de ${shortName(f)}${n ? ` (llevas ${n})` : ""}`}
+                        className={`group relative flex w-full flex-col items-center rounded-3xl border-2 p-2 pb-2.5 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
+                          n ? "border-brand bg-brand/5" : "border-border bg-surface enabled:hover:-translate-y-0.5 enabled:hover:border-brand/50"
+                        }`}
                       >
-                        +
+                        <ScoopBall color={flavorColor(f.name)} className="size-14 transition group-enabled:group-hover:-translate-y-1 group-enabled:group-hover:rotate-6 sm:size-16" />
+                        <span className="mt-1 text-sm leading-tight font-semibold">{cap(shortName(f))}</span>
+                        <span className="text-xs text-muted tabular-nums">{formatMoney(f.priceCents)}</span>
+                        {isOut(f) && <span className="text-[11px] font-semibold text-cherry">Agotado hoy</span>}
+                        {n > 0 && (
+                          <span key={n} className="animate-pop absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-brand text-xs font-bold text-white shadow">
+                            {n}
+                          </span>
+                        )}
+                        <span aria-hidden className="absolute top-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-surface-2 text-sm font-bold text-brand opacity-0 transition group-enabled:group-hover:opacity-100 dark:text-brand-3">
+                          +
+                        </span>
                       </button>
                     </li>
                   );
@@ -216,43 +333,79 @@ export function IceCreamBuilder({
 
           {step === 2 && (
             <div>
-              <p className="mb-3 text-sm text-muted">Opcional: dale el toque final.</p>
               {toppings.length === 0 ? (
                 <p className="rounded-2xl bg-surface-2 p-4 text-sm text-muted">No hay toppings disponibles.</p>
               ) : (
-                <div className="flex flex-wrap gap-2">
+                <ul className="grid gap-2 min-[440px]:grid-cols-2 sm:grid-cols-3 sm:gap-3">
                   {toppings.map((t) => {
                     const on = tops.includes(t.id);
                     return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        aria-pressed={on}
-                        disabled={isOut(t) && !on}
-                        onClick={() => toggleTop(t.id)}
-                        className={`min-h-12 rounded-full border-2 px-4 text-sm font-semibold transition active:scale-95 disabled:opacity-40 ${on ? "border-brand bg-brand text-white" : "border-border bg-surface hover:border-brand"}`}
-                      >
-                        {on ? "✓ " : "+ "}
-                        {cap(shortName(t))} <span className="font-normal opacity-80">{formatMoney(t.priceCents)}</span>
-                      </button>
+                      <li key={t.id}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          disabled={isOut(t) && !on}
+                          onClick={() => toggleTop(t.id)}
+                          className={`group relative flex w-full items-center gap-2 rounded-3xl border-2 p-2 pr-3 text-left transition active:scale-95 disabled:opacity-40 ${
+                            on ? "border-brand bg-brand/5" : "border-border bg-surface hover:border-brand/50"
+                          }`}
+                        >
+                          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-surface-2">
+                            <IceCreamArt shape="vaso" scoops={["#F6E7B8"]} toppings={[t.name]} variant="topping" className="size-12 transition group-hover:scale-110" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm leading-tight font-semibold">{cap(shortName(t))}</span>
+                            <span className="text-xs text-muted tabular-nums">+ {formatMoney(t.priceCents)}</span>
+                          </span>
+                          <span
+                            aria-hidden
+                            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-xs font-bold transition ${
+                              on ? "border-brand bg-brand text-white" : "border-border text-transparent"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                        </button>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
+              <p className="mt-3 text-sm text-muted">Los toppings son opcionales. Puedes pedir tu helado así mismo.</p>
             </div>
           )}
         </div>
 
-        <div className="mt-5 flex justify-between gap-2">
-          <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="min-h-12 rounded-xl border border-border px-4 text-sm font-semibold disabled:invisible">
+        {msg && !msg.ok && (
+          <p className="mt-3 text-sm font-semibold text-cherry" role="status">
+            {msg.text}
+          </p>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            disabled={step === 0}
+            className="min-h-12 rounded-full border-2 border-border px-5 text-sm font-semibold transition hover:border-brand disabled:invisible"
+          >
             ← Atrás
           </button>
+          {showcase && (
+            <button
+              type="button"
+              onClick={surprise}
+              className="min-h-12 rounded-full border-2 border-dashed border-brand/50 px-5 text-sm font-bold text-brand transition hover:border-brand hover:bg-brand/5 active:scale-95 dark:text-brand-3"
+            >
+              🎲 Sorpréndeme
+            </button>
+          )}
           {step < 2 && (
             <button
               type="button"
               onClick={() => setStep((s) => s + 1)}
-              disabled={step === 1 && scoops.length === 0}
-              className="min-h-12 rounded-xl bg-brand-2 px-5 text-sm font-semibold text-white disabled:opacity-40"
+              disabled={!canNext}
+              className="min-h-12 rounded-full bg-brand-2 px-6 text-sm font-semibold text-white shadow-md transition hover:brightness-110 disabled:opacity-40"
             >
               Siguiente →
             </button>
@@ -260,22 +413,77 @@ export function IceCreamBuilder({
         </div>
       </div>
 
-      {/* Resumen con la ilustración en vivo */}
-      <aside className="flex flex-col items-center rounded-3xl border border-border bg-surface-2 p-4 text-center" aria-live="polite">
-        <IceCreamArt shape={shapeOf(base)} scoops={scoops.map((id) => flavorColor(byId.get(id)?.name ?? ""))} toppings={tops.map((id) => byId.get(id)?.name ?? "")} />
-        <p className="mt-2 text-sm leading-snug font-semibold">{ready ? label : "Elige envase y sabores"}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Menos helados" className="grid size-11 place-items-center rounded-xl border border-border bg-surface text-lg">−</button>
-          <span className="w-6 text-lg font-bold tabular-nums" aria-label="Cantidad">{qty}</span>
-          <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="Más helados" className="grid size-11 place-items-center rounded-xl border border-border bg-surface text-lg">+</button>
+      {/* Escenario con la ilustración en vivo y el resumen */}
+      <aside
+        className="relative flex flex-col items-center overflow-hidden rounded-[2rem] border border-border bg-surface-2 p-4 text-center"
+        aria-live="polite"
+        style={{ "--tint": topColor } as CSSProperties}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-2/3 opacity-60 transition-colors duration-700"
+          style={{ background: "radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--tint) 55%, transparent), transparent 70%)" }}
+        />
+        {showcase && <p className="relative font-display text-lg text-brand dark:text-brand-3">Tu creación</p>}
+        {showcase && (
+          <p key={nickname ?? "none"} className="animate-fade-up relative font-display text-2xl leading-tight text-brand-2 dark:text-foreground">
+            {nickname ?? "¡Empieza a armar!"}
+          </p>
+        )}
+        <div className={`relative ${showcase && scoops.length ? "float" : ""}`} style={{ "--float": "-6px", "--float-dur": "4s" } as CSSProperties}>
+          <IceCreamArt
+            key={spin}
+            shape={shapeOf(base)}
+            scoops={scoops.map((id) => flavorColor(byId.get(id)?.name ?? ""))}
+            toppings={tops.map((id) => byId.get(id)?.name ?? "")}
+            className={showcase ? "h-64 w-52" : "h-48 w-40"}
+          />
         </div>
-        <p className="mt-3 text-3xl font-extrabold text-brand tabular-nums">{formatMoney(totalWithIva)}</p>
-        <p className="text-xs text-muted">
-          {formatMoney(unitCents)} c/u + IVA {formatRate(ivaRateBp)}
-        </p>
+
+        {/* Detalle de precios */}
+        <dl className="relative mt-1 w-full space-y-1 rounded-2xl bg-surface/70 p-3 text-left text-sm backdrop-blur">
+          <div className="flex justify-between gap-2">
+            <dt className="truncate text-muted">{base ? cap(shortName(base)) : "Envase"}</dt>
+            <dd className="tabular-nums">{formatMoney(base?.priceCents ?? 0)}</dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt className="truncate text-muted">
+              {scoops.length ? `${scoops.length} bola${scoops.length === 1 ? "" : "s"}: ${flavorNames.join(", ")}` : "Bolas"}
+            </dt>
+            <dd className="tabular-nums">{formatMoney(scoopCents)}</dd>
+          </div>
+          {tops.length > 0 && (
+            <div className="flex justify-between gap-2">
+              <dt className="truncate text-muted">{tops.map((id) => shortName(byId.get(id)!)).join(", ")}</dt>
+              <dd className="tabular-nums">{formatMoney(topCents)}</dd>
+            </div>
+          )}
+        </dl>
+
+        <div className="relative mt-3 flex w-full items-center justify-between gap-3">
+          <div className="flex items-center gap-1 rounded-full border border-border bg-surface p-1">
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Menos helados" className="grid size-10 place-items-center rounded-full text-lg transition hover:bg-surface-2">
+              −
+            </button>
+            <span className="w-6 text-center text-lg font-bold tabular-nums" aria-label="Cantidad">
+              {qty}
+            </span>
+            <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="Más helados" className="grid size-10 place-items-center rounded-full text-lg transition hover:bg-surface-2">
+              +
+            </button>
+          </div>
+          <div className="text-right">
+            <p key={totalWithIva} className="animate-pop text-3xl leading-none font-extrabold text-brand tabular-nums">
+              {formatMoney(totalWithIva)}
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              {formatMoney(unitCents)} c/u + IVA {formatRate(ivaRateBp)}
+            </p>
+          </div>
+        </div>
 
         {onAdd ? (
-          <button type="button" onClick={submit} disabled={!ready} className="mt-4 min-h-12 w-full rounded-2xl bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition active:scale-95 disabled:opacity-40">
+          <button type="button" onClick={submit} disabled={!ready} className="relative mt-4 min-h-12 w-full rounded-2xl bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition active:scale-95 disabled:opacity-40">
             Agregar al pedido
           </button>
         ) : whatsapp && ready ? (
@@ -283,61 +491,166 @@ export function IceCreamBuilder({
             href={`https://wa.me/${whatsapp}?text=${waText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 flex min-h-12 w-full items-center justify-center rounded-2xl bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition active:scale-95"
+            className="relative mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 active:scale-95"
           >
             Pedir por WhatsApp
           </a>
         ) : (
-          <p className="mt-4 text-xs text-muted">Elige al menos una bola para ver tu helado.</p>
+          <p className="relative mt-4 text-sm text-muted">Elige al menos una bola para ver tu helado.</p>
         )}
-        {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-emerald-600" : "text-cherry"}`} role="status">{msg.text}</p>}
+        {msg?.ok && (
+          <p className="relative mt-2 text-sm text-emerald-600" role="status">
+            {msg.text}
+          </p>
+        )}
       </aside>
     </div>
   );
 }
 
-/** Ilustración SVG que se arma con cada elección. */
-function IceCreamArt({ shape, scoops, toppings }: { shape: BaseShape; scoops: string[]; toppings: string[] }) {
-  const has = (k: string) => toppings.some((t) => t.toLowerCase().includes(k));
-  const top = 112 - scoops.length * 26; // y del borde superior de la última bola
+/** Bola de helado suelta (botones de sabor y bolas elegidas). */
+function ScoopBall({ color, className = "" }: { color: string; className?: string }) {
+  const id = useId();
   return (
-    <svg viewBox="0 0 160 200" className="h-48 w-40" role="img" aria-label="Vista previa del helado">
-      <ellipse cx="80" cy="192" rx="44" ry="5" className="fill-black/10" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <defs>
+        <radialGradient id={`${id}g`} cx="38%" cy="32%" r="70%">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.18" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="32" cy="58" rx="16" ry="3" className="fill-black/10" />
+      <g>
+        <circle cx="32" cy="30" r="22" fill={color} />
+        <path d="M10 34 q5 7 9 1 q4 9 8 1 q5 8 9 0 q4 9 8 1 q4 7 8 -2 v-2 H10 Z" fill={color} />
+        <circle cx="32" cy="30" r="22" fill={`url(#${id}g)`} />
+        <circle cx="32" cy="30" r="22" fill="none" stroke="#00000022" strokeWidth="1.2" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Ilustración SVG que se arma con cada elección.
+ * `variant`: "full" (helado completo), "base" (solo el envase) o "topping" (una bola con el topping, recortada).
+ */
+function IceCreamArt({
+  shape,
+  scoops,
+  toppings,
+  variant = "full",
+  className = "h-48 w-40",
+}: {
+  shape: BaseShape;
+  scoops: string[];
+  toppings: string[];
+  variant?: "full" | "base" | "topping";
+  className?: string;
+}) {
+  const id = useId();
+  const has = (k: string) => toppings.some((t) => t.toLowerCase().includes(k));
+  const top = 112 - scoops.length * 26; // referencia para chispas, frutos y wafer
+  const cy = 100 - Math.max(0, scoops.length - 1) * 26; // centro de la bola de arriba
+  const edge = cy - 31; // borde superior de la bola de arriba
+  const viewBox = variant === "topping" ? "34 36 92 92" : variant === "base" ? "28 100 104 92" : "0 -24 160 224";
+  return (
+    <svg viewBox={viewBox} className={className} role={variant === "full" ? "img" : undefined} aria-label={variant === "full" ? "Vista previa del helado" : undefined} aria-hidden={variant === "full" ? undefined : true}>
+      <defs>
+        <radialGradient id={`${id}shine`} cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
+        </radialGradient>
+        <linearGradient id={`${id}glass`} x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="0.5" stopColor="#E8F6FB" />
+          <stop offset="1" stopColor="#CDEBF5" />
+        </linearGradient>
+        <pattern id={`${id}waffle`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="10" height="10" fill="#DDA75E" />
+          <path d="M0 0 H10 M0 0 V10" stroke="#B07A36" strokeWidth="2" />
+        </pattern>
+      </defs>
+      {variant !== "topping" && <ellipse cx="80" cy="192" rx="44" ry="5" className="fill-black/10" />}
+
       {/* Envase */}
-      {shape === "cono" && (
+      {variant !== "topping" && shape === "cono" && (
         <g>
-          <path d="M48 118 L80 188 L112 118 Z" fill="#D9A35B" stroke="#A8732F" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M56 128 L98 128 M62 142 L92 142 M68 156 L88 156 M60 120 L86 176 M76 120 L96 160 M92 120 L74 176" stroke="#A8732F" strokeWidth="1.5" opacity="0.6" />
+          <path d="M46 118 L80 190 L114 118 Z" fill={`url(#${id}waffle)`} stroke="#A8732F" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M44 114 h72 a4 4 0 0 1 0 8 h-72 a4 4 0 0 1 0 -8 Z" fill="#E7B46E" stroke="#A8732F" strokeWidth="2" />
         </g>
       )}
-      {shape === "vaso" && (
-        <path d="M44 116 H116 L106 186 H54 Z" fill="#FFFFFF" stroke="#7DCBE3" strokeWidth="3" strokeLinejoin="round" />
-      )}
-      {shape === "copa" && (
+      {variant !== "topping" && shape === "vaso" && (
         <g>
-          <path d="M38 112 H122 Q118 152 80 156 Q42 152 38 112 Z" fill="#E8F6FB" stroke="#7DCBE3" strokeWidth="3" />
-          <rect x="76" y="156" width="8" height="24" fill="#7DCBE3" />
-          <rect x="58" y="180" width="44" height="7" rx="3.5" fill="#7DCBE3" />
+          <path d="M42 114 H118 L107 188 H53 Z" fill={`url(#${id}glass)`} stroke="#7DCBE3" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M46 132 H114" stroke="#E81F76" strokeWidth="6" opacity="0.85" />
+          <path d="M50 120 L58 182" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
         </g>
       )}
+      {variant !== "topping" && shape === "copa" && (
+        <g>
+          <path d="M34 110 H126 Q122 154 80 158 Q38 154 34 110 Z" fill={`url(#${id}glass)`} stroke="#7DCBE3" strokeWidth="3" />
+          <path d="M44 118 Q46 140 62 148" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.8" />
+          <rect x="76" y="158" width="8" height="22" fill="#7DCBE3" />
+          <rect x="56" y="180" width="48" height="8" rx="4" fill="#7DCBE3" />
+          {variant === "base" && (
+            <g>
+              <path d="M48 112 q8 -16 16 -4 q8 -16 16 -2 q8 -16 16 -2 q8 -14 16 4 Z" fill="#FFFFFF" stroke="#E6D9C3" strokeWidth="1.5" />
+              <rect x="96" y="92" width="9" height="26" rx="2" fill="#E9B872" stroke="#B9823F" strokeWidth="1.5" transform="rotate(16 100 104)" />
+            </g>
+          )}
+        </g>
+      )}
+
       {/* Bolas: cada una cae sobre la anterior */}
-      {scoops.map((color, i) => (
-        <g key={`${i}-${color}`} className="animate-scoop">
-          <circle cx="80" cy={100 - i * 26} r="30" fill={color} stroke="#00000022" strokeWidth="1.5" />
-          <path d={`M54 ${108 - i * 26} q8 8 13 0 q8 8 13 0 q8 8 13 0 q8 8 13 0`} fill={color} stroke="#00000018" strokeWidth="1.5" />
-          <ellipse cx="70" cy={88 - i * 26} rx="8" ry="5" fill="#FFFFFF" opacity="0.45" />
+      {variant !== "base" &&
+        scoops.map((color, i) => (
+          <g key={`${i}-${color}`} className={variant === "full" ? "animate-scoop" : undefined} style={{ animationDelay: `${i * 90}ms` }}>
+            <circle cx="80" cy={100 - i * 26} r="31" fill={color} />
+            <path d={`M50 ${106 - i * 26} q6 10 12 1 q6 13 12 1 q7 11 12 0 q6 13 12 1 q6 9 12 -2 v-4 H50 Z`} fill={color} />
+            <circle cx="80" cy={100 - i * 26} r="31" fill={`url(#${id}shine)`} />
+            <circle cx="80" cy={100 - i * 26} r="31" fill="none" stroke="#00000020" strokeWidth="1.5" />
+          </g>
+        ))}
+
+      {/* La copa trae crema y wafer de serie */}
+      {variant === "full" && shape === "copa" && scoops.length > 0 && (
+        <g className="animate-scoop">
+          <path d="M44 114 q9 -12 18 -2 q9 -12 18 0 q9 -12 18 0 q9 -10 18 2 Z" fill="#FFFFFF" stroke="#E6D9C3" strokeWidth="1.5" />
         </g>
-      ))}
-      {scoops.length > 0 && (
+      )}
+
+      {/* Toppings */}
+      {variant !== "base" && scoops.length > 0 && (
         <g>
-          {has("chantilly") && <path d={`M62 ${top + 10} q18 -26 36 0 q-6 -4 -18 -2 q-12 -2 -18 2 Z`} fill="#FFFFFF" stroke="#E6D9C3" strokeWidth="1.5" className="animate-scoop" />}
-          {has("salsa") && <path d={`M58 ${top + 18} q22 -10 44 0 l-2 14 q-3 6 -5 0 l-2 -6 q-4 10 -8 0 q-5 8 -9 -1 q-4 9 -8 0 Z`} fill="#4A2512" opacity="0.9" />}
+          {has("salsa") && (
+            <path
+              d={`M49 ${cy - 4} A31 31 0 0 1 111 ${cy - 4} l0 6 q-3 8 -6 0 q-4 12 -8 0 q-4 7 -8 0 q-4 13 -8 0 q-4 8 -8 0 q-4 11 -8 0 q-4 6 -8 0 q-4 9 -8 0 Z`}
+              fill="#4A2512"
+              opacity="0.94"
+            />
+          )}
+          {has("chantilly") && (
+            <path
+              d={`M58 ${edge + 10} q22 -14 44 0 q-2 -10 -10 -12 q4 -10 -6 -16 q-2 -8 -6 -8 q-4 0 -6 8 q-10 6 -6 16 q-8 2 -10 12 Z`}
+              fill="#FFFFFF"
+              stroke="#E6D9C3"
+              strokeWidth="1.5"
+              className={variant === "full" ? "animate-scoop" : undefined}
+            />
+          )}
           {has("chispas") &&
-            [[66, 14], [78, 8], [92, 16], [72, 24], [88, 26], [60, 22]].map(([x, y], i) => (
-              <rect key={i} x={x} y={top + y} width="6" height="2.5" rx="1.2" fill={["#BB1F34", "#FBD356", "#7DCBE3", "#61340E"][i % 4]} transform={`rotate(${i * 37} ${x + 3} ${top + y + 1})`} />
+            [[64, 16], [78, 8], [94, 16], [70, 26], [88, 27], [58, 24], [100, 25], [82, 18]].map(([x, y], i) => (
+              <rect key={i} x={x} y={top + y - 12} width="7" height="2.8" rx="1.4" fill={["#BB1F34", "#FBD356", "#7DCBE3", "#61340E"][i % 4]} transform={`rotate(${i * 37} ${x + 3} ${top + y - 11})`} />
             ))}
-          {has("frutos") && [[70, 12], [86, 10], [80, 20], [94, 22]].map(([x, y], i) => <circle key={i} cx={x} cy={top + y} r="2.8" fill="#B98A57" />)}
-          {has("wafer") && <rect x="94" y={top - 18} width="10" height="34" rx="2" fill="#E9B872" stroke="#B9823F" strokeWidth="1.5" transform={`rotate(18 99 ${top})`} />}
+          {has("frutos") &&
+            [[68, 12], [86, 9], [78, 21], [96, 21], [60, 22]].map(([x, y], i) => (
+              <ellipse key={i} cx={x} cy={top + y - 10} rx="3.6" ry="2.6" fill="#B98A57" stroke="#7C5530" strokeWidth="0.8" transform={`rotate(${i * 50} ${x} ${top + y - 10})`} />
+            ))}
+          {(has("wafer") || (variant === "full" && shape === "copa")) && (
+            <rect x="96" y={top - 22} width="10" height="38" rx="2" fill="#E9B872" stroke="#B9823F" strokeWidth="1.5" transform={`rotate(18 101 ${top})`} />
+          )}
         </g>
       )}
     </svg>
