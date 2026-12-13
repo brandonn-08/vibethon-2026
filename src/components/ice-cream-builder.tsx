@@ -546,6 +546,8 @@ function ScoopBall({ name, className = "" }: { name: string; className?: string 
 
 /** Distancia vertical entre bolas apiladas (deja ver la falda de cada una). */
 const STACK = 29;
+/** Cada bola se apila un poco corrida y girada, como servida a mano: [x, grados]. */
+const TILT: [number, number][] = [[0, 0], [-2, -5], [2.5, 4]];
 
 /**
  * Ilustración SVG que se arma con cada elección.
@@ -648,7 +650,7 @@ function IceCreamArt({
       {variant !== "base" &&
         scoops.map((name, i) => (
           <g key={i} className={variant === "full" ? "animate-scoop" : undefined}>
-            <g transform={`translate(80 ${100 - i * STACK}) scale(1.03)`}>
+            <g transform={`translate(${80 + (TILT[i]?.[0] ?? 0)} ${100 - i * STACK}) rotate(${TILT[i]?.[1] ?? 0}) scale(1.03)`}>
               <Scoop uid={id} name={name} color={flavorColor(name)} seed={i + 1} shadow={variant === "full"} />
             </g>
           </g>
@@ -661,9 +663,9 @@ function IceCreamArt({
         </g>
       )}
 
-      {/* Toppings */}
+      {/* Toppings (siguen a la bola de arriba) */}
       {variant !== "base" && scoops.length > 0 && (
-        <g>
+        <g transform={`translate(${TILT[scoops.length - 1]?.[0] ?? 0} 0)`}>
           {has("salsa") && (
             <path
               d={`M49 ${cy - 4} A31 31 0 0 1 111 ${cy - 4} l0 6 q-3 8 -6 0 q-4 12 -8 0 q-4 7 -8 0 q-4 13 -8 0 q-4 8 -8 0 q-4 11 -8 0 q-4 6 -8 0 q-4 9 -8 0 Z`}
