@@ -382,7 +382,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Cómo verificar:** `npm run build` y `npm run lint`. En local, crear una creación desde la portada («Obtener mi código») y comprobar: a 375 px con emulación móvil aparece «Compartir mi helado»; en escritorio aparecen «Copiar enlace» y «WhatsApp», y el enlace abre `wa.me` con la URL de la creación. Un código ya cobrado no muestra el botón.
 
 ### T-38 · Seguimiento del pedido: animación mientras se prepara + vibración al estar listo
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1 (se ve en el video, tramo 2:40–2:55 de `docs/pitch.md`; debe estar antes del congelamiento del dom 13, 12:00)
 - **Contexto:** `OrderTrackingView` (`src/components/order-tracking.tsx`, componente de servidor) se usa en `/pedido/[token]` y en `/creacion/[code]` cuando el código ya se cobró. Ambas páginas ya se refrescan cada 5 s con `AutoRefresh`, así que el cambio de estado `en_preparacion → listo` llega solo.
@@ -395,6 +395,31 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Saber de antemano:** iOS Safari no tiene `navigator.vibrate` (por eso el `?.`). Chrome en Android solo vibra si el usuario ya tocó la página. En el flujo real esto se cumple, porque el cliente pulsó «Obtener mi código» en esa misma pestaña.
 - **No hacer:** no generar ventas ni cambiar estados en la base (local y producción comparten Turso). Para probar `listo`, usar una venta ya existente o el SQLite aislado de siempre.
 - **Cómo verificar:** `npm run build` y `npm run lint`. A 375 px: un pedido en preparación muestra la animación en bucle; con `prefers-reduced-motion: reduce` emulado queda quieta. Un pedido `listo` muestra el aviso amarillo, el título de la pestaña cambia y `navigator.vibrate` se llama una sola vez aunque la página se refresque (comprobar con un `spy` en la consola). `/creacion/[code]` cobrado se ve igual que `/pedido/[token]`.
+
+### T-39 · POS: dejar claro que los precios van sin IVA + pista de deslizar categorías
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (lo señaló la revisión tipo jurado: «Copa Amor» sale $5,46 en la web y $4,75 en caja, y no se explica; las categorías que no caben no parecen deslizables). Antes del congelamiento del dom 13, 12:00.
+- **Contexto:** en la caja (`src/app/panel/pos/pos-client.tsx`) los precios son **sin IVA** (`p.priceCents`); el IVA del 15 % se suma en el resumen. El menú público muestra el precio con IVA. Las dos cosas son correctas; solo falta decirlo.
+- **Archivos:** **solo** `src/app/panel/pos/pos-client.tsx`. No tocar `src/lib/*`, el resumen de totales, el esquema ni la base.
+- **Qué hacer:**
+  1. **Aviso de IVA.** Justo debajo del buscador «Buscar producto…» (antes de la fila de categorías), una línea `text-xs text-muted`: «Precios sin IVA · el 15 % se suma al cobrar». Si `src/lib/money.ts` exporta la tasa de IVA, usarla para el porcentaje; si no, dejar el texto fijo «15 %».
+  2. **Etiqueta en cada tarjeta.** Al lado del precio de cada producto (la línea con `formatMoney(p.priceCents)` de la tarjeta), agregar `<span className="ml-1 text-[11px] font-medium text-muted">+ IVA</span>`. **No** en las líneas del carrito (ahí ya están Subtotal / IVA / Total).
+  3. **Pista de deslizar categorías.** Envolver la fila `role="group" aria-label="Categorías"` en un `div relative` y agregar a la derecha un degradado decorativo (`pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent`, `aria-hidden`) para que se note que hay más. Agregar `pr-8` al contenedor que se desplaza para que el degradado no tape la última categoría al llegar al final. Solo visual: no cambiar los botones ni el `snap-x`.
+- **No hacer:** no cambiar cómo se guardan o calculan los precios. No generar ventas en la base (local y producción comparten Turso).
+- **Cómo verificar:** `npm run build` y `npm run lint`. En `/panel/pos` con la sesión demo de cajero, a 375 px y a 1366 px: se ve la línea del IVA, cada tarjeta dice «+ IVA», la fila de categorías muestra el degradado a la derecha y la última categoría se puede tocar entera. En modo oscuro el degradado no deja una franja clara. Agregar Copa Amor al carrito (sin cobrar) sigue dando Total $5,46.
+
+### T-40 · README: nota de transparencia sobre los commits del 29 de noviembre
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (un jurado preguntaría por qué hay commits antes del inicio, el 11 dic). Solo documentación.
+- **Contexto (verificado por Claude):** los 4 commits del 29 nov son plantilla genérica, sin nada de Rosinelda: `c93de64` Create Next App, `9c0a1c8` plantilla Turso + Drizzle con una tabla `items` de ejemplo y `/api/health`, `95bc320` reglas de coordinación `AGENTS.md`/`PLAN.md`, `50e6f6e` fuentes locales para compilar sin internet. El primer commit del producto es `2a51c20` (11 dic): esquema de Rosinelda, utilidades de dinero y datos demo.
+- **Archivos:** **solo** `README.md`. **Nunca** reescribir el historial (`rebase`, `amend` de commits viejos, `push --force`).
+- **Qué hacer:** al final de la sección «## Uso de IA», agregar un subtítulo `### Historial del repositorio` con este texto (ajustar solo el formato markdown, no el contenido):
+  > Antes del evento solo preparamos la plantilla técnica que piden las bases (Next.js 16 + Turso/Drizzle + Vercel) y las reglas de trabajo entre agentes: 4 commits del 29 de noviembre (`c93de64`, `9c0a1c8`, `95bc320`, `50e6f6e`), con una tabla `items` de ejemplo y sin nada de La Rosinelda. Todo el producto se hizo durante la hackathon, a partir de `2a51c20` (11 de diciembre): esquema, ventas, caja, facturas, inventario, portada y panel. El historial se conserva sin reescribir.
+
+  Cada hash como enlace a `https://github.com/brandonn-08/vibethon-2026/commit/<hash>`.
+- **Cómo verificar:** `npm run build` y comprobar que los 5 enlaces abren el commit correcto en GitHub. `git log --reverse --oneline | head -1` sigue siendo `c93de64`.
 
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
@@ -415,6 +440,8 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 |---|---|---|
 
 ## 📝 Notas para Claude
+
+- ✅ (Claude, 12 dic) T-38 revisada (build y lint correctos) y publicada en `3af6be7`, con `ready-alert.tsx` incluido. Siguen T-39 y T-40 para Codex.
 
 - ✅ (Claude, 12 dic) T-37 revisada, publicada y verificada en producción.
 
@@ -451,6 +478,8 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Claude · Revisé y publiqué T-38. Contrasté una revisión tipo jurado con el código: cobro doble del mismo código, última bola en dos cajas, puntos de facturas anuladas y caída durante el pago ya están cubiertos por transacciones. Las horas de 20:00 a 21:59 son reales (los reportes ya usan UTC−5). Antes de grabar: correr `db:demo-day` el domingo dentro del horario del local (limpia la cocina vieja). Nuevas T-39 (POS «sin IVA» + pista de categorías) y T-40 (README: commits del 29 nov) para Codex.
+- 2026-12-12 · Codex · T-38 Animación en order-tracking.tsx y globals.css, con aviso en ready-alert.tsx. Build webpack y lint correctos. Chromium a 375 px con copia SQLite aislada: ambas rutas pasaron bucle, movimiento reducido, cambio automático a listo, una llamada a vibración con spy incluso al recargar y restauración del título al entregar.
 - 2026-12-12 · Claude · Guion (`docs/pitch.md`): tramo nuevo de Inventario predictivo (3:05–3:20), mención de «Compartir mi helado», y el tramo de la base recortado a 25 s para seguir en 3:45. Tarea T-38 (animación de espera + vibración al estar listo) para Codex. Descartados por riesgo o porque no se ven en el video: PWA, inglés/español y exportar a Excel (si sobra tiempo tras el ensayo, un CSV sin dependencias).
 - 2026-12-12 · Codex · T-37 Compartir en share-creation.tsx y creacion/[code]/page.tsx. Build webpack y lint correctos. Chromium con códigos locales existentes, sin escrituras en la base. Probé Web Share simulado a 375 px y cancelación, copia simulada con aviso de 2 s, URL de WhatsApp interceptada y controles ocultos tras cobro o falta de stock.
 - 2026-12-12 · Codex · T-36, verificación en producción con sesión demo de cajero. Lighthouse 13.6.0 de Brave, navegación móvil Moto G Power, limitación simulada y sin borrar almacenamiento. Accesibilidad / Buenas prácticas / SEO / Rendimiento en `/panel/pos` 100/100/100/98, `/panel/cocina` 100/100/100/98 y `/panel` 100/100/100/99. LCP en el mismo orden 1,2 s, 0,8 s y 0,9 s. CLS 0 en las tres. Verifiqué cada URL final y cerré la sesión.
