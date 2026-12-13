@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, count as countRows, desc, eq, gt, inArray, lt, notExists, type SQL } from "drizzle-orm";
 import { categories, creationItems, creations, db, invoices, products, saleItems, sales } from "@/db";
 import {
   CREATION_ALPHABET,
@@ -70,6 +70,17 @@ export async function createCreation(input: { lines: CreationLine[]; name?: stri
 
   const lines = [...qty].map(([productId, quantity]) => ({ productId, quantity }));
   await assertStock(db, await suppliesNeeded(db, lines)); // también exige receta
+
+  // Mantenimiento: borra creaciones vencidas que nunca se usaron en una venta (sus ítems
+  // se van en cascada) y frena ráfagas: el sitio es público y no pide cuenta.
+  await db.delete(creations).where(
+    and(lt(creations.expiresAt, new Date()), notExists(db.select({ id: sales.id }).from(sales).where(eq(sales.creationCode, creations.code)))),
+  );
+  const [{ recent }] = await db
+    .select({ recent: countRows() })
+    .from(creations)
+    .where(gt(creations.createdAt, new Date(Date.now() - 10 * 60_000)));
+  if (recent >= 300) throw new SaleError("Estamos recibiendo muchos pedidos. Intenta de nuevo en unos minutos.");
 
   const name = (input.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || "Mi helado Rosinelda";
   const expiresAt = new Date(Date.now() + CREATION_TTL_DAYS * 86_400_000);

@@ -9,11 +9,13 @@ import { ProductImage } from "@/components/product-image";
 import { SocialLinks } from "@/components/social-links";
 import { db, promotions, reviews } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
+import { heladoDelDia, masPedidos } from "@/lib/reports";
 import { formatMoney, priceWithIva } from "@/lib/money";
 import { getSettings, type Settings } from "@/lib/settings";
 import { DailyIceCream, DailyIceCreamSkeleton } from "./_home/daily-ice-cream";
 import { Drip, Fruit } from "./_home/fruits";
 import { MapCard } from "./_home/map-card";
+import { OpenStatus } from "./_home/open-status";
 import { Carousel } from "./_home/carousel";
 import { HeroStage, type HeroItem } from "./_home/hero-stage";
 import { Reviews } from "./_home/reviews";
@@ -74,7 +76,9 @@ async function HomeContent() {
       imageUrl: p.imageUrl!,
       price: price(p.priceCents),
     }));
-  const featured = products.filter((p) => p.featured).slice(0, 4);
+  // «Los más pedidos» sale de las ventas reales (sin repetir el Helado del día ni ofrecer agotados).
+  const featured = await masPedidos(4, (await heladoDelDia())?.id);
+  const fromSales = featured.some((p) => p.quantity > 0);
   const aboutPhoto =
     withPhoto.find((p) => p.name === "Copa Rosinelda") ?? withPhoto[0];
   // Los envases del constructor no son productos de menú: se eligen en «Arma tu helado».
@@ -128,7 +132,7 @@ async function HomeContent() {
           <div className="mx-auto max-w-6xl px-4 pt-10 pb-20">
             <SectionTitle
               id="destacados"
-              kicker="Los favoritos de Ibarra"
+              kicker={fromSales ? "Según las ventas del último mes" : "Los favoritos de Ibarra"}
               title="Los más pedidos"
             />
             <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4">
@@ -576,7 +580,7 @@ const enterVars = (y: string, delay: string) =>
 
 function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8 pb-24 text-center text-white md:pt-4 md:pb-28">
+    <div className="mx-auto max-w-3xl px-4 pt-8 pb-24 text-center text-white md:pt-4 md:pb-28 [@media(min-width:1024px)_and_(max-height:800px)]:pt-1 [@media(min-width:1024px)_and_(max-height:800px)]:pb-14">
       <p
         className="hero-enter font-display text-2xl text-brand-3 md:text-3xl"
         style={enterVars("30px", "700ms")}
@@ -584,25 +588,32 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
         Desde {settings.store_since} en Ibarra
       </p>
       <h1
-        className="hero-enter mt-1 font-display text-5xl leading-[1.05] drop-shadow-[0_4px_18px_rgba(92,48,13,.35)] sm:text-6xl md:text-7xl"
+        className="hero-enter mt-1 font-display text-5xl leading-[1.05] drop-shadow-[0_4px_18px_rgba(92,48,13,.35)] sm:text-6xl md:text-7xl [@media(min-width:1024px)_and_(max-height:800px)]:text-[clamp(2.5rem,7vh,3.5rem)]"
         style={enterVars("40px", "850ms")}
       >
         El placer de saborear
       </h1>
       <p
-        className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90"
+        className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90 [@media(min-width:1024px)_and_(max-height:800px)]:mt-2"
         style={enterVars("40px", "1000ms")}
       >
         Heladería · frutería · cafetería. Helados artesanales, copas y frutas
         100 % naturales preparadas cada día.
       </p>
+      <OpenStatus hours={settings.store_hours} />
       <div
-        className="hero-enter mt-8 flex flex-wrap justify-center gap-3"
+        className="hero-enter mt-8 flex flex-wrap justify-center gap-3 [@media(min-width:1024px)_and_(max-height:800px)]:mt-4"
         style={enterVars("40px", "1150ms")}
       >
         <a
+          href="#arma-tu-helado"
+          className="hidden rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110 [@media(min-width:1024px)_and_(max-height:800px)]:inline-flex [@media(min-width:1024px)_and_(max-height:800px)]:items-center"
+        >
+          Arma tu helado
+        </a>
+        <a
           href="#menu"
-          className="rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110"
+          className="[@media(min-width:1024px)_and_(max-height:800px)]:bg-white [@media(min-width:1024px)_and_(max-height:800px)]:text-brand rounded-full bg-brand px-7 py-3.5 font-bold text-white shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-110"
         >
           Explora nuestro menú
         </a>

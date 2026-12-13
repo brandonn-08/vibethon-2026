@@ -71,7 +71,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
 async function DashboardData({ range }: { range: Range }) {
   await requireUser();
   await connection(); // "hoy" depende de la hora actual
-  const from = rangeStart(range);
+  // Si hoy aún no hay ventas (p. ej. el jurado entra temprano o días después), mostramos el
+  // período más corto que sí tiene datos, con un aviso. Nunca se inventan cifras.
+  let shown: Range = range;
+  if (range === "hoy" && (await salesSummary(rangeStart("hoy"))).count === 0) {
+    shown = (await salesSummary(rangeStart("7d"))).count > 0 ? "7d" : "30d";
+  }
+  const from = rangeStart(shown);
   const [summary, byMethod, top, low, hours, byCategory, star, flavors] = await Promise.all([
     salesSummary(from),
     totalsByPaymentMethod(from),
@@ -82,7 +88,7 @@ async function DashboardData({ range }: { range: Range }) {
     heladoDelDia(),
     flavorUsage(from),
   ]);
-  const label = range === "hoy" ? "del día" : range === "7d" ? "últimos 7 días" : "últimos 30 días";
+  const label = shown === "hoy" ? "del día" : shown === "7d" ? "últimos 7 días" : "últimos 30 días";
   const maxTop = Math.max(1, ...top.map((t) => t.qty));
   const methods = [
     { key: "efectivo", label: "Efectivo", color: "bg-brand-3" },
@@ -92,10 +98,19 @@ async function DashboardData({ range }: { range: Range }) {
   const methodTotal = methods.reduce((s, m) => s + byMethod[m.key].totalCents, 0);
   const maxHour = Math.max(1, ...hours.map((h) => h.totalCents));
   const maxCategory = Math.max(1, ...byCategory.map((category) => category.quantity));
-  const openHours = hours.filter((h) => h.hour >= 8 && h.hour <= 22);
+  // Horario del local (9:00–19:00) ampliado si hubo ventas fuera de él: ninguna venta queda fuera del gráfico.
+  const sold = hours.filter((h) => h.totalCents > 0).map((h) => h.hour);
+  const firstHour = Math.min(9, ...sold);
+  const lastHour = Math.max(19, ...sold);
+  const openHours = hours.filter((h) => h.hour >= firstHour && h.hour <= lastHour);
 
   return (
     <div className="animate-fade-up mt-6 space-y-6">
+      {shown !== range && (
+        <p role="status" className="rounded-xl bg-brand-3/25 px-4 py-3 text-sm">
+          Aún no hay ventas hoy. Te mostramos los <strong>{label}</strong>; las de hoy aparecen aquí con la primera venta.
+        </p>
+      )}
       {/* KPIs */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores">
         <Kpi title={`Ventas ${label}`} value={formatMoney(summary.totalCents)} hint={`${summary.count} venta${summary.count === 1 ? "" : "s"} pagada${summary.count === 1 ? "" : "s"}`} accent />

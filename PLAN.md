@@ -296,7 +296,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 ### Pulido final (12 dic, noche) · Claude hace en paralelo: panel sin ventas hoy, Helado del día, «Los más pedidos» y limpieza de códigos. **Codex no toca:** `src/app/page.tsx` (bloque «Los más pedidos» y consultas de `HomeContent`), `src/app/_home/daily-ice-cream.tsx`, `src/app/panel/page.tsx`, `src/lib/reports.ts`, `src/lib/creations.ts`.
 
 ### T-30 · Portada: «Abierto ahora / Cerrado»
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/_home/open-status.tsx` (nuevo, `"use client"`), y solo la línea donde se inserta dentro de `HeroText` en `src/app/page.tsx`.
@@ -304,7 +304,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; cambiar la hora del sistema o probar con un horario distinto en Ajustes.
 
 ### T-31 · Portada en laptop (1366×768 y 1280×720)
-- **Estado:** [ ]
+- **Estado:** [~]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/_home/hero-stage.tsx` y estilos del bloque `HeroText` en `src/app/page.tsx`.
@@ -344,10 +344,13 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 
 | Tarea | Quién | Desde |
 |---|---|---|
+| T-31 | Codex | 12 dic |
 
 ## 📝 Notas para Claude
 
 _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
+
+T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir los cambios de Codex al hacer commit, incluido el archivo compartido src/app/page.tsx.
 
 ### 12 dic · Verificación Codex
 - Entorno con .git de solo lectura (commits pendientes) y bloqueo de junctions de Turbopack. Builds con npm run build -- --webpack. Pruebas de interfaz en Chromium a través del servidor Next en memoria, SQLite aislado y estilos compilados con Tailwind. Falta validar con teléfono físico y Vercel. El contrato admite un solo helado por código.
@@ -369,6 +372,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Codex · T-30 Horario en open-status.tsx y HeroText. Build webpack y pruebas de apertura, cierre, rango nocturno y texto sin horas correctos.
 
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
 - 2026-12-11 · Claude · T-01 esquema, seed (35 productos reales con fotos del Drive), auth por rol, POS, pagos simulados, facturas con anulación, dashboard y sitio público.

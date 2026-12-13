@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import { categories, db, invoices, products, saleItems, sales, stockMovements, supplies } from "@/db";
+import { CATEGORY_KINDS, categories, db, invoices, products, saleItems, sales, stockMovements, supplies } from "@/db";
+import { getActiveProductsWithAvailability } from "./catalog";
 
 // Ecuador continental: UTC-5 todo el año (sin horario de verano).
 const EC_OFFSET_MS = 5 * 3600 * 1000;
@@ -140,37 +141,72 @@ export async function salesByCategory(from: Date) {
     .orderBy(desc(quantity), asc(categories.name));
 }
 
-export async function heladoDelDia() {
-  const details = {
-    id: products.id,
-    name: products.name,
-    priceCents: products.priceCents,
-    imageUrl: products.imageUrl,
-    description: products.description,
-    categoryName: categories.name,
-  };
+/** Unidades que hoy se pueden preparar de cada producto activo con receta. */
+async function availability() {
+  return new Map((await getActiveProductsWithAvailability()).map((p) => [p.id, p.available ?? 0]));
+}
+
+const productDetails = {
+  id: products.id,
+  name: products.name,
+  priceCents: products.priceCents,
+  imageUrl: products.imageUrl,
+  description: products.description,
+  categoryName: categories.name,
+};
+
+/** Más vendidos (unidades pagadas) desde `from`, solo de las categorías indicadas. */
+async function bestSelling(from: Date, kinds: (typeof CATEGORY_KINDS)[number][], limit: number) {
   const quantity = sql<number>`sum(${saleItems.quantity})`.mapWith(Number);
-  const [winner] = await db
-    .select({ ...details, quantity })
+  return db
+    .select({ ...productDetails, quantity })
     .from(saleItems)
     .innerJoin(sales, eq(saleItems.saleId, sales.id))
     .innerJoin(products, eq(saleItems.productId, products.id))
     .innerJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(
-      eq(sales.status, "pagada"), gte(sales.paidAt, startOfDayEc(6)),
-      eq(products.active, true), inArray(categories.kind, ["sabor", "copa"]),
-    ))
+    .where(and(eq(sales.status, "pagada"), gte(sales.paidAt, from), eq(products.active, true), inArray(categories.kind, kinds)))
     .groupBy(products.id)
     .orderBy(desc(quantity), asc(products.id))
-    .limit(1);
-  if (winner) return winner;
+    .limit(limit);
+}
 
-  const [featured] = await db
-    .select(details)
+/** Destacados del admin que hoy se pueden preparar (respaldo cuando faltan ventas). */
+async function featuredAvailable(avail: Map<number, number>, kinds: (typeof CATEGORY_KINDS)[number][]) {
+  const rows = await db
+    .select(productDetails)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(eq(products.active, true), eq(products.featured, true)))
-    .orderBy(asc(products.id))
-    .limit(1);
-  return featured ? { ...featured, quantity: 0 } : null;
+    .where(and(eq(products.active, true), eq(products.featured, true), inArray(categories.kind, kinds)))
+    .orderBy(asc(products.id));
+  return rows.filter((p) => (avail.get(p.id) ?? 0) > 0).map((p) => ({ ...p, quantity: 0 }));
+}
+
+/**
+ * Helado del día: la copa más vendida de los últimos 7 días que HOY se puede preparar
+ * (nunca recomienda algo agotado). Sin ventas de copas, el sabor más vendido; sin ventas,
+ * un destacado disponible.
+ */
+export async function heladoDelDia() {
+  const avail = await availability();
+  const ok = (p: { id: number }) => (avail.get(p.id) ?? 0) > 0;
+  // Primero una copa con foto (es la vitrina del sitio); si no hay ventas de copas, una bola.
+  const copas = (await bestSelling(startOfDayEc(6), ["copa"], 15)).filter(ok);
+  const winner = copas.find((p) => p.imageUrl) ?? copas[0] ?? (await bestSelling(startOfDayEc(6), ["sabor"], 15)).find(ok);
+  if (winner) return winner;
+  return (await featuredAvailable(avail, ["copa", "sabor"]))[0] ?? null;
+}
+
+/**
+ * «Los más pedidos» de la portada: lo más vendido en los últimos 30 días según la base,
+ * solo productos que hoy se pueden preparar y sin repetir el Helado del día. Si faltan,
+ * se completa con los destacados del admin (quantity = 0).
+ */
+export async function masPedidos(limit = 4, excludeId?: number) {
+  const avail = await availability();
+  const kinds: (typeof CATEGORY_KINDS)[number][] = ["copa", "sabor", "cono", "postre", "bebida", "cafeteria"];
+  const sold = (await bestSelling(startOfDayEc(29), kinds, 20)).filter((p) => (avail.get(p.id) ?? 0) > 0);
+  // La sección es una vitrina de fotos: solo productos con foto.
+  const out = [...sold, ...(await featuredAvailable(avail, kinds))]
+    .filter((p, i, all) => p.imageUrl && p.id !== excludeId && all.findIndex((q) => q.id === p.id) === i);
+  return out.slice(0, limit);
 }

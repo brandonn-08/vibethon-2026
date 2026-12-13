@@ -119,7 +119,7 @@ export function HeroStage({
       onBlur={() => setPaused(false)}
       aria-roledescription="carrusel"
       aria-label="Productos destacados"
-      className="hero-texture relative isolate overflow-hidden pt-24 md:pt-28 [--disc:min(64vw,300px)] [--drop:26px] [--gap:min(60vw,290px)] md:[--disc:clamp(230px,23vw,360px)] md:[--drop:54px] md:[--gap:clamp(200px,24vw,390px)]"
+      className="hero-texture relative isolate overflow-hidden pt-24 md:pt-28 [--disc:min(64vw,300px)] [--drop:26px] [--gap:min(60vw,290px)] md:[--disc:clamp(230px,23vw,360px)] md:[--drop:54px] [@media(min-width:1024px)_and_(max-height:800px)]:[--disc:clamp(180px,29vh,232px)] [@media(min-width:1024px)_and_(max-height:800px)]:[--drop:38px] [@media(min-width:1024px)_and_(max-height:800px)]:pt-24 md:[--gap:clamp(200px,24vw,390px)]"
     >
       {/* Cúpulas de color */}
       <div
@@ -277,7 +277,7 @@ export function HeroStage({
 
       {/* Controles del carrusel */}
       {n > 1 && (
-        <div className="relative z-20 mt-10 flex items-center justify-center gap-1 sm:gap-3 md:mt-6">
+        <div className="relative z-20 mt-10 flex items-center justify-center gap-1 sm:gap-3 md:mt-6 [@media(min-width:1024px)_and_(max-height:800px)]:mt-1">
           <button
             type="button"
             onClick={() => go(-1)}

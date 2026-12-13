@@ -2,9 +2,9 @@
 
 Graba un solo recorrido en [Vercel](https://vibethon-2026.vercel.app/). Lee las citas. Los tiempos dejan 15 segundos de margen antes del límite de cuatro minutos.
 
-## 0:00–0:20 · El problema
+## 0:00–0:20 · El problema y a quién afecta
 
-> ¿Cómo llega un helado que armas en tu celular hasta el mostrador, sin que tengas que repetir tu pedido? En La Rosinelda, una heladería de Ibarra fundada en 1988, conectamos la elección del cliente con la caja, la cocina y el inventario.
+> La Rosinelda es una heladería de Ibarra que atiende desde 1988. Hoy el cliente dicta su pedido en el mostrador, el cajero lo vuelve a escribir y calcula a mano, y la dueña se entera de que falta un sabor cuando ya se acabó. Conectamos la elección del cliente con la caja, la cocina y el inventario.
 
 Abre la portada en computador. Deja visibles el logo y las copas.
 
@@ -36,16 +36,18 @@ Amplía el [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/m
 | 2:55–3:10 | En [Cocina](https://vibethon-2026.vercel.app/panel/cocina), localiza el código y pulsa **Listo →**. Encuadra el celular hasta que aparezca el aviso amarillo. «El cliente recibe el aviso en la misma pantalla». Pulsa **Entregado ✓**. |
 | 3:10–3:20 | Abre [Panel de gestión](https://vibethon-2026.vercel.app/panel) en **Hoy**. «La dueña ve el total cobrado en efectivo y cuánto se consumió de cada sabor». |
 
-## 3:20–3:45 · Cómo usamos la IA
+## 3:20–3:45 · Impacto y uso de IA
 
-> Usé Claude Code para diseñar el esquema y las transacciones, y Codex para conectar las pantallas y probar el recorrido. Coordiné el trabajo con tareas pequeñas y comprobé el resultado con una venta, un rechazo y un segundo intento de usar el código. Así verificamos que una creación solo se cobre una vez.
+> El impacto: el cliente no repite su pedido y sabe cuándo retirarlo, el cajero no recalcula nada y la dueña ve qué se vende y qué ingrediente se acaba, con cada gramo registrado.
+>
+> Claude Code diseñó el esquema y las transacciones; Codex conectó las pantallas y las pruebas. Verificamos cada paso con ventas reales en producción, incluido que un código se cobre una sola vez.
 
 Muestra **Uso de IA** en el README y el registro de tareas de [PLAN.md](../PLAN.md). Vuelve al celular con el pedido entregado. Asegúrate de haber probado el segundo uso antes de afirmar el resultado.
 
 ## Preparación
 
 - Verifica que la versión publicada incluya el nuevo flujo. Usa un celular o una ventana móvil de 375 × 812 y una ventana de escritorio con la URL de producción visible.
-- En la base de demostración, prepara ventas con `npm run db:demo-day` antes de grabar y comprueba las doce reglas con `npm run db:check`.
+- En la base de demostración, prepara ventas con `npm run db:demo-day` antes de grabar y comprueba las doce reglas con `npm run db:check` (Claude puede correr ambos desde su terminal).
 - Confirma stock de cono, mora y fresa, e IVA del 15 %. Con los precios iniciales son $3,11 y $6,89 de vuelto. Si cambian, lee los importes en pantalla.
 - Ensaya una venta completa en Vercel. Intenta recuperar el mismo código tras pagar y verifica el rechazo. Para la grabación genera otro código.
 - Prepara Caja, Facturas, Cocina y Panel. Actualiza las pestañas que ya estaban abiertas tras cobrar. Mantén el celular visible y deja unos segundos para la actualización automática.
