@@ -290,23 +290,24 @@ export function PosClient({
                     type="button"
                     onClick={() => add(p)}
                     disabled={out}
-                    aria-label={`Agregar ${p.name}, ${formatMoney(p.priceCents)}`}
                     className={`group relative flex h-full min-h-12 w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${qty ? "border-brand ring-2 ring-brand/30" : "border-border hover:shadow-lg"} ${bump === p.id ? "motion-safe:scale-[0.98]" : ""}`}
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden">
-                      <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} className="motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+                      <div aria-hidden className="absolute inset-0">
+                        <ProductImage src={p.imageUrl} alt={p.name} category={p.categoryName} className="motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+                      </div>
                       {qty > 0 && (
                         <span className={`absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-brand text-sm font-bold text-white shadow-lg ${bump === p.id ? "animate-pop motion-reduce:animate-none" : ""}`}>
-                          {qty}
+                          <span className="sr-only">En el pedido </span>{qty}
                         </span>
                       )}
                       {out && <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs font-semibold text-white">Agotado</span>}
                       {!out && p.available !== null && p.available <= 5 && (
-                        <span className="absolute bottom-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white">Quedan {p.available}</span>
+                        <span className="absolute bottom-2 left-2 rounded-full bg-brand-3 px-2 py-0.5 text-[11px] font-semibold text-brand-2">Quedan {p.available}</span>
                       )}
                     </div>
                     <div className="flex flex-1 flex-col p-3">
-                      <span className="line-clamp-2 text-sm leading-snug font-semibold">{p.name}</span>
+                      <span className="line-clamp-2 text-sm leading-snug font-semibold">{!out && <span className="sr-only">Agregar </span>}{p.name}</span>
                       <span className="mt-auto pt-1 text-base font-bold text-brand dark:text-brand-3 tabular-nums">{formatMoney(p.priceCents)}</span>
                     </div>
                   </button>
@@ -357,11 +358,11 @@ export function PosClient({
       <button
         type="button"
         ref={cartTrigger}
-        aria-label={`Abrir pedido, ${itemCount} productos, ${formatMoney(totals.totalCents)}`}
         onClick={() => setCartOpen(true)}
         className="fixed right-4 bottom-4 z-20 flex min-h-12 items-center gap-3 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-xl shadow-brand/40 md:hidden"
       >
-        🛒 {itemCount} · {formatMoney(totals.totalCents)}
+        <span aria-hidden>🛒</span>
+        <span><span className="sr-only">Abrir pedido </span>{itemCount} · {formatMoney(totals.totalCents)}</span>
       </button>
 
       {/* ─────────── Pedido ─────────── */}

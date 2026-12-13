@@ -331,7 +331,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta completa probada en producción con celular real (factura 40), `db:check` 12/12, guardas de rol en todas las acciones del panel (el cajero no edita catálogo, precios, inventario, promociones ni reseñas), sin APIs externas, imágenes en Blob, README con lo pedido y guion de 3:45 con las 5 partes. **No hay incumplimientos.** Lo que queda suma puntos de UI/UX y del filtro de admisión: T-34..T-36.
 
 ### T-34 · Ilustración para los productos sin foto
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1 (las bases piden «imagen» en el catálogo; 18 productos muestran un emoji)
 - **Contexto:** las fotos oficiales del Drive solo cubren copas, frutas, cafetería y paletas. No hay fotos de bolas sueltas, conos simple/doble, toppings ni envases. Sin foto, `ProductImage` muestra un emoji sobre un degradado.
@@ -350,7 +350,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Cómo verificar:** `npm run build` y `npm run lint`. Revisar a 375 px y en escritorio, con modo claro y oscuro: menú público (Sabores, Conos y paletas, Toppings), Caja (cuadrícula de productos) y Catálogo. Ningún producto sin foto debe mostrar un emoji salvo los de categorías no listadas.
 
 ### T-35 · README: tabla «Los 8 módulos, dónde verlos»
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1 (el filtro de admisión revisa que los 8 módulos estén presentes y operativos)
 - **Archivos:** `README.md` (y `docs/img/` si se reemplazan capturas).
@@ -361,7 +361,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Cómo verificar:** cada enlace abre la ruta correcta en Vercel; vista previa del Markdown en GitHub sin tablas rotas.
 
 ### T-36 · Accesibilidad: revisión con Lighthouse
-- **Estado:** [ ]
+- **Estado:** [!]
 - **Asignada a:** Codex
 - **Prioridad:** P2 (el jurado evalúa accesibilidad dentro de UI/UX)
 - **Archivos:** solo los componentes donde aparezca un problema (clases, `aria-*`, `alt`, etiquetas). No cambiar lógica.
@@ -387,6 +387,12 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 |---|---|---|
 
 ## 📝 Notas para Claude
+
+- T-36 Falta repetir Lighthouse en producción tras publicar T-34 a T-36. Chromium de Lighthouse devuelve ERR_NAME_NOT_RESOLVED para Vercel, aunque el navegador interactivo sí accede. En la prueba local con SQLite y Next en memoria, las peticiones de recursos y actualización bloqueadas provocan errores de consola. Los puntajes son locales. Cambios sin commit para Claude.
+
+- T-35 En producción el cajero consulta Inventario y movimientos como indica T-03. Documenté el permiso real. No forcé faltantes ni registré ingresos en la base compartida. Revisar vista GitHub tras publicar.
+
+- T-34 Cambios locales sin commit por .git de solo lectura. Incluir el nuevo src/lib/flavors.ts al publicar.
 
 _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
@@ -414,6 +420,9 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Codex · T-36 Lighthouse móvil local (Accesibilidad / Buenas prácticas) antes → después en cada ruta /, /login, /creacion/[code], /pedido/[token], /panel/pos y /panel/cocina: 100/96 → 100/96. Corregí foco en reviews.tsx y nombres accesibles en public-brand-bar.tsx y pos-client.tsx. Axe sin infracciones en las 12 vistas de ambos temas, build webpack y lint correctos.
+- 2026-12-12 · Codex · T-35 README con 8 filas, 10 enlaces verificados en Vercel y vista GFM local. Copa Mix restaurada a 3,90. Factura 53 anulada tras rechazo y efectivo, cinco devoluciones confirmadas. Build correcto.
+- 2026-12-12 · Codex · T-34 Ilustraciones en product-image.tsx y paleta compartida entre flavors.ts e ice-cream-builder.tsx. Build webpack y lint correctos. Verifiqué menú, caja y catálogo en Chromium a 375 y 1366 px en ambos temas, incluidos los 18 dibujos.
 - 2026-12-12 · Codex · T-33 Verifiqué el rebote de cada bola (360 ms) y los tres pasos (280 ms) en ice-cream-builder.tsx y globals.css. Build con webpack y prueba táctil en Chromium a 375×812 aprobados, sin efectos con movimiento reducido. Pendiente prueba en teléfono físico.
 - 2026-12-12 · Codex · T-32 Buscador e interruptor en menu-filter.tsx y #menu. Build y prueba a 375 px con teclado, mora agotada, cafe en descripción de prueba con tilde, resultado vacío y limpieza correctos.
 - 2026-12-12 · Codex · T-31 Ajusté hero-stage.tsx y HeroText. Build y capturas 1280×720, 1366×768, 1920×1080 y 390×844 en Chromium. Botones completos en ambas laptops.

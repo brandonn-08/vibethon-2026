@@ -165,7 +165,10 @@ export function Reviews({ reviews, reviewsUrl }: { reviews: Review[]; reviewsUrl
         )}
       </div>
       <div
-        className="marquee edge-fade mt-10 pb-20"
+        role="group"
+        aria-label="Recorrer reseñas"
+        tabIndex={0}
+        className="marquee edge-fade mt-10 pb-20 focus-visible:overflow-x-auto focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
         style={{ "--marquee-dur": `${base.length * 7}s` } as CSSProperties}
       >
         <ul

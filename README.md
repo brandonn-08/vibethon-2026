@@ -17,6 +17,19 @@ Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, fa
 4. **Cocina.** Busca el código, marca **Listo →** y espera el aviso en el celular. Pulsa **Entregado ✓**. En **Panel de gestión → Hoy**, revisa el efectivo y el gráfico de sabores. Al intentar recuperar el mismo código en caja aparecerá el aviso de cobro previo.
 5. **Canje de puntos.** En una nueva venta, agrega **Copa Amor** y **Topping: chispas de chocolate**. En **Cliente → Cédula**, ingresa `1002003004` y activa **Canjear helado gratis** si hay un premio disponible. Cobra el saldo en efectivo y revisa el descuento en la factura. La base de demo es compartida. Si el premio ya se usó, el comprobante del canje sigue visible en **Facturas**.
 
+## Los 8 módulos obligatorios
+
+| Módulo | Dónde | Rol | Cómo comprobarlo |
+| --- | --- | --- | --- |
+| 1. Catálogo | [Catálogo](https://vibethon-2026.vercel.app/panel/catalogo) | Administrador | En **Editar** cambia el precio sin IVA de un producto activo y pulsa **Guardar cambios**. Abre **Punto de venta**, verifica el nuevo precio y restaura el original. |
+| 2. Punto de venta | [Caja](https://vibethon-2026.vercel.app/panel/pos) | Cajero o administrador | Agrega una Copa Mix. Con el precio de demo, $3,90 más $0,59 de IVA al 15 % dan $4,49. Cambia la cantidad y revisa el total al centavo. |
+| 3. Pago simulado | [Caja](https://vibethon-2026.vercel.app/panel/pos) | Cajero o administrador | Pulsa **Cobrar**. **Transferencia** pide una referencia única. En **Tarjeta**, confirma con `0000`. El rechazo permite reintentar la misma venta. En **Efectivo**, $10,00 para un total de $4,49 dan $5,51 de vuelto. |
+| 4. Facturación | [Facturas](https://vibethon-2026.vercel.app/panel/facturas) | Ambos roles. Solo el administrador anula. | Compara los números consecutivos. Abre tu factura de prueba y pulsa **Imprimir**. Con **Anular factura**, escribe el motivo y confirma. Comprueba la devolución de los insumos en [Movimientos](https://vibethon-2026.vercel.app/panel/inventario/movimientos). |
+| 5. Inventario y recetas | [Inventario](https://vibethon-2026.vercel.app/panel/inventario) | Administrador. Cajero en modo consulta. | Revisa **Receta** al editar un producto en Catálogo. En Inventario, busca **Stock bajo**, registra un **Ingreso de mercadería** y abre **Ver movimientos**. Si falta un insumo para la receta, Caja muestra **Agotado** y bloquea la venta. |
+| 6. Panel de gestión | [Panel](https://vibethon-2026.vercel.app/panel) | Cajero o administrador | Selecciona **Hoy**. Revisa las ventas del día, **Productos más vendidos**, **Insumos con stock bajo** y **Total por forma de pago**. |
+| 7. Acceso por rol | [Ingresar](https://vibethon-2026.vercel.app/login) | Ambas cuentas, por separado | Como cajero, Catálogo, Promociones y Ajustes no aparecen en el menú y sus enlaces directos redirigen al panel. Puedes consultar existencias y movimientos, pero solo el administrador puede modificar el inventario. |
+| 8. Sitio promocional | [Portada](https://vibethon-2026.vercel.app/) | Público sin sesión. Administrador para editar. | Abre el menú público sin iniciar sesión. Durante la prueba del catálogo, recarga la portada y verifica que el precio actualizado se muestra con IVA. También puedes comparar las promociones vigentes con [Promociones](https://vibethon-2026.vercel.app/panel/promociones). |
+
 ## Capturas de la demo
 
 | Código en el celular | Pedido listo para retirar |
