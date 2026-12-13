@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
@@ -35,7 +36,8 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
 
   const user = await requireUser();
   const [record] = await db
-    .select({ inv: invoices, rewardCents: sales.rewardCents })
+    .select({ inv: invoices, saleCreatedAt: sales.createdAt, kitchenStatus: sales.kitchenStatus,
+      kitchenUpdatedAt: sales.kitchenUpdatedAt, trackToken: sales.trackToken, rewardCents: sales.rewardCents })
     .from(invoices)
     .innerJoin(sales, eq(invoices.saleId, sales.id))
     .where(eq(invoices.id, invoiceId))
@@ -47,7 +49,7 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
     db.select().from(saleItems).where(eq(saleItems.saleId, inv.saleId)).orderBy(asc(saleItems.id)),
     db.select().from(payments).where(eq(payments.saleId, inv.saleId)).orderBy(asc(payments.id)),
     db
-      .select({ id: stockMovements.id, type: stockMovements.type, quantity: stockMovements.quantity, stockAfter: stockMovements.stockAfter, name: supplies.name, unit: supplies.unit })
+      .select({ id: stockMovements.id, createdAt: stockMovements.createdAt, type: stockMovements.type, quantity: stockMovements.quantity, stockAfter: stockMovements.stockAfter, name: supplies.name, unit: supplies.unit })
       .from(stockMovements)
       .innerJoin(supplies, eq(supplies.id, stockMovements.supplyId))
       .where(eq(stockMovements.saleId, inv.saleId))
@@ -58,9 +60,33 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
   const approved = attempts.find((p) => p.id === inv.paymentId);
   const voided = inv.status === "anulada";
   const number = formatInvoiceNumber(inv.number);
+  const events = [
+    { at: record.saleCreatedAt, label: "Venta creada" },
+    ...attempts.map(payment => ({
+      at: payment.createdAt,
+      label: `${METHOD_LABEL[payment.method]} · ${payment.status === "aprobado" ? "Pago aprobado" : "Pago rechazado"}`,
+    })),
+    { at: inv.createdAt, label: "Factura emitida" },
+  ];
+  const outputs = movements.filter(m => m.type === "venta");
+  const lastOutput = outputs.at(-1);
+  if (lastOutput) events.push({
+    at: lastOutput.createdAt,
+    label: outputs.length === 1 ? "1 insumo descontado" : `${outputs.length} insumos descontados`,
+  });
+  if (record.kitchenStatus && record.kitchenUpdatedAt) {
+    const stage = { en_preparacion: "En preparación", listo: "Listo", entregado: "Entregado" };
+    events.push({ at: record.kitchenUpdatedAt, label: "Cocina · " + stage[record.kitchenStatus] });
+  }
+  if (inv.voidedAt) events.push({ at: inv.voidedAt, label: "Factura anulada" });
+  events.sort((a, b) => a.at.getTime() - b.at.getTime());
+
   const qrAmount = voided ? "ANULADA" : `TOTAL ${(inv.totalCents / 100).toFixed(2)}`;
-  const qrText = `ROSINELDA|FACTURA ${number}|${qrAmount}|${qrDate.format(inv.createdAt)}|DEMO SIN VALOR TRIBUTARIO`;
-  const qrSvg = await QRCode.toString(qrText, { type: "svg", margin: 0 });
+  const h = await headers();
+  const qrText = record.trackToken
+    ? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/pedido/${record.trackToken}`
+    : `ROSINELDA|FACTURA ${number}|${qrAmount}|${qrDate.format(inv.createdAt)}|DEMO SIN VALOR TRIBUTARIO`;
+  const qrSvg = await QRCode.toString(qrText, { type: "svg", margin: record.trackToken ? 4 : 0 });
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -159,12 +185,26 @@ async function InvoiceDetail({ params, searchParams }: Pick<PageProps<"/panel/fa
             className="size-40 bg-white p-4 [&>svg]:block [&>svg]:size-full"
             dangerouslySetInnerHTML={{ __html: qrSvg }}
           />
-          <figcaption className="text-center text-xs text-zinc-600">Código de demostración · sin validez tributaria</figcaption>
+          <figcaption className="text-center text-xs text-zinc-600">{record.trackToken ? "Escanea para seguir tu pedido · DEMO SIN VALOR TRIBUTARIO" : "Código de demostración · sin validez tributaria"}</figcaption>
         </figure>
         <p className="mt-4 text-center text-xs text-zinc-600">¡Gracias por tu visita! · {store.store_name} desde {store.store_since}</p>
       </article>
 
       {/* ── Trazabilidad (no se imprime) ── */}
+      <section className="no-print mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="event-title">
+        <h2 id="event-title" className="font-semibold">Línea de tiempo</h2>
+        <ol className="mt-4 ml-1 border-l-2 border-border">
+          {events.map(({ at, label }, i) => (
+            <li key={i} className="relative flex flex-wrap items-center justify-between gap-x-3 pb-4 pl-5 text-sm last:pb-0">
+              <span aria-hidden className="absolute top-1 -left-1.5 size-2.5 rounded-full bg-brand dark:bg-brand-3" />
+              <span className="font-semibold">{label}</span>
+              <time dateTime={at.toISOString()} className="text-xs text-muted tabular-nums">
+                {at.toLocaleString("es-EC", { timeZone: "America/Guayaquil", dateStyle: "short", timeStyle: "medium" })}
+              </time>
+            </li>
+          ))}
+        </ol>
+      </section>
       <div className="no-print mt-6 grid gap-6 md:grid-cols-2">
         <section className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="font-semibold">Intentos de pago</h2>

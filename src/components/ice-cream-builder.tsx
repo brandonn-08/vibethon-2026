@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import { createCreationAction } from "@/app/creacion/actions";
+import { useId, useTransition, useState, type CSSProperties } from "react";
 import { formatMoney, formatRate, priceWithIva } from "@/lib/money";
 
 /**
@@ -486,15 +488,19 @@ export function IceCreamBuilder({
           <button type="button" onClick={submit} disabled={!ready} className="relative mt-4 min-h-12 w-full rounded-2xl bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition active:scale-95 disabled:opacity-40">
             Agregar al pedido
           </button>
-        ) : whatsapp && ready ? (
+        ) : ready ? (
+          <>
+          <CreationButton lines={lines} name={nickname ?? label} quantity={qty} />
+          {whatsapp && (
           <a
             href={`https://wa.me/${whatsapp}?text=${waText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-4 font-bold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5 active:scale-95"
+            className="relative mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 font-semibold text-foreground hover:underline"
           >
             Pedir por WhatsApp
-          </a>
+          </a>)}
+          </>
         ) : (
           <p className="relative mt-4 text-sm text-muted">Elige al menos una bola para ver tu helado.</p>
         )}
@@ -504,6 +510,34 @@ export function IceCreamBuilder({
           </p>
         )}
       </aside>
+    </div>
+  );
+}
+
+function CreationButton({ lines, name, quantity }: { lines: BuilderLine[]; name: string; quantity: number }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  function save() {
+    setError("");
+    start(async () => {
+      try {
+        const result = await createCreationAction(lines, name);
+        if (result.ok) router.push("/creacion/" + result.code);
+        else setError(result.message);
+      } catch {
+        setError("No pudimos conectar. Inténtalo de nuevo.");
+      }
+    });
+  }
+  return (
+    <div className="relative mt-4">
+      <button type="button" disabled={pending || quantity !== 1} onClick={save}
+        className="min-h-12 w-full rounded-2xl bg-brand px-3 py-3 font-bold text-white shadow-lg shadow-brand/20 disabled:opacity-60">
+        {pending ? "Guardando…" : "🎟️ Obtener mi código para caja"}
+      </button>
+      {quantity !== 1 ? <p className="mt-2 text-sm">El código es para un helado. Elige cantidad 1 o pide varios por WhatsApp.</p>
+        : error && <p role="alert" className="mt-2 text-sm font-semibold">{error}</p>}
     </div>
   );
 }

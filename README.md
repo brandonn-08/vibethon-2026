@@ -11,13 +11,19 @@ Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, fa
 | Administrador | `admin@rosinelda.ec` | `Admin2026!` |
 | Cajero | `cajero@rosinelda.ec` | `Cajero2026!` |
 
-1. **Venta.** Como cajero, agrega **Copa Mix** en **Punto de venta** y deja **Consumidor final**. Pulsa **Cobrar → Tarjeta**, elige `0000` y confirma. Ante el rechazo, selecciona **Efectivo**, ingresa `10.00` y pulsa **Reintentar pago**. La caja muestra el vuelto y el número de factura.
-2. **Factura e inventario.** En **Facturas**, abre ese comprobante y baja hasta el QR. Ve a **Inventario → Ver movimientos**, selecciona **Helado de vainilla** y pulsa **Filtrar**. Comprueba la salida en la fila **Venta**, el stock resultante y su enlace a la factura.
-3. **Cocina y panel.** Localiza el mismo número de factura en **Cocina**, pulsa **Listo →** y luego **Entregado ✓**. Abre **Panel de gestión → Hoy** para ver la venta en los indicadores y el total en efectivo.
-4. **Canje de puntos.** En una nueva venta, agrega **Copa Amor** y **Topping: chispas de chocolate**. En **Cliente → Cédula**, ingresa `1002003004` y activa **Canjear helado gratis** si hay un premio disponible. Cobra el saldo en efectivo y revisa el descuento en la factura. La base de demo es compartida. Si el premio ya se usó, el comprobante del canje sigue visible en **Facturas**.
-5. **Constructor.** Abre [Arma tu helado en el sitio público](https://vibethon-2026.vercel.app/#arma-tu-helado). Elige un envase, una bola y un topping para ver el dibujo, el precio con IVA y el botón **Pedir por WhatsApp**. La misma herramienta está en caja para agregar el pedido a la venta.
+1. **Celular.** Abre [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado). Elige cono de galleta, mora y fresa. Deja la cantidad en uno, pulsa **Obtener mi código para caja** y conserva la pantalla abierta.
+2. **Caja.** Entra como cajero en el computador. Abre **Punto de venta → Recuperar creación**, escribe los cuatro caracteres finales del código y pulsa **Cargar helado**. Comprueba los ingredientes y el total. Pulsa **Cobrar → Tarjeta**, elige `0000` y confirma. Tras el rechazo, elige **Efectivo**, ingresa `10.00` y pulsa **Reintentar pago**.
+3. **Factura e inventario.** Busca el comprobante en **Facturas**. La línea de tiempo muestra ambos intentos y la lista de movimientos incluye un cono, 80 g de mora y 80 g de fresa. El QR abre el seguimiento.
+4. **Cocina.** Busca el código, marca **Listo →** y espera el aviso en el celular. Pulsa **Entregado ✓**. En **Panel de gestión → Hoy**, revisa el efectivo y el gráfico de sabores. Al intentar recuperar el mismo código en caja aparecerá el aviso de cobro previo.
+5. **Canje de puntos.** En una nueva venta, agrega **Copa Amor** y **Topping: chispas de chocolate**. En **Cliente → Cédula**, ingresa `1002003004` y activa **Canjear helado gratis** si hay un premio disponible. Cobra el saldo en efectivo y revisa el descuento en la factura. La base de demo es compartida. Si el premio ya se usó, el comprobante del canje sigue visible en **Facturas**.
 
 ## Capturas de la demo
+
+| Código en el celular | Pedido listo para retirar |
+| --- | --- |
+| ![Creación de mora y fresa con código de caja](docs/img/creacion.webp) | ![Aviso de retiro en el teléfono](docs/img/pedido-listo.webp) |
+
+Las capturas muestran una prueba local. Genera tu propio código en el sitio para probarlo.
 
 | Portada en computador | Portada en celular |
 | --- | --- |
@@ -37,6 +43,7 @@ Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, fa
 
 ## Extras del anexo
 
+- **Sabores más vendidos.** El panel suma las salidas de helado en gramos y descuenta devoluciones del período. Cada 80 g equivalen a una bola. Se incluyen copas y bolas sueltas.
 - **Pantalla de cocina.** Sigue los pedidos pagados en **Cocina** y actualiza su estado desde el tablero.
 - **Ticket imprimible con QR.** Abre un detalle en **Facturas** para ver o imprimir el código de demostración.
 - **Ventas por categoría y Helado del día.** Compara categorías en el **Panel de gestión** y ve la recomendación en la portada.
@@ -55,7 +62,13 @@ Todos los pagos y comprobantes son de demostración.
 
 ## Constructor de helado
 
-En el **Punto de venta** y en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado), puedes elegir un envase, hasta tres bolas y toppings. El precio con IVA se actualiza al cambiar las opciones. En caja, la combinación se agrega al pedido. En la portada, puedes enviarla por WhatsApp.
+En el **Punto de venta** y en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado), puedes elegir un envase, hasta tres bolas y toppings. El precio con IVA se actualiza al cambiar las opciones. En caja, la combinación se agrega al pedido. En la portada puedes enviarla por WhatsApp u obtener un código para un helado.
+
+### Del código al mostrador
+
+La página `/creacion/[code]` presenta el código y su QR. El código dura siete días, sin reservar ingredientes ni fijar precios. Caja admite el código completo, los cuatro caracteres finales o el enlace. **Cambiar creación** sustituye la combinación vinculada. La ✕ solo quita el vínculo y conserva los productos. Solo puede haber una venta pagada por código. Anularla libera el código mientras siga vigente.
+
+Al pagar, la página de la creación pasa al seguimiento. El QR de caja y el de la factura abren `/pedido/[token]` con un identificador aleatorio. Esta vista muestra número, hora de pago, productos y estado, sin datos del cliente ni importes. Consulta el estado cada cinco segundos hasta la entrega o anulación. Las facturas antiguas sin token mantienen el QR de demostración.
 
 Los envases son productos de la categoría «Arma tu helado», de tipo `base`. El envase, las bolas y los toppings se registran como líneas separadas. Cada bola descuenta solo el insumo de su sabor y el envase descuenta los insumos de su propia receta. Así el inventario refleja exactamente lo que se eligió.
 
@@ -87,6 +100,8 @@ Para agregar a una base existente los datos del local y las reseñas sin borrar 
 
 Para llenar el panel con un día de ventas variadas, ejecuta `npm run db:demo-day`. Hace ventas reales con los mismos pasos del POS (efectivo, tarjeta y transferencia, con y sin cliente identificado), usa la hora real y deja pedidos en cocina.
 
+Si tu base ya tenía las tablas de ventas y es anterior al seguimiento, ejecuta `npm run db:migrate-manual` para agregar las tablas de creaciones, las columnas y los índices correspondientes. Evita `db:push` y `db:seed` sobre una base existente.
+
 Para una **base existente con el esquema aplicado**, inicia directamente con `npm run dev`. Abre [http://localhost:3000](http://localhost:3000) e ingresa con una de las cuentas de demostración. Para verificar la compilación, ejecuta `npm run build`.
 
 ## Stack
@@ -95,7 +110,7 @@ Para una **base existente con el esquema aplicado**, inicia directamente con `np
 
 ## Mapa de la base de datos
 
-El [esquema Drizzle](src/db/schema.ts) define 15 tablas. El diagrama muestra las claves y algunas columnas relevantes.
+El [esquema Drizzle](src/db/schema.ts) define 17 tablas. El diagrama muestra las claves y algunas columnas relevantes.
 
 Los tipos de categoría son `sabor`, `cono`, `copa`, `topping`, `bebida`, `postre`, `cafeteria` y `base`.
 
@@ -111,6 +126,9 @@ erDiagram
     users |o..o{ stock_movements : "registra"
     users ||..o{ sales : "atiende"
     customers |o..o{ sales : "realiza"
+    creations ||--o{ creation_items : "incluye"
+    products ||--o{ creation_items : "se elige en"
+    creations |o..o{ sales : "se recupera en"
     sales ||..o{ sale_items : "contiene"
     products ||..o{ sale_items : "se vende en"
     sales ||..o{ payments : "recibe intentos"
@@ -177,7 +195,20 @@ erDiagram
         text id_number UK
         text name
     }
+    creations {
+        text code PK
+        text name
+        integer created_at
+        integer expires_at
+    }
+    creation_items {
+        text creation_code PK, FK
+        integer product_id PK, FK
+        integer quantity
+    }
     sales {
+        text creation_code FK
+        text track_token
         integer id PK
         integer user_id FK
         integer customer_id FK
@@ -237,6 +268,8 @@ erDiagram
 | `recipe_items` | Define cuánto consume un producto de cada insumo para descontar stock al vender. |
 | `stock_movements` | Conserva el historial de entradas, salidas, ajustes y devoluciones con el stock resultante. |
 | `customers` | Reutiliza los datos de identificación de clientes que piden un comprobante a su nombre. |
+| `creations` | Identifica cada combinación por su código y controla su vencimiento. |
+| `creation_items` | Guarda los productos y cantidades elegidos para recuperarlos en caja. |
 | `sales` | Registra el pedido, sus totales y el estado del cobro. |
 | `sale_items` | Conserva el nombre, precio y cantidad vendidos aunque después cambie el catálogo. |
 | `payments` | Guarda los intentos con su forma de pago y resultado para poder consultarlos. |
@@ -279,4 +312,4 @@ El flujo está documentado así en [`src/lib/sales.ts`](src/lib/sales.ts).
 
 ## Uso de IA
 
-Claude Code lideró el trabajo técnico. Diseñó el esquema y las transacciones de venta, implementó el núcleo y quedó a cargo de la revisión. Codex implementó los módulos de gestión de catálogo y recetas, inventario, promociones, ajustes y usuarios siguiendo el [tablero de trabajo](PLAN.md). Ambos agentes usaron [`AGENTS.md`](AGENTS.md) para coordinar el alcance, las verificaciones y los cambios de estado de cada tarea.
+Claude Code lideró el trabajo técnico. Diseñó el esquema y las transacciones de venta, implementó el núcleo y quedó a cargo de la revisión. Codex conectó las pantallas de creación, caja y seguimiento, y desarrolló la visualización de sabores y la cronología de facturas. También implementó los módulos de gestión de catálogo y recetas, inventario, promociones, ajustes y usuarios siguiendo el [tablero de trabajo](PLAN.md). Ambos agentes usaron [`AGENTS.md`](AGENTS.md) para coordinar el alcance, las verificaciones y los cambios de estado de cada tarea.

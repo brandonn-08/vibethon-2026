@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import { categories, db, invoices, products, saleItems, sales, supplies } from "@/db";
+import { categories, db, invoices, products, saleItems, sales, stockMovements, supplies } from "@/db";
 
 // Ecuador continental: UTC-5 todo el año (sin horario de verano).
 const EC_OFFSET_MS = 5 * 3600 * 1000;
@@ -99,6 +99,31 @@ export async function salesByHour(from: Date) {
     .groupBy(sql`1`);
   const byHour = new Map(rows.map((r) => [Number(r.hour), { totalCents: Number(r.total), count: Number(r.count) }]));
   return Array.from({ length: 24 }, (_, h) => ({ hour: h, ...(byHour.get(h) ?? { totalCents: 0, count: 0 }) }));
+}
+
+/** Salidas negativas y devoluciones positivas. Excluye las paletas contadas por unidad. */
+export async function flavorUsage(from: Date) {
+  const grams = sql<number>`-sum(${stockMovements.quantity})`.mapWith(Number);
+  const rows = await db
+    .select({ name: supplies.name, grams })
+    .from(stockMovements)
+    .innerJoin(supplies, eq(supplies.id, stockMovements.supplyId))
+    .where(and(
+      gte(stockMovements.createdAt, from),
+      inArray(stockMovements.type, ["venta", "anulacion"]),
+      eq(supplies.unit, "g"),
+      sql`${supplies.name} like 'Helado de %'`,
+    ))
+    .groupBy(supplies.id, supplies.name)
+    .having(sql`${grams} > 0`)
+    .orderBy(desc(grams), asc(supplies.name));
+  const total = rows.reduce((sum, row) => sum + row.grams, 0);
+  return rows.map(row => ({
+    ...row,
+    name: row.name.replace(/^Helado de /i, ""),
+    share: row.grams * 100 / total,
+    scoops: Math.round(row.grams / 80),
+  }));
 }
 
 export async function salesByCategory(from: Date) {

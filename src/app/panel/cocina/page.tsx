@@ -34,6 +34,7 @@ function ordersMatching(filter: SQL | undefined) {
   return db
     .select({
       id: sales.id,
+      creationCode: sales.creationCode,
       status: sales.kitchenStatus,
       paidAt: sales.paidAt,
       invoiceNumber: invoices.number,
@@ -63,8 +64,38 @@ async function KitchenBoard() {
       }).from(saleItems).where(inArray(saleItems.saleId, orders.map(({ id }) => id))).orderBy(asc(saleItems.id))
     : [];
   const itemsByOrder = Map.groupBy(items, ({ saleId }) => saleId);
-  const byStage = Map.groupBy(orders, ({ status }) => status);
+  const today = startOfDayEc();
+  const previous = orders.filter(o => o.status !== "entregado" && o.date < today);
+  const byStage = Map.groupBy(orders.filter(o => o.status === "entregado" || o.date >= today), o => o.status);
   const now = new Date().getTime();
+
+  function renderOrder({ id, date, invoiceNumber, creationCode, status }: typeof orders[number]) {
+    if (!status) return null;
+    const minutes = Math.max(0, Math.floor((now - date.getTime()) / 60_000));
+    const priority = minutes > 10 ? "🔴 Prioritario" : minutes > 5 ? "🟡 Demorado" : "🟢 A tiempo";
+    return (
+      <li key={id} className="grid gap-3 rounded-xl border border-border bg-surface p-3">
+        <div>
+          <h3 className="font-mono text-sm font-semibold break-words">{formatInvoiceNumber(invoiceNumber)}</h3>
+          {creationCode && <p className="mt-1 text-sm font-bold">🎟️ {creationCode}</p>}
+          <time className="text-xs text-muted" dateTime={date.toISOString()}>
+            {date < today && date.toLocaleDateString("es-EC", { timeZone: "America/Guayaquil" }) + " · "}
+            {paymentTime.format(date)}
+          </time>
+          {status !== "entregado" && <p className="mt-2 w-fit rounded-full bg-surface-2 px-3 py-1 text-xs font-bold tabular-nums">
+            {priority} · {minutes} min
+          </p>}
+          {date < today && <p className="mt-1 text-sm">{status === "listo" ? "Listo" : "En preparación"}</p>}
+        </div>
+        <ul className="grid gap-1 border-t border-border pt-2 text-sm">
+          {itemsByOrder.get(id)?.map(item => (
+            <li key={item.id} className="break-words"><span className="font-semibold">{item.quantity} ×</span> {item.name}</li>
+          ))}
+        </ul>
+        <OrderControls saleId={id} status={status} />
+      </li>
+    );
+  }
 
   return (
     <>
@@ -82,29 +113,19 @@ async function KitchenBoard() {
                 <p className="mt-3 rounded-xl bg-surface p-4 text-sm text-muted">Sin pedidos.</p>
               ) : (
                 <ul className="mt-3 grid gap-3">
-                  {column.map(({ id, date, invoiceNumber }) => (
-                    <li key={id} className="grid gap-3 rounded-xl border border-border bg-surface p-3">
-                      <div>
-                        <h3 className="font-mono text-sm font-semibold break-words">{formatInvoiceNumber(invoiceNumber)}</h3>
-                        <p className="mt-1 text-xs text-muted tabular-nums">
-                          <time dateTime={date.toISOString()}>{paymentTime.format(date)}</time>
-                          {" · "}{Math.max(0, Math.floor((now - date.getTime()) / 60_000))} min
-                        </p>
-                      </div>
-                      <ul className="grid gap-1 border-t border-border pt-2 text-sm">
-                        {itemsByOrder.get(id)?.map((item) => (
-                          <li key={item.id} className="break-words"><span className="font-semibold">{item.quantity} ×</span> {item.name}</li>
-                        ))}
-                      </ul>
-                      <OrderControls saleId={id} status={status} />
-                    </li>
-                  ))}
+                  {column.map(renderOrder)}
                 </ul>
               )}
             </section>
           );
         })}
       </div>
+      {previous.length > 0 && (
+        <details className="mt-5 rounded-2xl border border-border bg-surface-2 p-4">
+          <summary className="cursor-pointer py-3 font-semibold">Pendientes de días anteriores ({previous.length})</summary>
+          <ul className="mt-2 grid gap-3 md:grid-cols-3">{previous.map(renderOrder)}</ul>
+        </details>
+      )}
     </>
   );
 }

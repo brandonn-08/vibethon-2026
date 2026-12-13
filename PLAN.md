@@ -238,7 +238,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Producto sin receta (Fase 1, hecho):** ya no se lista en POS ni portada, no se puede vender (servidor) y nace inactivo en Catálogo.
 
 ### T-23 · Sitio: «Obtener mi código» + página `/creacion/[code]`
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `src/components/ice-cream-builder.tsx` (solo el modo vitrina, sin `onAdd`), `src/app/creacion/[code]/page.tsx` (nuevo), `src/components/auto-refresh.tsx` (nuevo).
@@ -246,7 +246,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; en local, armar un helado en el celular (375 px) → código → página con QR legible (leerlo con el celular).
 
 ### T-24 · POS: «Recuperar creación»
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `src/app/panel/pos/pos-client.tsx` (y un componente nuevo en `src/app/panel/pos/` si hace falta).
@@ -254,7 +254,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; en local: código creado en T-23 → recuperar → tarjeta 0000 rechazada → efectivo → factura. Repetir con el mismo código: debe decir que ya se cobró.
 
 ### T-25 · Seguimiento del pedido: `/pedido/[token]` + QR en factura y POS
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P0
 - **Archivos:** `src/components/order-tracking.tsx` (nuevo), `src/app/pedido/[token]/page.tsx` (nuevo), `src/app/panel/facturas/[id]/page.tsx`, `src/app/panel/pos/pos-client.tsx` (pantalla de venta exitosa).
@@ -262,7 +262,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; venta en local → escanear el QR con el celular → cocina «Listo» → el celular cambia solo en ≤ 5 s.
 
 ### T-26 · Cocina: tiempo de espera por pedido
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/panel/cocina/page.tsx`, `src/app/panel/cocina/order-controls.tsx`.
@@ -270,7 +270,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; en local con ventas de distintas horas.
 
 ### T-27 · Panel: «Sabores más vendidos» (último punto del anexo)
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/lib/reports.ts` (función nueva), `src/app/panel/page.tsx`.
@@ -278,7 +278,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; comparar a mano un sabor con los movimientos de `/panel/inventario/movimientos`.
 
 ### T-28 · Factura: línea de tiempo de la venta
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/panel/facturas/[id]/page.tsx`.
@@ -286,7 +286,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; abrir una factura con un rechazo y un pago aprobado.
 
 ### T-29 · README y guion con el flujo nuevo
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1 (hacer después de T-23..T-25)
 - **Archivos:** `README.md`, `docs/pitch.md`, `docs/img/` (2 capturas nuevas: `/creacion/...` en celular y `/pedido/...` en «Listo»).
@@ -314,6 +314,12 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 ## 📝 Notas para Claude
 
 _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
+
+### 12 dic · Verificación Codex
+- Entorno con .git de solo lectura (commits pendientes) y bloqueo de junctions de Turbopack. Builds con npm run build -- --webpack. Pruebas de interfaz en Chromium a través del servidor Next en memoria, SQLite aislado y estilos compilados con Tailwind. Falta validar con teléfono físico y Vercel. El contrato admite un solo helado por código.
+
+- Revisión pendiente de Claude: publicar los cambios locales T-23 a T-29 (incluidos los archivos nuevos) y probar en Vercel con celular físico. La consulta es cada 5 s. En dos ensayos desde el clic hasta ambas pantallas listas medí 4,91 y 5,35 s. Reservar margen para la red. No se garantiza el límite estricto de 5 s.
+- Al precargar /panel/promociones, Next avisa sobre new Date() en src/app/panel/promociones/page.tsx. Revisar await connection() antes de leer la hora. No modifiqué esta ruta por alcance. La red aislada impidió la precarga interna de la redirección del login, aunque el navegador completó la navegación y las pruebas. SQLite final: 12/12 reglas, 5 ventas, 5 facturas.
 
 ### 11 dic · Vibe Pack y entrega
 
@@ -375,6 +381,20 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
 - 2026-12-12 · Claude · Auditoría contra las bases: datos del local y reseñas ahora viven en Turso (tabla `reviews` + página /panel/resenas, `npm run db:site-data`); mapa ilustrado propio en lugar del iframe de Google Maps.
 - 2026-12-12 · Claude · Fase 1 de la auditoría de Codex: producto sin receta bloqueado (no se lista, no se vende, nace inactivo; insignia «Receta incompleta»); Copa Mix y Cono simple describen su receta real; desayunos desde las 9:00; reseñas anónimas («Cliente de Google») en Turso y en `site-data`. Backend del código de creación y del seguimiento (tablas `creations`/`creation_items`, `sales.track_token`/`creation_code`, `npm run db:migrate-manual`, aplicado en Turso); 17 pruebas en una base SQLite temporal (límites, doble cobro, anulación, token). Tareas T-23..T-29.
+
+- 2026-12-12 · Codex · T-23 Constructor público, página de creación y AutoRefresh. Build y prueba a 375 px con mora y fresa, total $3,11 y matriz QR contrastada con URL.
+
+- 2026-12-12 · Codex · T-24 POS recupera URL o código con addMany. Probé tarjeta 0000 rechazada, pago en efectivo, factura 1 y bloqueo de reutilización.
+
+- 2026-12-12 · Codex · T-25 Seguimiento compartido en creación y pedido, QR en POS y factura. Build y pruebas de matrices QR, listo a los 4,91 s y entregado aprobadas.
+
+- 2026-12-12 · Codex · T-26 Cocina con prioridad y código, anteriores plegados. Build y pruebas locales de 1, 7, 12 minutos y día anterior.
+
+- 2026-12-12 · Codex · T-27 Panel y reports.ts con consumo neto por sabor. Build y comparación de mora en movimientos (4 × 80 g = 320 g, 50 %).
+
+- 2026-12-12 · Codex · T-28 Factura con línea de tiempo. Verifiqué build, rechazo seguido de aprobación, tres insumos, entrega y ocultación al imprimir.
+
+- 2026-12-12 · Codex · T-29 README, mapa de 17 tablas, capturas creacion.webp y pedido-listo.webp y guion de 3:45. Markdown local, enlaces internos, comandos y build verificados.
 
 ## 🗓️ Plan de 72 h (guía)
 

@@ -15,7 +15,8 @@ import {
 } from "@/lib/money";
 import { LOYALTY_EVERY, rewardCentsFor } from "@/lib/loyalty-rules";
 import type { CustomerInput, PaymentInput } from "@/lib/sales";
-import { cancelSaleAction, loyaltyLookupAction, payAction, startSaleAction } from "./actions";
+import type { PublicCreation } from "@/lib/creation-rules";
+import { loadCreationAction, cancelSaleAction, loyaltyLookupAction, payAction, startSaleAction } from "./actions";
 
 type Loyalty = NonNullable<Awaited<ReturnType<typeof loyaltyLookupAction>>> & { idNumber: string };
 
@@ -49,6 +50,11 @@ export function PosClient({
   const [saleId, setSaleId] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [creation, setCreation] = useState<Pick<PublicCreation, "code" | "name" | "lines"> | null>(null);
+  const [recovering, setRecovering] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+  const [loading, lookup] = useTransition();
+  const recoverTrigger = useRef<HTMLButtonElement>(null);
   const builderTrigger = useRef<HTMLButtonElement>(null);
   const checkoutTrigger = useRef<HTMLButtonElement>(null);
   const cartTrigger = useRef<HTMLButtonElement>(null);
@@ -131,17 +137,21 @@ export function PosClient({
   }
 
   /** Constructor de helado: agrega varias líneas a la vez, validando stock de cada una. */
-  function addMany(newLines: BuilderLine[]): string | null {
+  function addMany(newLines: BuilderLine[], replacing = false): string | null {
+    const current = replacing ? cart.map(line => ({
+      ...line,
+      quantity: line.quantity - (creation?.lines.find(item => item.productId === line.product.id)?.quantity ?? 0),
+    })).filter(line => line.quantity > 0) : cart;
     for (const nl of newLines) {
       const p = priceOf(nl.productId);
       if (!p) return "Uno de los productos ya no está disponible.";
-      const inCart = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
+      const inCart = current.find((l) => l.product.id === p.id)?.quantity ?? 0;
       if (p.available !== null && inCart + nl.quantity > p.available) {
         return `No hay stock suficiente de ${p.name} (quedan ${Math.max(0, p.available - inCart)}).`;
       }
     }
     setCart((c) => {
-      let next = c;
+      let next = replacing ? current : c;
       for (const nl of newLines) {
         const p = priceOf(nl.productId)!;
         next = next.some((l) => l.product.id === p.id)
@@ -154,7 +164,30 @@ export function PosClient({
     return null;
   }
 
+  function closeRecovery() {
+    setRecovering(false);
+    requestAnimationFrame(() => recoverTrigger.current?.focus());
+  }
+
+  function recover(data: FormData) {
+    setLookupError("");
+    lookup(async () => {
+      try {
+        const res = await loadCreationAction(String(data.get("code") ?? ""));
+        if (!res.ok) return setLookupError(res.message);
+        const issue = addMany(res.creation.lines, true);
+        if (issue) return setLookupError(issue);
+        setCreation(res.creation);
+        closeRecovery();
+        if (window.innerWidth < 768) setCartOpen(true);
+      } catch {
+        setLookupError("No pudimos consultar el código. Inténtalo de nuevo.");
+      }
+    });
+  }
+
   function setQty(id: number, q: number) {
+    if (creation?.lines.some(line => line.productId === id && line.quantity > q)) setCreation(null);
     const p = priceOf(id);
     if (p && p.available !== null && q > p.available) {
       setError(`Solo hay stock para ${p.available} unidad(es) de ${p.name}.`);
@@ -164,6 +197,7 @@ export function PosClient({
   }
 
   function reset() {
+    setCreation(null);
     setCart([]);
     setDiscountType("none");
     setDiscountValue("");
@@ -178,6 +212,7 @@ export function PosClient({
     setError(null);
     startTransition(async () => {
       const res = await startSaleAction({
+        creationCode: creation?.code,
         items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
         discount: rewardCents > 0 ? { type: "none" } : discount,
         customer,
@@ -209,6 +244,10 @@ export function PosClient({
               className="min-h-12 rounded-full bg-brand-3 px-4 text-sm font-bold text-brand-2 shadow-md transition motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
             >
               🍦 Arma tu helado
+            </button>
+            <button ref={recoverTrigger} type="button" onClick={() => { setLookupError(""); setRecovering(true); }}
+              className="min-h-12 rounded-full border border-brand bg-surface px-4 text-sm font-bold text-brand dark:text-brand-3">
+              🎟️ {creation ? "Cambiar creación" : "Recuperar creación"}
             </button>
           </div>
           <label className="relative w-full lg:max-w-72">
@@ -278,6 +317,26 @@ export function PosClient({
         )}
       </section>
 
+      {recovering && (
+        <dialog ref={showModal} className={modalClass} aria-labelledby="recover-title"
+          onCancel={event => { event.preventDefault(); if (!loading) closeRecovery(); }}>
+          <form className="w-full space-y-4 rounded-3xl bg-surface p-5 shadow-xl sm:max-w-md"
+            onSubmit={event => { event.preventDefault(); recover(new FormData(event.currentTarget)); }}>
+            <h2 id="recover-title" className="text-xl font-bold">{creation ? "Cambiar creación" : "Recuperar creación"}</h2>
+            {creation && <p className="text-sm">Se reemplazarán los ingredientes de {creation.code}. Los demás productos se conservan.</p>}
+            <label className="block text-sm">Escribe el código o pega el enlace
+              <input name="code" required data-modal-focus autoComplete="off" autoCapitalize="characters" readOnly={loading}
+                className="mt-2 min-h-14 w-full rounded-xl border border-border bg-background px-3 text-center text-2xl font-bold uppercase tracking-widest" placeholder="ROS-7K2M" />
+            </label>
+            {lookupError && <p role="alert" className="text-sm font-semibold text-brand dark:text-brand-3">{lookupError}</p>}
+            <div className="flex gap-2">
+              <button type="button" disabled={loading} onClick={closeRecovery} className="min-h-12 rounded-xl border border-border px-4">Cancelar</button>
+              <button type="submit" disabled={loading} className="min-h-12 flex-1 rounded-xl bg-brand px-3 font-bold text-white">{loading ? "Buscando…" : "Cargar helado"}</button>
+            </div>
+          </form>
+        </dialog>
+      )}
+
       {builderOpen && (
         <dialog ref={showModal} className={modalClass} aria-labelledby="builder-title" onCancel={(event) => { event.preventDefault(); closeBuilder(); }}>
           <div className="animate-fade-up max-h-[95dvh] w-full max-w-3xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-3xl bg-background p-4 shadow-2xl sm:rounded-3xl sm:p-5 dark:[&_.text-brand]:text-brand-3 dark:[&_.text-cherry]:text-brand-3">
@@ -321,6 +380,12 @@ export function PosClient({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain">
+          {creation && (
+            <div className="mx-3 mt-2 flex items-center justify-between rounded-xl bg-brand-3 px-3 text-sm font-bold text-brand-2">
+              <span>🎟️ {creation.code} · {creation.name}</span>
+              <button type="button" aria-label="Desvincular creación" className="size-11 shrink-0" onClick={() => setCreation(null)}>✕</button>
+            </div>
+          )}
           <div className="flex-1 p-3 sm:p-4">
             {lines.length === 0 ? (
               <div className="grid h-full min-h-32 place-items-center text-center text-muted">
@@ -506,6 +571,25 @@ function showModal(dialog: HTMLDialogElement | null) {
   return () => dialog.close();
 }
 
+function TrackingQR({ token }: { token: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const url = new URL("/pedido/" + token, window.location.origin);
+    import("qrcode").then(qr => {
+      if (canvas.current) return qr.toCanvas(canvas.current, url.href, { width: 168, margin: 4 });
+    }).catch(() => setFailed(true));
+  }, [token]);
+  return (
+    <div className="mt-3 text-sm">
+      {failed ? <p>El QR de seguimiento está disponible en la factura.</p> : <>
+        <canvas ref={canvas} className="mx-auto" aria-label="QR de seguimiento" role="img" />
+        <p>El cliente puede escanearlo para seguir su pedido</p>
+      </>}
+    </div>
+  );
+}
+
 function PaymentDialog({
   saleId,
   totalCents,
@@ -521,7 +605,7 @@ function PaymentDialog({
   const [brand, setBrand] = useState("Visa");
   const [reference, setReference] = useState("");
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [done, setDone] = useState<{ invoiceId: number; invoiceNumber: number; changeCents?: number } | null>(null);
+  const [done, setDone] = useState<{ trackToken: string; invoiceId: number; invoiceNumber: number; changeCents?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -543,7 +627,7 @@ function PaymentDialog({
       const res = await payAction(saleId, payment);
       const label = METHODS.find((m) => m.id === method)!.label;
       setAttempts((a) => [...a, { method: label, ok: res.ok, message: res.message }]);
-      if (res.ok) setDone({ invoiceId: res.invoiceId, invoiceNumber: res.invoiceNumber, changeCents: res.changeCents });
+      if (res.ok) setDone({ trackToken: res.trackToken, invoiceId: res.invoiceId, invoiceNumber: res.invoiceNumber, changeCents: res.changeCents });
     });
   }
 
@@ -560,6 +644,7 @@ function PaymentDialog({
                 Vuelto: <strong className="text-2xl tabular-nums">{formatMoney(done.changeCents)}</strong>
               </p>
             )}
+            <TrackingQR token={done.trackToken} />
             <div className="mt-6 grid gap-2">
               <Link href={`/panel/facturas/${done.invoiceId}?imprimir=1`} className="rounded-xl border border-border py-3 font-semibold hover:border-brand hover:text-brand">
                 🧾 Ver e imprimir factura

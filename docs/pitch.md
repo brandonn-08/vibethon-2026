@@ -1,70 +1,52 @@
-# Guion del pitch · La Rosinelda
+# La Rosinelda · Guion de 3 minutos y 45 segundos
 
-**Duración objetivo: 3:40.** Graba la demo en [producción](https://vibethon-2026.vercel.app/). Lee solo las citas. Usa los tiempos de pantalla para ordenar los clics y dejar que se vean los resultados.
+Graba un solo recorrido en [Vercel](https://vibethon-2026.vercel.app/). Lee las citas. Los tiempos dejan 15 segundos de margen antes del límite de cuatro minutos.
 
-## 0:00–0:20 · La Rosinelda y el problema
+## 0:00–0:20 · El problema
 
-> La Rosinelda es una heladería de Ibarra que atiende desde 1988. El reto era mostrar su menú a los clientes y registrar, con cada venta, cuánto se cobró y qué ingredientes salieron del inventario. Sin eso, la dueña no sabe qué se vendió, el cajero calcula a mano y los insumos se acaban sin aviso.
+> ¿Cómo llega un helado que armas en tu celular hasta el mostrador, sin que tengas que repetir tu pedido? En La Rosinelda, una heladería de Ibarra fundada en 1988, conectamos la elección del cliente con la caja, la cocina y el inventario.
 
-**Pantalla y clics.** Abre la portada a 1280×720 y deja visible el logo y las copas del inicio. Mantén el puntero quieto hasta el siguiente bloque.
+Abre la portada en computador. Deja visibles el logo y las copas.
 
-## 0:20–1:00 · Sitio público en computador y celular
+## 0:20–1:00 · Del menú al código
 
-> En el computador, el logo oficial y los colores de La Rosinelda identifican la página desde el primer vistazo. Al mover el cursor, las copas y las frutas se desplazan a distinta velocidad. Ese parallax es la interacción de nuestro Vibe Pack.
+> Usamos el logo y los colores oficiales. Al mover el cursor, las frutas y las copas se desplazan a distinta velocidad. Este efecto de parallax es la interacción del Vibe Pack.
 >
-> En el celular las copas se pasan deslizando con el dedo, y más abajo están las reseñas reales que dejaron los clientes en Google. El cliente también puede armar su helado: elige el envase, los sabores y un topping, y ve el dibujo y el precio con IVA al instante. Su creación llega a la heladería por WhatsApp.
+> En el celular elijo un cono de galleta, una bola de mora y una de fresa. Veo mi helado y el precio con IVA. Con un toque obtengo un código para caja. Dejaré esta página abierta para saber cuándo retirarlo.
 
-| Tiempo | Pantalla y clics |
+- **0:20–0:33** Mueve el puntero sobre la portada. Pasa al celular y desliza las copas.
+- **0:33–1:00** Abre el menú y entra en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado). Selecciona **Cono de galleta → Sabores → Mora → Fresa**. Mantén cantidad 1, sin toppings. Pulsa **Obtener mi código para caja**. Muestra el código y el QR.
+
+## 1:00–1:40 · Cómo viaja el pedido
+
+> Guardamos la combinación durante siete días en Turso. Una tabla identifica la creación y otra guarda sus productos y cantidades. Así podemos consultar precios actuales sin reservar inventario.
+>
+> Cada venta registra sus líneas y sus intentos de pago. Guardamos el dinero en centavos enteros. Cuando el pago se aprueba, una transacción registra el cobro, emite la factura y descuenta los ingredientes de la receta. Si algo falla, esos cambios se revierten.
+
+Amplía el [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos). Muestra primero `creations`, `creation_items` y `products`. Después señala `sales`, `sale_items`, `payments`, `invoices`, `recipe_items` y `stock_movements`.
+
+## 1:40–3:20 · Una venta completa en producción
+
+| Tiempo | Acción y narración |
 | --- | --- |
-| 0:20–0:35 | En la portada de escritorio, mueve el puntero de izquierda a derecha sobre las copas y detente un segundo para que se note el efecto. |
-| 0:35–0:43 | Pasa a la pestaña con DevTools en **390×844** (táctil activado). Arrastra el carrusel de copas hacia la izquierda dos veces. Pulsa **Abrir menú**. |
-| 0:43–1:00 | En el menú móvil, elige [**Arma tu helado**](https://vibethon-2026.vercel.app/#arma-tu-helado). Pulsa **Copa con crema y wafer** → **Siguiente →** → **Mora** y **Fresa** → **Siguiente →** → **Chispas de chocolate**. Baja a **Tu creación** y muestra el dibujo, el total y **Pedir por WhatsApp**. |
+| 1:40–2:00 | En [Caja](https://vibethon-2026.vercel.app/panel/pos) pulsa **Recuperar creación**, escribe los cuatro caracteres finales y pulsa **Cargar helado**. «Con cuatro caracteres recupero la combinación. Verifico los dos sabores, el cono y el total». |
+| 2:00–2:20 | Deja **Consumidor final**. Pulsa **Cobrar → Tarjeta → 0000 → Confirmar pago**. Espera el rechazo. «Simulamos una tarjeta sin fondos. El intento queda registrado y puedo reintentar». |
+| 2:20–2:36 | Selecciona **Efectivo → $10 → Reintentar pago**. Muestra el vuelto y el número. «Caja calcula el vuelto y muestra el QR de seguimiento». |
+| 2:36–2:55 | En [Facturas](https://vibethon-2026.vercel.app/panel/facturas), abre ese número. Muestra el comprobante, la línea de tiempo y los movimientos. «Dos intentos, una factura. Descontamos un cono, 80 gramos de mora y 80 de fresa». |
+| 2:55–3:10 | En [Cocina](https://vibethon-2026.vercel.app/panel/cocina), localiza el código y pulsa **Listo →**. Encuadra el celular hasta que aparezca el aviso amarillo. «El cliente recibe el aviso en la misma pantalla». Pulsa **Entregado ✓**. |
+| 3:10–3:20 | Abre [Panel de gestión](https://vibethon-2026.vercel.app/panel) en **Hoy**. «La dueña ve el total cobrado en efectivo y cuánto se consumió de cada sabor». |
 
-## 1:00–1:40 · Qué guarda la base de datos
+## 3:20–3:45 · Cómo usamos la IA
 
-> La base está en Turso. Guardamos el dinero en centavos enteros. Cada venta enlaza sus productos, sus intentos de pago y su factura.
->
-> Una sola transacción registra el cobro aprobado, emite la factura y descuenta los ingredientes según la receta. Si un paso falla, se revierten los cambios. El historial conserva cada movimiento y el saldo resultante.
->
-> En ventas también guardamos el importe del premio de puntos y el estado del pedido en cocina.
+> Usé Claude Code para diseñar el esquema y las transacciones, y Codex para conectar las pantallas y probar el recorrido. Coordiné el trabajo con tareas pequeñas y comprobé el resultado con una venta, un rechazo y un segundo intento de usar el código. Así verificamos que una creación solo se cobre una vez.
 
-| Tiempo | Pantalla y clics |
-| --- | --- |
-| 1:00–1:13 | Abre el [mapa de la base de datos en el README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos). Señala `sales`, `sale_items`, `payments` e `invoices`. |
-| 1:13–1:30 | Señala `recipe_items`, `supplies` y `stock_movements`. Haz una pausa corta sobre `stock_after`. |
-| 1:30–1:40 | Vuelve a `sales` y señala `reward_cents` y `kitchen_status`. Deja lista la pestaña de caja en producción. |
+Muestra **Uso de IA** en el README y el registro de tareas de [PLAN.md](../PLAN.md). Vuelve al celular con el pedido entregado. Asegúrate de haber probado el segundo uso antes de afirmar el resultado.
 
-## 1:40–3:20 · Venta completa en producción
+## Preparación
 
-> Agrego una Copa Mix para consumidor final. La tarjeta terminada en cero cero cero cero simula falta de fondos. El pedido queda pendiente y puedo intentar otro medio.
->
-> Recibo diez dólares en efectivo. La caja calcula el vuelto y emite una factura con un número único y un código QR de demostración.
->
-> En el historial veo la salida de los insumos y cuánto queda. El mismo pedido llega a cocina, donde lo marco listo y entregado. El panel actualiza las ventas y el total cobrado en efectivo.
->
-> Para el canje, identifico a la clienta de demostración. Completó diez compras desde su último premio. Marco el premio, cobro el pedido y la factura muestra el helado gratis dentro del descuento.
-
-| Tiempo | Pantalla y clics |
-| --- | --- |
-| 1:40–2:00 | En la sesión **Cajero**, abre [Punto de venta](https://vibethon-2026.vercel.app/panel/pos). Busca y agrega **Copa Mix** → deja **Consumidor final** → **Cobrar** → **Tarjeta** → **0000 (Sin fondos)** → **Confirmar pago**. Deja visible el rechazo. |
-| 2:00–2:17 | Cambia a **Efectivo** → selecciona **$10,00** o escribe `10.00` en **Monto recibido** → **Reintentar pago**. Muestra **¡Venta cobrada!**, el vuelto y el número de factura. En la sesión **Administrador**, abre **Facturas** y pulsa ese número. Baja al QR. |
-| 2:17–2:48 | En **Inventario → Ver movimientos**, elige **Helado de vainilla** y pulsa **Filtrar**. Muestra la fila **Venta** con la salida, el stock resultante y el enlace a la misma factura. En **Cocina**, localiza ese número y pulsa **Listo →** y luego **Entregado ✓**. Abre **Panel de gestión → Hoy** y señala **Ventas del día** y el total de **Efectivo**. |
-| 2:48–3:20 | Vuelve a caja y pulsa **Nueva venta**. Agrega **Copa Amor** y un **Topping: chispas de chocolate** para que quede un saldo por cobrar. En **Cliente**, elige **Cédula** y escribe `1002003004`. Marca **Canjear helado gratis** → **Cobrar** → **Efectivo** → **Exacto** → **Confirmar pago**. En **Facturas**, abre el comprobante del canje y señala **Incluye helado gratis (programa de puntos)**. |
-
-Si ensayaste el canje, el premio ya se usó: corre `npm run db:demo-loyalty` en el proyecto para volver a dejarle un helado gratis (completa con compras reales). Como respaldo, muestra un comprobante de canje existente desde **Facturas**.
-
-## 3:20–3:40 · Cómo usamos IA
-
-> El resultado: cada venta cuadra con su factura y su inventario, y una auditoría lo comprueba. Claude Code lideró el diseño técnico, el esquema y la venta atómica. Codex implementó los módulos asignados en el plan, con reglas compartidas en el repositorio.
-
-**Pantalla y clics.** Abre **Uso de IA** en el README. Muestra los enlaces a [PLAN.md](../PLAN.md) y [AGENTS.md](../AGENTS.md). Cierra en el enlace al sitio de producción.
-
-## Preparación antes de grabar
-
-- [ ] El día de la grabación corre `npm run db:demo-day` (mejor dos veces, separadas por unas horas) para que el panel y la cocina se vean con ventas variadas. Luego corre `npm run db:check` y confirma **12/12 reglas correctas**.
-- [ ] Abre dos pestañas de trabajo con sesiones separadas. Deja **Cajero** en el POS y **Administrador** en Facturas. Usa perfiles distintos, o una ventana normal y otra privada, para que no compartan la sesión.
-- [ ] Comprueba en producción que **Copa Mix**, **Copa Amor** y **Topping: chispas de chocolate** están activos y tienen stock suficiente. Anota el saldo de **Helado de vainilla** antes de la primera venta.
-- [ ] Confirma que el IVA está al **15 %** en **Ajustes** y que la cédula ficticia `1002003004` muestra **Canjear helado gratis (1 disponible)** en el POS. Si no, corre `npm run db:demo-loyalty`.
-- [ ] Prepara la ventana de escritorio a **1280×720** y una pestaña de la portada con DevTools y el celular emulado a **390×844** con el modo táctil activado. El sitio abre en tema claro. Si antes cambiaste a oscuro, vuelve a claro con el botón del sol. Deja el movimiento reducido desactivado para que el parallax se vea.
-- [ ] Si grabas en un celular real, abre la URL de producción, desliza el carrusel de portada y comprueba que la página baja con normalidad.
-- [ ] Deja abiertos el diagrama del README y la sección **Uso de IA**. Ensaya las transiciones y el desplazamiento antes de grabar la venta.
+- Verifica que la versión publicada incluya el nuevo flujo. Usa un celular o una ventana móvil de 375 × 812 y una ventana de escritorio con la URL de producción visible.
+- En la base de demostración, prepara ventas con `npm run db:demo-day` antes de grabar y comprueba las doce reglas con `npm run db:check`.
+- Confirma stock de cono, mora y fresa, e IVA del 15 %. Con los precios iniciales son $3,11 y $6,89 de vuelto. Si cambian, lee los importes en pantalla.
+- Ensaya una venta completa en Vercel. Intenta recuperar el mismo código tras pagar y verifica el rechazo. Para la grabación genera otro código.
+- Prepara Caja, Facturas, Cocina y Panel. Actualiza las pestañas que ya estaban abiertas tras cobrar. Mantén el celular visible y deja unos segundos para la actualización automática.
+- Cronometra el ensayo. Comprueba que el video final dure de 2 a 4 minutos y que el repositorio, Vercel y YouTube sean accesibles sin tu sesión personal.

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { formatMoney } from "@/lib/money";
 import {
+  flavorUsage,
   heladoDelDia,
   lowStockSupplies,
   type Range,
@@ -71,7 +72,7 @@ async function DashboardData({ range }: { range: Range }) {
   await requireUser();
   await connection(); // "hoy" depende de la hora actual
   const from = rangeStart(range);
-  const [summary, byMethod, top, low, hours, byCategory, star] = await Promise.all([
+  const [summary, byMethod, top, low, hours, byCategory, star, flavors] = await Promise.all([
     salesSummary(from),
     totalsByPaymentMethod(from),
     topProducts(from, 6),
@@ -79,6 +80,7 @@ async function DashboardData({ range }: { range: Range }) {
     salesByHour(from),
     salesByCategory(from),
     heladoDelDia(),
+    flavorUsage(from),
   ]);
   const label = range === "hoy" ? "del día" : range === "7d" ? "últimos 7 días" : "últimos 30 días";
   const maxTop = Math.max(1, ...top.map((t) => t.qty));
@@ -171,6 +173,26 @@ async function DashboardData({ range }: { range: Range }) {
                 </div>
                 <div aria-hidden className="mt-1 h-2 rounded-full bg-surface-2">
                   <div className="h-full rounded-full bg-brand" style={{ width: `${(quantity / maxCategory) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-border bg-surface p-5" aria-labelledby="flavors-title">
+        <h2 id="flavors-title" className="font-semibold">Sabores más vendidos</h2>
+        <p className="text-xs text-muted">Consumo neto {label} · Una bola equivale a 80 g</p>
+        {flavors.length === 0 ? <Empty text="Sin consumo de sabores en este período." /> : (
+          <ul className="mt-4 grid gap-4">
+            {flavors.map(({ name, grams, share, scoops }) => (
+              <li key={name}>
+                <div className="flex flex-wrap justify-between gap-x-2 text-sm">
+                  <span className="font-semibold first-letter:uppercase">{name}</span>
+                  <span className="tabular-nums">{grams} g · ≈ {scoops} {scoops === 1 ? "bola" : "bolas"} · <strong>{share.toLocaleString("es-EC", { maximumFractionDigits: 1 })} %</strong></span>
+                </div>
+                <div aria-hidden className="mt-1 h-2 rounded-full bg-surface-2">
+                  <div className="h-full rounded-full bg-brand dark:bg-brand-3" style={{ width: `${share}%` }} />
                 </div>
               </li>
             ))}
