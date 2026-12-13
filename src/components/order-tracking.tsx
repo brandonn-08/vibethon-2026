@@ -1,4 +1,30 @@
 import { KITCHEN_STEPS, type OrderTracking } from "@/lib/creation-rules";
+import { ReadyAlert } from "@/components/ready-alert";
+
+function PreparingIceCream() {
+  return (
+    <div className="pt-5 text-center">
+      <svg aria-hidden="true" viewBox="0 0 96 96" className="mx-auto size-24">
+        <path d="M28 51h40L51 88a3.3 3.3 0 0 1-6 0Z" fill="var(--color-caramel)" />
+        <path d="m34 60 20 17m-14-24 19 16m3-12L43 74m8-19L39 66"
+          fill="none" stroke="var(--color-beige)" strokeWidth="2" strokeLinecap="round" />
+        <g className="motion-safe:animate-[tracking-scoop-drop_2.4s_ease-in-out_infinite]">
+          <circle cx="39" cy="44" r="14" fill="var(--color-brand-3)" />
+          <path d="M30 43q1-6 6-7" fill="none" stroke="var(--color-beige)" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        <g className="motion-safe:animate-[tracking-scoop-drop_2.4s_ease-in-out_.25s_infinite_both]">
+          <circle cx="57" cy="42" r="14" fill="var(--color-brand)" />
+          <path d="M48 41q1-6 6-7" fill="none" stroke="var(--color-beige)" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        <g className="motion-safe:animate-[tracking-scoop-drop_2.4s_ease-in-out_.5s_infinite_both]">
+          <circle cx="48" cy="27" r="13" fill="var(--color-sky)" />
+          <path d="M40 26q1-5 5-6" fill="none" stroke="var(--color-beige)" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      </svg>
+      <p className="mt-1 text-sm font-semibold">Estamos preparando tu helado</p>
+    </div>
+  );
+}
 
 export function OrderTrackingView({ order }: { order: OrderTracking }) {
   const current = KITCHEN_STEPS.findIndex(step => step.status === order.status);
@@ -13,7 +39,9 @@ export function OrderTrackingView({ order }: { order: OrderTracking }) {
       <div role="status" aria-live="polite">
         {order.status === "anulado" ? <p className="bg-surface-2 p-6 text-center">Este pedido fue anulado</p> : (
           <>
+            {order.status === "en_preparacion" && <PreparingIceCream />}
             {ready && <div className="bg-brand-3 p-5 text-center text-brand-2">
+              <ReadyAlert token={order.trackToken} orderNumber={order.orderNumber} />
               <span aria-hidden className="block text-5xl motion-safe:animate-[bounce_0.6s_ease-in-out_2]">🍦</span>
               <p className="mt-3 text-2xl font-extrabold">¡Tu helado está listo!</p>
               <p>Retíralo en el mostrador</p>

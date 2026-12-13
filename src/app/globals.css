@@ -139,6 +139,14 @@ body {
 
 /* Constructor de helado: cada bola "cae" sobre la anterior */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes tracking-scoop-drop {
+    0% { transform: translateY(-35px); opacity: 0; }
+    12% { opacity: 1; }
+    22% { transform: translateY(2px); }
+    30% { transform: translateY(-5px); }
+    38%, 77% { transform: translateY(0); opacity: 1; }
+    88%, 100% { transform: translateY(0); opacity: 0; }
+  }
   @keyframes scoop-drop {
     0% { transform: translateY(-40px); opacity: 0; }
     60% { transform: translateY(2px) scale(1.06, 0.92); opacity: 1; }
