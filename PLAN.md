@@ -368,6 +368,19 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Qué hacer:** correr Lighthouse (Accesibilidad y Buenas prácticas, modo móvil) sobre producción en `/`, `/login`, `/creacion/<un código vigente>` y `/pedido/<token>`, y con sesión de cajero en `/panel/pos` y `/panel/cocina`. Corregir lo que baje el puntaje (contraste, nombres accesibles, orden de encabezados, objetivos táctiles < 24 px). Meta: Accesibilidad ≥ 95 en todas. Si Lighthouse no está disponible, usar axe DevTools.
 - **Cómo verificar:** `npm run build`; anotar en Registro los puntajes antes y después por ruta.
 
+### T-37 · «Compartir mi creación» en `/creacion/[code]`
+- **Estado:** [~]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (suma a la función estrella; debe estar antes del congelamiento del dom 13, 12:00)
+- **Archivos:** nuevo `src/components/share-creation.tsx` (`"use client"`) y `src/app/creacion/[code]/page.tsx` (solo para insertar el botón). **No tocar** `src/lib/creations.ts`, `src/app/creacion/actions.ts`, el esquema ni la base.
+- **Qué hacer:**
+  1. Componente `ShareCreation({ url, name })`. Botón principal «Compartir mi helado»: si existe `navigator.share`, llamar `navigator.share({ title: "Mi helado en La Rosinelda", text: \`Mira el helado que armé: ${name}\`, url })`. Ignorar el `AbortError` (el usuario cerró la hoja).
+  2. Si no existe `navigator.share` (escritorio), mostrar dos acciones: «Copiar enlace» (`navigator.clipboard.writeText(url)`, luego el texto cambia 2 s a «¡Copiado!» con `aria-live="polite"`) y un enlace «WhatsApp» a `https://wa.me/?text=` + `encodeURIComponent(texto + " " + url)` con `target="_blank" rel="noopener"`. Decidir esto después de montar (`useEffect`) para no romper la hidratación.
+  3. En la página, renderizarlo **solo** en el estado «disponible» (no vencido, no `missing`, sin `order`), debajo de «Válido hasta…». Pasar la misma `url` que ya se usa para el QR.
+  4. Estilo: botón secundario con tokens (`border-border`, `bg-surface-2`, texto `foreground`), objetivo táctil ≥ 44 px, ícono opcional como emoji `🔗`. Nada de hex sueltos.
+- **No hacer:** no generar ventas ni datos en la base (local y producción comparten Turso). No cambiar el `AutoRefresh` ni la lógica del pedido.
+- **Cómo verificar:** `npm run build` y `npm run lint`. En local, crear una creación desde la portada («Obtener mi código») y comprobar: a 375 px con emulación móvil aparece «Compartir mi helado»; en escritorio aparecen «Copiar enlace» y «WhatsApp», y el enlace abre `wa.me` con la URL de la creación. Un código ya cobrado no muestra el botón.
+
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
@@ -385,6 +398,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 
 | Tarea | Quién | Desde |
 |---|---|---|
+| T-37 | Codex | 12 dic |
 
 ## 📝 Notas para Claude
 
@@ -498,6 +512,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - 2026-12-12 · Claude · Demo preparada: `db:demo-day` creó 12 ventas de hoy (facturas 54–65; las dos transferencias se reintentaron porque el script repetía referencias de una corrida anterior, ahora usa referencias únicas por corrida). `db:check` 12/12 · 63 ventas pagadas · 65 facturas. Stock para el guion: cono 145, bola de mora 61, bola de fresa 56 (cono + mora + fresa = $3,11; vuelto de $10 = $6,89). Clienta demo 1002003004 con 1 premio disponible. Cocina: 3 en preparación y 1 lista. «Frutos secos» bajo el mínimo (alerta visible en el panel).
 - 2026-12-12 · Claude · Portada en pantallas bajas (≥1024 px de ancho y ≤800 px de alto, p. ej. 1920×1080 con Windows al 125 %): T-31 fijaba la copa en `clamp(180px,29vh,232px)` y se veía chica. Ahora usa toda la altura libre, `clamp(180px, (100vh − 400px) × 0,75, 300px)`, y la descripción va en una línea. Medido en producción (copa central / margen bajo los botones): 1534×736 252 px (antes 213) / 18 px · 1280×720 240 / 19 · 1024×768 276 / 16 · 1536×800 300 / 14 · 1366×657 193 / 23. Escritorio alto y celular sin cambios.
 - 2026-12-12 · Claude · A pedido del usuario, copas del inicio ~10 % más grandes en pantallas bajas: `--disc` = `clamp(180px, (100vh − 400px) × 0,83, 320px)` y el escenario mide `disc × 1,2` (antes 1,32) para quitar el aire entre las copas y los controles. Producción (copa / margen bajo los botones): 1534×736 279 px / 16 · 1280×720 266 / 17 · 1024×768 305 / 14 · 1536×800 320 / 26 · 1366×657 214 / 22. Ninguna copa toca las flechas ni los puntos.
+- 2026-12-12 · Claude · **Inventario predictivo** en `/panel/inventario`: tarjeta «Pronóstico de agotamiento» y columna «Se agota en». Ritmo = consumo neto (ventas − anulaciones) en `stock_movements` ÷ días observados (últimos 7 o desde la primera venta pagada, mínimo 1); solo se muestra con ≥ 3 ventas del insumo. Lógica en `src/lib/forecast.ts`. Sin datos inventados: se descartó generar ventas con fechas pasadas (facturas fuera de orden y `stockAfter` incoherente). Hoy: vainilla < 1 día, fruta picada ≈ 1,5, frutos secos ≈ 2,9. Idea para el video: registrar un ingreso de vainilla y mostrar cómo cambia el pronóstico. T-37 (Compartir) queda para Codex.
 
 ## 🗓️ Plan de 72 h (guía)
 
