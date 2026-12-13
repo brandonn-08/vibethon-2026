@@ -304,7 +304,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; cambiar la hora del sistema o probar con un horario distinto en Ajustes.
 
 ### T-31 · Portada en laptop (1366×768 y 1280×720)
-- **Estado:** [~]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1
 - **Archivos:** `src/app/_home/hero-stage.tsx` y estilos del bloque `HeroText` en `src/app/page.tsx`.
@@ -312,7 +312,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** capturas a 1280×720, 1366×768, 1920×1080 y 390×844; `npm run build`.
 
 ### T-32 · Menú público: buscador y «solo disponibles»
-- **Estado:** [ ]
+- **Estado:** [~]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/_home/menu-filter.tsx` (nuevo, cliente) y la sección `#menu` de `src/app/page.tsx` (solo esa sección).
@@ -344,7 +344,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 
 | Tarea | Quién | Desde |
 |---|---|---|
-| T-31 | Codex | 12 dic |
+| T-32 | Codex | 12 dic |
 
 ## 📝 Notas para Claude
 
@@ -372,6 +372,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir 
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Codex · T-31 Ajusté hero-stage.tsx y HeroText. Build y capturas 1280×720, 1366×768, 1920×1080 y 390×844 en Chromium. Botones completos en ambas laptops.
 - 2026-12-12 · Codex · T-30 Horario en open-status.tsx y HeroText. Build webpack y pruebas de apertura, cierre, rango nocturno y texto sin horas correctos.
 
 - 2026-11-29 · Claude · T-00 plantilla, GitHub y Vercel listos.
@@ -435,6 +436,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir 
 - 2026-12-12 · Codex · T-29 README, mapa de 17 tablas, capturas creacion.webp y pedido-listo.webp y guion de 3:45. Markdown local, enlaces internos, comandos y build verificados.
 - 2026-12-12 · Claude · Revisé T-23..T-29 de Codex: OK (contrato respetado, build y lint limpios). Agregué el logo a /creacion y /pedido, hice commit y desplegué. En producción: creación ROS-WVEG desde el sitio → cobro (tarjeta 0000 rechazada, efectivo) → la página del cliente pasó sola a «Pedido #039» y luego a «¡Tu helado está listo!»; /pedido/[token] OK; db:check 12/12. Falta: el recorrido con el POS real y el celular físico.
 - 2026-12-12 · Claude · Recorrido completo en producción con el Poco F3 real (ADB) y la caja: celular arma «Mora andina en torre» ($5,52) → ROS-JUAK → caja «Recuperar creación» (pegando la URL) → efectivo $10, vuelto $4,48, factura 40 → el celular pasa solo a «Pedido #040 · Preparando» → segundo uso bloqueado («ya se cobró (pedido #40)») → cocina «Listo» y el celular muestra «¡Tu helado está listo!» en ~6 s → QR de la factura = /pedido/<token>, abierto en el celular OK. Línea de tiempo de la factura correcta. db:check 12/12. La tarjeta 0000 por la interfaz la prueba el usuario (por servidor ya probada). Cocina tiene 5 pendientes del 11 dic: `npm run db:demo-day` los entrega antes de grabar.
+- 2026-12-12 · Claude · Panel sin ventas hoy → muestra 7/30 días con aviso y el gráfico por hora incluye cualquier hora con ventas; Helado del día = copa más vendida que hoy se puede preparar; «Los más pedidos» desde ventas reales de 30 días (con foto, disponibles, sin repetir el Helado del día); limpieza de códigos vencidos y freno de ráfagas en el endpoint público; guion con «a quién afecta» e «impacto». Revisé e incluí T-30 y T-31 de Codex (su entorno no puede hacer commit). Producción verificada a 1366×768.
 
 ## 🗓️ Plan de 72 h (guía)
 
