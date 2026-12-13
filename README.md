@@ -36,7 +36,7 @@ Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, fa
 | --- | --- |
 | ![Creación de mora y fresa con código de caja](docs/img/creacion.webp) | ![Aviso de retiro en el teléfono](docs/img/pedido-listo.webp) |
 
-Las capturas muestran una prueba local. Genera tu propio código en el sitio para probarlo.
+Capturas del 13 de diciembre con los datos de la base de demostración. Genera tu propio código en el sitio para probarlo.
 
 | Portada en computador | Portada en celular |
 | --- | --- |
@@ -44,7 +44,7 @@ Las capturas muestran una prueba local. Genera tu propio código en el sitio par
 
 | Arma tu helado (celular) | Reseñas reales de Google |
 | --- | --- |
-| ![Constructor con copa, dos bolas, chispas de chocolate, precio con IVA y botón de WhatsApp](docs/img/arma-tu-helado.webp) | ![Cinta de reseñas de clientes con enlace a Google](docs/img/resenas.webp) |
+| ![Constructor con copa, bolas de mora y fresa, chispas de chocolate, precio con IVA y botón Obtener mi código para caja](docs/img/arma-tu-helado.webp) | ![Cinta de reseñas de clientes con enlace a Google](docs/img/resenas.webp) |
 
 | Punto de venta | Factura con QR |
 | --- | --- |
@@ -327,6 +327,14 @@ El flujo está documentado así en [`src/lib/sales.ts`](src/lib/sales.ts).
 ## Uso de IA
 
 Claude Code lideró el trabajo técnico. Diseñó el esquema y las transacciones de venta, implementó el núcleo y quedó a cargo de la revisión. Codex conectó las pantallas de creación, caja y seguimiento, y desarrolló la visualización de sabores y la cronología de facturas. También implementó los módulos de gestión de catálogo y recetas, inventario, promociones, ajustes y usuarios siguiendo el [tablero de trabajo](PLAN.md). Ambos agentes usaron [`AGENTS.md`](AGENTS.md) para coordinar el alcance, las verificaciones y los cambios de estado de cada tarea.
+
+### Equipo
+
+| Integrante | Rol | Dónde se ve su trabajo |
+| --- | --- | --- |
+| [brandonn-08](https://github.com/brandonn-08) | Participante. Dirigió a los agentes, probó en celular y computador, y decidió el alcance. | Autor de todos los commits |
+| Claude Code (Anthropic) | Líder técnico: esquema, transacciones de venta, auditoría `db:check` y revisión de cada entrega. | Commits con `Co-Authored-By: Claude`. GitHub lo muestra como colaborador por esa línea. |
+| Codex (OpenAI) | Implementación: 38 tareas del [tablero](PLAN.md), entre ellas catálogo y recetas, inventario, promociones, ajustes y usuarios, cocina, QR de factura, constructor, código de creación y seguimiento del pedido. | 18 commits propios del 11 de diciembre (de [`6cf4f73`](https://github.com/brandonn-08/vibethon-2026/commit/6cf4f73) a [`cc34883`](https://github.com/brandonn-08/vibethon-2026/commit/cc34883)) y los commits «Codex T-…» que Claude revisó e integró. Sus commits no llevan línea de coautoría, por eso GitHub no lo lista como colaborador. |
 
 ### Historial del repositorio
 
