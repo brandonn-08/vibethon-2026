@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 
 /** Frutas recortadas del material de marca de Rosinelda (public/hero). */
 export const FRUIT_SRC = {
@@ -14,16 +14,18 @@ export type FruitName = keyof typeof FRUIT_SRC | "mora";
 
 /** Mora azul dibujada en SVG (como las del manual de marca). */
 function Blueberry({ blur }: { blur?: boolean }) {
+  // id único por instancia: la mora aparece varias veces en la portada.
+  const gradient = `mora-g${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg viewBox="0 0 100 100" className="size-full" style={blur ? { filter: "blur(3px)" } : undefined} aria-hidden>
       <defs>
-        <radialGradient id="mora-g" cx="35%" cy="30%" r="75%">
+        <radialGradient id={gradient} cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#6f86c6" />
           <stop offset="45%" stopColor="#2d3f7c" />
           <stop offset="100%" stopColor="#141b3a" />
         </radialGradient>
       </defs>
-      <circle cx="50" cy="50" r="46" fill="url(#mora-g)" />
+      <circle cx="50" cy="50" r="46" fill={`url(#${gradient})`} />
       <path
         d="M50 34 l5 8 9 -2 -4 8 6 7 -9 1 -2 9 -5 -7 -5 7 -2 -9 -9 -1 6 -7 -4 -8 9 2z"
         fill="#1a2148"

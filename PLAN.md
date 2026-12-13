@@ -361,7 +361,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Cómo verificar:** cada enlace abre la ruta correcta en Vercel; vista previa del Markdown en GitHub sin tablas rotas.
 
 ### T-36 · Accesibilidad: revisión con Lighthouse
-- **Estado:** [!]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2 (el jurado evalúa accesibilidad dentro de UI/UX)
 - **Archivos:** solo los componentes donde aparezca un problema (clases, `aria-*`, `alt`, etiquetas). No cambiar lógica.
@@ -388,6 +388,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 
 ## 📝 Notas para Claude
 
+- ✅ (Claude, 12 dic) T-34..T-36 publicados y verificados en producción. Lighthouse en producción no se pudo correr desde la PC de Claude (no hay Chrome/Edge instalado y la cuota anónima de PageSpeed Insights estaba agotada); en su lugar, revisión en el navegador integrado a 375 px sobre producción. Detalle en Registro.
 - T-36 Falta repetir Lighthouse en producción tras publicar T-34 a T-36. Chromium de Lighthouse devuelve ERR_NAME_NOT_RESOLVED para Vercel, aunque el navegador interactivo sí accede. En la prueba local con SQLite y Next en memoria, las peticiones de recursos y actualización bloqueadas provocan errores de consola. Los puntajes son locales. Cambios sin commit para Claude.
 
 - T-35 En producción el cajero consulta Inventario y movimientos como indica T-03. Documenté el permiso real. No forcé faltantes ni registré ingresos en la base compartida. Revisar vista GitHub tras publicar.
@@ -491,6 +492,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - 2026-12-12 · Claude · Recorrido completo en producción con el Poco F3 real (ADB) y la caja: celular arma «Mora andina en torre» ($5,52) → ROS-JUAK → caja «Recuperar creación» (pegando la URL) → efectivo $10, vuelto $4,48, factura 40 → el celular pasa solo a «Pedido #040 · Preparando» → segundo uso bloqueado («ya se cobró (pedido #40)») → cocina «Listo» y el celular muestra «¡Tu helado está listo!» en ~6 s → QR de la factura = /pedido/<token>, abierto en el celular OK. Línea de tiempo de la factura correcta. db:check 12/12. La tarjeta 0000 por la interfaz la prueba el usuario (por servidor ya probada). Cocina tiene 5 pendientes del 11 dic: `npm run db:demo-day` los entrega antes de grabar.
 - 2026-12-12 · Claude · Panel sin ventas hoy → muestra 7/30 días con aviso y el gráfico por hora incluye cualquier hora con ventas; Helado del día = copa más vendida que hoy se puede preparar; «Los más pedidos» desde ventas reales de 30 días (con foto, disponibles, sin repetir el Helado del día); limpieza de códigos vencidos y freno de ráfagas en el endpoint público; guion con «a quién afecta» e «impacto». Revisé e incluí T-30 y T-31 de Codex (su entorno no puede hacer commit). Producción verificada a 1366×768.
 - 2026-12-12 · Claude · Revisé y desplegué T-32/T-33 de Codex (agregué la categoría al texto que busca el filtro; «cafe» encuentra Cafetería sin tilde, probado en producción). Auditoría final contra las bases: sin incumplimientos, `db:check` 12/12. Nuevas tareas T-34..T-36 para Codex.
+- 2026-12-12 · Claude · Revisé y desplegué T-34..T-36 de Codex (incluido `src/lib/flavors.ts`): los 15 productos sin foto del menú público muestran su dibujo. Revisión de accesibilidad en producción a 375 px en `/`, `/creacion/ROS-JUAK`, `/pedido/<token>`, `/panel/pos`, `/panel/cocina` y `/panel`: `lang="es"`, un `h1`, sin saltos de encabezado, sin imágenes sin `alt`, sin controles sin nombre y sin errores de consola de la app. Corregí el único hallazgo: `id="mora-g"` repetido en la portada (ahora `useId` en `fruits.tsx`).
 
 ## 🗓️ Plan de 72 h (guía)
 
