@@ -6,7 +6,7 @@
 ## 🙋 Pendientes del usuario (no de los agentes)
 
 1. [ ] **Hoy:** hacer una venta completa desde https://vibethon-2026.vercel.app (filtro de admisión). Entrar como Cajero (las cuentas demo se llenan con un toque), cobrar y abrir la factura. Fijarse cuánto tarda «Procesando pago…».
-2. [ ] **Día de la grabación:** correr `npm run db:demo-day` dos veces separadas por unas horas, luego `npm run db:check` (debe decir 12/12). Si se ensaya el canje, correr `npm run db:demo-loyalty`.
+2. [ ] **Día de la grabación:** correr `npm run db:demo-day` dos veces separadas por unas horas, luego `npm run db:check` (debe decir 13/13). Si se ensaya el canje, correr `npm run db:demo-loyalty`.
 3. [ ] **Grabar el video** (2 a 4 min) sobre la URL de producción, siguiendo `docs/pitch.md`. Ensayar una vez con cronómetro antes.
 4. [ ] **Enviar el formulario de entrega** cuando lo habiliten (cierra el dom 13 dic, 11:59 PM).
 
@@ -15,7 +15,8 @@
 |---|---|
 | 5:00–6:00 AM | Retomar con Claude: revisar producción, `npm run db:demo-day` (1.ª vez), lista de arreglos para el video. |
 | hasta 12:00 PM | **Congelamiento**: última línea de código con funciones nuevas. |
-| ~3:00 PM | `npm run db:demo-day` (2.ª vez) → `npm run db:check` (12/12) → `npm run db:demo-loyalty` si se muestra el canje. |
+| hasta 2:00 PM | **Correcciones de la evaluación simulada** (PDF del jurado, 86/100): errores de caja confirmados en el código. Acordado con el usuario. |
+| ~3:00 PM | `npm run db:demo-day` (2.ª vez) → `npm run db:check` (13/13) → `npm run db:demo-loyalty` si se muestra el canje. |
 | 3:00–6:00 PM | Ensayo con cronómetro y grabación en la URL de producción (2:00–4:00). Antes de grabar solo arreglos de errores visibles. |
 | ~6:00 PM | Subir a YouTube como **no listado**, esperar el HD y comprobar duración en incógnito. Después de grabar solo README/`docs/`. |
 | 7:00–9:00 PM | **Enviar formulario**: repo GitHub + URL Vercel + enlace YouTube. Después de enviarlo, ningún commit. |
@@ -576,6 +577,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - 2026-12-12 · Claude · Portada en pantallas bajas (≥1024 px de ancho y ≤800 px de alto, p. ej. 1920×1080 con Windows al 125 %): T-31 fijaba la copa en `clamp(180px,29vh,232px)` y se veía chica. Ahora usa toda la altura libre, `clamp(180px, (100vh − 400px) × 0,75, 300px)`, y la descripción va en una línea. Medido en producción (copa central / margen bajo los botones): 1534×736 252 px (antes 213) / 18 px · 1280×720 240 / 19 · 1024×768 276 / 16 · 1536×800 300 / 14 · 1366×657 193 / 23. Escritorio alto y celular sin cambios.
 - 2026-12-12 · Claude · A pedido del usuario, copas del inicio ~10 % más grandes en pantallas bajas: `--disc` = `clamp(180px, (100vh − 400px) × 0,83, 320px)` y el escenario mide `disc × 1,2` (antes 1,32) para quitar el aire entre las copas y los controles. Producción (copa / margen bajo los botones): 1534×736 279 px / 16 · 1280×720 266 / 17 · 1024×768 305 / 14 · 1536×800 320 / 26 · 1366×657 214 / 22. Ninguna copa toca las flechas ni los puntos.
 - 2026-12-12 · Claude · **Inventario predictivo** en `/panel/inventario`: tarjeta «Pronóstico de agotamiento» y columna «Se agota en». Ritmo = consumo neto (ventas − anulaciones) en `stock_movements` ÷ días observados (últimos 7 o desde la primera venta pagada, mínimo 1); solo se muestra con ≥ 3 ventas del insumo. Lógica en `src/lib/forecast.ts`. Sin datos inventados: se descartó generar ventas con fechas pasadas (facturas fuera de orden y `stockAfter` incoherente). Hoy: vainilla < 1 día, fruta picada ≈ 1,5, frutos secos ≈ 2,9. Idea para el video: registrar un ingreso de vainilla y mostrar cómo cambia el pronóstico. T-37 (Compartir) queda para Codex.
+- 2026-12-13 · Claude · **Correcciones de la evaluación simulada del jurado** (PDF, 86/100, versión 617e259). Confirmé en el código y corregí: (01) al cambiar de cédula en caja se limpian nombre y correo del cliente anterior, y si el nombre escrito no coincide con el registrado aparece «Usar el nombre registrado» (antes el comprobante y el registro del cliente podían quedar con el nombre de otra persona); (02) `createPendingSale` devuelve el total del servidor: la ventana de cobro, los montos rápidos y el vuelto usan ese total, avisan si un precio o el IVA cambió con la caja abierta y la caja se refresca; (03) la referencia de transferencia se vuelve a comprobar dentro de la transacción y cada intento rechazado se guarda con reintento (`recordRejected`); (04) `db:check` tiene 13 reglas: «toda venta cobrada registró salidas» y la regla de recetas solo juzga ventas cobradas después del último cambio de sus productos (editar la receta ahora actualiza `products.updated_at`); (05) aviso «Entorno de demostración: usa únicamente datos ficticios» con botón para la cédula demo 1002003004; (06) el panel explica que el Helado del día es una recomendación comercial y cuál es el sabor más consumido; (UI) a 375 px el botón flotante del pedido ya no tapa la última fila de productos. Probado en un SQLite aislado: cambio María→Ana Lucía, precio de Copa Mix $3,90→$4,90 con la caja abierta (aviso $4,49→$5,64, vuelto $4,36 sobre $10, factura 6), dos transferencias simultáneas con la misma referencia (1 aprobada, 1 rechazada y registrada). `db:check` en producción: 13/13.
 
 ## 🗓️ Plan de 72 h (guía)
 

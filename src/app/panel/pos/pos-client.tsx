@@ -30,6 +30,16 @@ const ID_TYPES = [
   { id: "pasaporte", label: "Pasaporte" },
 ] as const;
 
+/** Clienta ficticia de la demo con compras y un premio disponible (`npm run db:demo-loyalty`). */
+const DEMO_ID = "1002003004";
+
+/** Compara nombres o correos sin importar mayúsculas ni espacios. */
+const sameText = (a: string | undefined | null, b: string | undefined | null) =>
+  (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+
+/** Venta pendiente: el total lo calcula el SERVIDOR con los precios e IVA vigentes. */
+type PendingSale = { id: number; totalCents: number; shownCents: number };
+
 export function PosClient({
   products,
   categories,
@@ -47,7 +57,7 @@ export function PosClient({
   const [discountValue, setDiscountValue] = useState("");
   const [customer, setCustomer] = useState<CustomerInput>({ idType: "consumidor_final" });
   const [error, setError] = useState<string | null>(null);
-  const [saleId, setSaleId] = useState<number | null>(null);
+  const [sale, setSale] = useState<PendingSale | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [creation, setCreation] = useState<Pick<PublicCreation, "code" | "name" | "lines"> | null>(null);
@@ -61,6 +71,8 @@ export function PosClient({
   const productSearch = useRef<HTMLInputElement>(null);
   const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
   const [redeem, setRedeem] = useState(false);
+  /** Datos registrados del último cliente conocido que se consultó (para no arrastrarlos a otra cédula). */
+  const [known, setKnown] = useState<{ idNumber: string; name: string; email: string } | null>(null);
 
   // Programa de puntos: al escribir una identificación completa, consulta sus compras.
   const idNumber = customer.idType === "consumidor_final" ? "" : (customer.idNumber ?? "").trim();
@@ -76,9 +88,15 @@ export function PosClient({
       if (!alive || !res) return;
       setLoyalty({ ...res, idNumber });
       // Cliente conocido: completa sus datos si el cajero aún no los escribió.
+      // La respuesta solo se aplica si sigue escrita LA MISMA identificación.
       if (res.customer) {
-        const known = res.customer;
-        setCustomer((c) => (c.idNumber?.trim() === idNumber && !c.name ? { ...c, name: known.name, email: known.email ?? c.email } : c));
+        const registered = { idNumber, name: res.customer.name, email: res.customer.email ?? "" };
+        setKnown(registered);
+        setCustomer((c) =>
+          c.idNumber?.trim() === idNumber && !c.name?.trim()
+            ? { ...c, name: registered.name, email: c.email?.trim() ? c.email : registered.email }
+            : c,
+        );
       }
     }, 300);
     return () => {
@@ -88,6 +106,34 @@ export function PosClient({
   }, [idComplete, idNumber]);
   const loyaltyNow = idComplete && loyalty?.idNumber === idNumber ? loyalty : null;
   const [pending, startTransition] = useTransition();
+
+  /**
+   * Al cambiar la identificación, el nombre y el correo del cliente anterior se limpian:
+   * nunca deben pasar a otra cédula (el comprobante saldría a nombre de otra persona).
+   */
+  function changeIdNumber(value: string) {
+    setRedeem(false);
+    const leaving = known && value.trim() !== known.idNumber ? known : null;
+    if (leaving) setKnown(null);
+    setCustomer({
+      ...customer,
+      idNumber: value,
+      name: leaving && sameText(customer.name, leaving.name) ? "" : customer.name,
+      email: leaving && leaving.email && sameText(customer.email, leaving.email) ? "" : customer.email,
+    });
+  }
+
+  function changeIdType(idType: CustomerInput["idType"]) {
+    setCustomer({ idType });
+    setKnown(null);
+    setRedeem(false);
+  }
+
+  function fillDemoCustomer() {
+    setCustomer({ idType: "cedula", idNumber: DEMO_ID });
+    setKnown(null);
+    setRedeem(false);
+  }
 
   // El carrito siempre usa el precio ACTUAL que llega del servidor.
   const priceOf = (id: number) => products.find((p) => p.id === id);
@@ -203,13 +249,15 @@ export function PosClient({
     setDiscountValue("");
     setCustomer({ idType: "consumidor_final" });
     setLoyalty(null);
+    setKnown(null);
     setRedeem(false);
-    setSaleId(null);
+    setSale(null);
     setError(null);
   }
 
   function checkout() {
     setError(null);
+    const shownCents = totals.totalCents;
     startTransition(async () => {
       const res = await startSaleAction({
         creationCode: creation?.code,
@@ -217,9 +265,11 @@ export function PosClient({
         discount: rewardCents > 0 ? { type: "none" } : discount,
         customer,
         redeemReward: rewardCents > 0,
+        expectedTotalCents: shownCents,
       });
       if (res.ok) {
-        setSaleId(res.saleId);
+        // El cobro usa SIEMPRE el total del servidor; si difiere del que se veía, el diálogo lo avisa.
+        setSale({ id: res.saleId, totalCents: res.totalCents, shownCents });
         setCartOpen(false);
       } else setError(res.message);
     });
@@ -286,7 +336,8 @@ export function PosClient({
         {visible.length === 0 ? (
           <p className="mt-10 rounded-2xl bg-surface-2 p-10 text-center text-muted">No hay productos que coincidan.</p>
         ) : (
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          // pb-24: en celular el botón flotante del pedido no tapa la última fila de productos.
+          <ul className="mt-3 grid grid-cols-2 gap-3 pb-24 sm:grid-cols-3 md:grid-cols-2 md:pb-0 xl:grid-cols-3 2xl:grid-cols-4">
             {visible.map((p) => {
               const out = p.available !== null && p.available <= 0;
               const qty = cart.find((l) => l.product.id === p.id)?.quantity ?? 0;
@@ -461,7 +512,7 @@ export function PosClient({
               <select
                 id="id-type"
                 value={customer.idType}
-                onChange={(e) => { setCustomer({ idType: e.target.value as CustomerInput["idType"] }); setRedeem(false); }}
+                onChange={(e) => changeIdType(e.target.value as CustomerInput["idType"])}
                 className="min-h-11 w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
               >
                 {ID_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
@@ -469,9 +520,17 @@ export function PosClient({
             </div>
             {customer.idType !== "consumidor_final" && (
               <div className="grid grid-cols-2 gap-2">
-                <input aria-label="Número de identificación" placeholder={customer.idType === "ruc" ? "RUC (13 dígitos)" : customer.idType === "cedula" ? "Cédula (10 dígitos)" : "Pasaporte"} inputMode={customer.idType === "pasaporte" ? "text" : "numeric"} value={customer.idNumber ?? ""} onChange={(e) => setCustomer({ ...customer, idNumber: e.target.value })} className="min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+                <input aria-label="Número de identificación" placeholder={customer.idType === "ruc" ? "RUC (13 dígitos)" : customer.idType === "cedula" ? "Cédula (10 dígitos)" : "Pasaporte"} inputMode={customer.idType === "pasaporte" ? "text" : "numeric"} value={customer.idNumber ?? ""} onChange={(e) => changeIdNumber(e.target.value)} className="min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
                 <input aria-label="Nombre del cliente" placeholder="Nombre / Razón social" value={customer.name ?? ""} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className="min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
                 <input aria-label="Correo del cliente" placeholder="Correo (opcional)" type="email" value={customer.email ?? ""} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} className="col-span-2 min-w-0 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm" />
+                <p className="col-span-2 rounded-lg bg-surface-2 px-2 py-1.5 text-xs text-muted">
+                  🧪 Entorno de demostración: usa únicamente datos ficticios.{" "}
+                  {customer.idNumber?.trim() !== DEMO_ID && (
+                    <button type="button" onClick={fillDemoCustomer} className="min-h-6 font-semibold text-brand underline-offset-2 hover:underline dark:text-brand-3">
+                      Probar con la cédula demo {DEMO_ID}
+                    </button>
+                  )}
+                </p>
               </div>
             )}
 
@@ -484,6 +543,18 @@ export function PosClient({
                   </p>
                   <p className="text-xs text-muted tabular-nums">{loyaltyNow.purchases} compra{loyaltyNow.purchases === 1 ? "" : "s"}</p>
                 </div>
+                {loyaltyNow.customer && customer.name?.trim() && !sameText(customer.name, loyaltyNow.customer.name) && (
+                  <p className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs">
+                    Esta identificación está registrada como <strong>{loyaltyNow.customer.name}</strong>. Si cobras así, se actualizará su nombre.{" "}
+                    <button
+                      type="button"
+                      onClick={() => setCustomer({ ...customer, name: loyaltyNow.customer!.name, email: loyaltyNow.customer!.email ?? customer.email })}
+                      className="min-h-6 font-semibold text-brand underline-offset-2 hover:underline dark:text-brand-3"
+                    >
+                      Usar el nombre registrado
+                    </button>
+                  </p>
+                )}
                 <div className="mt-2 flex gap-1" role="img" aria-label={`${loyaltyNow.progress} de ${LOYALTY_EVERY} compras hacia el próximo helado gratis`}>
                   {Array.from({ length: LOYALTY_EVERY }, (_, i) => (
                     <span key={i} className={`h-2 flex-1 rounded-full ${i < loyaltyNow.progress || (loyaltyNow.available > 0 && loyaltyNow.progress === 0) ? "bg-brand" : "bg-border"}`} />
@@ -534,14 +605,15 @@ export function PosClient({
         </div>
       </aside>
 
-      {saleId !== null && (
+      {sale !== null && (
         <PaymentDialog
-          saleId={saleId}
-          totalCents={totals.totalCents}
+          saleId={sale.id}
+          totalCents={sale.totalCents}
+          previousCents={sale.shownCents !== sale.totalCents ? sale.shownCents : undefined}
           onClose={async (paid) => {
-            if (!paid) await cancelSaleAction(saleId);
+            if (!paid) await cancelSaleAction(sale.id);
             if (paid) reset();
-            else setSaleId(null);
+            else setSale(null);
             requestAnimationFrame(() => {
               checkoutTrigger.current?.focus();
               if (document.activeElement === checkoutTrigger.current) return;
@@ -603,10 +675,14 @@ function TrackingQR({ token }: { token: string }) {
 function PaymentDialog({
   saleId,
   totalCents,
+  previousCents,
   onClose,
 }: {
   saleId: number;
+  /** Total calculado por el servidor: es el que se cobra y sale en la factura. */
   totalCents: number;
+  /** Total que veía el cajero, si un precio o el IVA cambió con la caja abierta. */
+  previousCents?: number;
   onClose: (paid: boolean) => void;
 }) {
   const [method, setMethod] = useState<(typeof METHODS)[number]["id"]>("efectivo");
@@ -675,6 +751,14 @@ function PaymentDialog({
                 Cancelar
               </button>
             </div>
+
+            {previousCents !== undefined && (
+              <p role="alert" className="mt-3 rounded-xl border border-brand-3 bg-brand-3/25 p-3 text-sm">
+                ⚠️ Un precio o el IVA cambió mientras la caja estaba abierta. El total pasó de{" "}
+                <span className="line-through tabular-nums">{formatMoney(previousCents)}</span> a{" "}
+                <strong className="tabular-nums">{formatMoney(totalCents)}</strong>. Confírmalo con el cliente antes de cobrar.
+              </p>
+            )}
 
             <div className="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Forma de pago">
               {METHODS.map((m) => (

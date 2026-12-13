@@ -198,6 +198,16 @@ async function DashboardData({ range }: { range: Range }) {
       <section className="rounded-2xl border border-border bg-surface p-5" aria-labelledby="flavors-title">
         <h2 id="flavors-title" className="font-semibold">Sabores más vendidos</h2>
         <p className="text-xs text-muted">Consumo neto {label} · Una bola equivale a 80 g</p>
+        {/* Distingue la recomendación comercial de la portada del sabor que más consume el local. */}
+        {star && (
+          <p className="mt-3 rounded-xl bg-brand-3/20 px-3 py-2 text-xs">
+            <strong>⭐ Helado del día (portada): {star.name}.</strong>{" "}
+            {star.quantity
+              ? "Es la copa más vendida de los últimos 7 días que hoy se puede preparar: una recomendación comercial para el cliente."
+              : "Aún no hay ventas suficientes: se muestra un destacado de la casa que hoy se puede preparar."}
+            {flavors[0] && <> El sabor más consumido ({label}) es <strong>{flavors[0].name.charAt(0).toUpperCase() + flavors[0].name.slice(1)}</strong>: úsalo para orientar promociones y compras.</>}
+          </p>
+        )}
         {flavors.length === 0 ? <Empty text="Sin consumo de sabores en este período." /> : (
           <ul className="mt-4 grid gap-4">
             {flavors.map(({ name, grams, share, scoops }) => (

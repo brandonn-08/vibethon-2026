@@ -16,7 +16,7 @@ const before = await loyaltyByIdNumber(customer.idNumber);
 // Compras necesarias para tener un premio más que los ya canjeados.
 const missing = before && before.available > 0 ? 0 : ((before?.redeemed ?? 0) + 1) * LOYALTY_EVERY - (before?.purchases ?? 0);
 for (let i = 0; i < missing; i++) {
-  const saleId = await createPendingSale(user, { items: [{ productId: cono.id, quantity: 1 }], discount: { type: "none" }, customer });
+  const { id: saleId } = await createPendingSale(user, { items: [{ productId: cono.id, quantity: 1 }], discount: { type: "none" }, customer });
   const res = await attemptPayment(user, saleId, { method: "efectivo", receivedCents: 500 });
   // Compras pasadas: ya entregadas, para no llenar la pantalla de cocina.
   await db.update(sales).set({ kitchenStatus: "entregado" }).where(eq(sales.id, saleId));

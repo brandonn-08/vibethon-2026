@@ -167,7 +167,12 @@ function normalizeCustomer(c: CustomerInput) {
   };
 }
 
-export async function createPendingSale(user: SessionUser, input: SaleInput): Promise<number> {
+/**
+ * Crea la venta pendiente con precios e IVA leídos de la base. Devuelve el total
+ * definitivo: es el que la caja debe mostrar y cobrar (puede diferir del que veía
+ * el cajero si un precio cambió con la caja abierta).
+ */
+export async function createPendingSale(user: SessionUser, input: SaleInput): Promise<{ id: number; totalCents: number }> {
   // Agrupa por producto y valida cantidades.
   const qty = new Map<number, number>();
   for (const it of input.items) {
@@ -236,7 +241,7 @@ export async function createPendingSale(user: SessionUser, input: SaleInput): Pr
         lineTotalCents: l.unitPriceCents * l.quantity,
       })),
     );
-    return sale.id;
+    return { id: sale.id, totalCents: totals.totalCents };
   });
 }
 
@@ -276,14 +281,40 @@ async function simulate(p: PaymentInput, totalCents: number) {
   const reference = (p.reference ?? "").trim().toUpperCase();
   if (!/^[A-Z0-9-]{6,24}$/.test(reference))
     throw new SaleError("La referencia debe tener entre 6 y 24 letras o números.");
-  const [dup] = await db
+  return (await referenceUsed(db, reference))
+    ? { approved: false, message: REFERENCE_USED, reference }
+    : { approved: true, message: "Transferencia verificada (simulación)", reference };
+}
+
+const REFERENCE_USED = "Rechazada: la referencia ya fue usada en otro pago";
+
+/** ¿Ya hay un pago APROBADO con esta referencia de transferencia? */
+async function referenceUsed(q: DbOrTx, reference: string) {
+  const [dup] = await q
     .select({ id: payments.id })
     .from(payments)
     .where(and(eq(payments.method, "transferencia"), eq(payments.reference, reference), eq(payments.status, "aprobado")))
     .limit(1);
-  return dup
-    ? { approved: false, message: "Rechazada: la referencia ya fue usada en otro pago", reference }
-    : { approved: true, message: "Transferencia verificada (simulación)", reference };
+  return Boolean(dup);
+}
+
+/**
+ * Guarda un intento rechazado. Si la base está ocupada (otra caja cobrando a la vez),
+ * reintenta: cada intento de pago debe quedar registrado.
+ */
+async function recordRejected(values: Omit<typeof payments.$inferInsert, "status">) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await db.insert(payments).values({ ...values, status: "rechazado" });
+      return;
+    } catch (err) {
+      if (attempt >= 3) {
+        console.error("No se pudo registrar el intento de pago rechazado", err);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 150 * attempt));
+    }
+  }
 }
 
 export type PaymentResult =
@@ -310,7 +341,7 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
   };
 
   if (!sim.approved) {
-    await db.insert(payments).values({ ...base, status: "rechazado", message: sim.message });
+    await recordRejected({ ...base, message: sim.message });
     return { ok: false, message: sim.message };
   }
 
@@ -341,6 +372,11 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
         if ((await loyaltyOf(tx, sale.customerId, saleId)).available < 1)
           throw new SaleError("El helado gratis de este cliente ya fue canjeado. No se cobró.");
       }
+
+      // 1c) Transferencia: la referencia se vuelve a comprobar DENTRO de la transacción
+      //     (de escritura, serializada), para que dos cobros simultáneos con la misma
+      //     referencia no se aprueben los dos.
+      if (base.reference && (await referenceUsed(tx, base.reference))) throw new SaleError(REFERENCE_USED);
 
       // 2) Pago aprobado.
       const [pay] = await tx
@@ -424,7 +460,7 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
     // Rollback hecho. Dejamos constancia del intento como rechazado (sin tocar stock ni factura).
     const message = err instanceof SaleError ? err.message : "Error al cerrar la venta. No se cobró nada.";
     if (!(err instanceof SaleError)) console.error(err);
-    await db.insert(payments).values({ ...base, status: "rechazado", message }).catch(() => {});
+    await recordRejected({ ...base, message });
     return { ok: false, message };
   }
 }

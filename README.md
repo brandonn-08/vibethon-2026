@@ -320,7 +320,8 @@ El flujo está documentado así en [`src/lib/sales.ts`](src/lib/sales.ts).
 - toda venta pagada tiene una factura y un pago aprobado, y ninguna venta pendiente o cancelada tiene factura, pago aprobado ni stock descontado;
 - subtotal, descuento, IVA y total cuadran al centavo en ventas y facturas;
 - los números de factura son consecutivos, sin huecos ni repetidos;
-- una factura anulada devolvió todo su stock, y cada venta descontó lo que indica la receta;
+- una factura anulada devolvió todo su stock;
+- toda venta cobrada registró salidas de insumos, y descontó exactamente la receta vigente al cobrarla (las ventas anteriores a un cambio de receta no se juzgan con la receta nueva);
 - cada helado gratis canjeado fue ganado con 10 compras pagadas.
 
 ## Uso de IA

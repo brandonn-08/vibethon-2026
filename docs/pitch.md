@@ -46,7 +46,7 @@ Muestra **Uso de IA** en el README y el registro de tareas de [PLAN.md](../PLAN.
 ## Preparación
 
 - Verifica que la versión publicada incluya el nuevo flujo. Usa un celular o una ventana móvil de 375 × 812 y una ventana de escritorio con la URL de producción visible.
-- En la base de demostración, prepara ventas con `npm run db:demo-day` antes de grabar y comprueba las doce reglas con `npm run db:check` (Claude puede correr ambos desde su terminal).
+- En la base de demostración, prepara ventas con `npm run db:demo-day` antes de grabar y comprueba las trece reglas con `npm run db:check` (Claude puede correr ambos desde su terminal).
 - Después de `db:demo-day`, abre Inventario y comprueba que la tarjeta **Pronóstico de agotamiento** muestre al menos un insumo (necesita 3 ventas o más de ese insumo). Si dice «Aún no hay suficientes ventas», no grabes ese tramo todavía.
 - Confirma stock de cono, mora y fresa, e IVA del 15 %. Con los precios iniciales son $3,11 y $6,89 de vuelto. Si cambian, lee los importes en pantalla.
 - Ensaya una venta completa en Vercel. Intenta recuperar el mismo código tras pagar y verifica el rechazo. Para la grabación genera otro código.

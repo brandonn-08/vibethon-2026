@@ -58,7 +58,7 @@ for (const b of baskets) {
     .filter((it) => it.productId > 0);
   if (items.length === 0) continue;
   try {
-    const saleId = await createPendingSale(user, { items, discount: b.discount ?? none, customer: b.customer ?? cf });
+    const { id: saleId } = await createPendingSale(user, { items, discount: b.discount ?? none, customer: b.customer ?? cf });
     let pay = b.pay;
     if (pay === "cash") {
       const [s] = await db.select({ total: sales.totalCents }).from(sales).where(eq(sales.id, saleId));

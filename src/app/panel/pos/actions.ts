@@ -31,11 +31,16 @@ export async function startSaleAction(input: {
   redeemReward?: boolean;
   /** Código de la creación recuperada con «Recuperar creación» (se cobra una sola vez). */
   creationCode?: string;
-}): Promise<{ ok: true; saleId: number } | Fail> {
+  /** Total que veía el cajero; si no coincide con el del servidor, se refrescan precios e IVA. */
+  expectedTotalCents?: number;
+}): Promise<{ ok: true; saleId: number; totalCents: number } | Fail> {
   try {
     const user = await assertUser();
-    const saleId = await createPendingSale(user, input);
-    return { ok: true, saleId };
+    const { expectedTotalCents, ...saleInput } = input;
+    const sale = await createPendingSale(user, saleInput);
+    // Un precio o el IVA cambió con la caja abierta: la caja recibe los valores vigentes.
+    if (expectedTotalCents !== undefined && expectedTotalCents !== sale.totalCents) refresh();
+    return { ok: true, saleId: sale.id, totalCents: sale.totalCents };
   } catch (err) {
     return toFail(err);
   }

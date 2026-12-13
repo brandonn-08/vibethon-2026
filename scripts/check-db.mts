@@ -66,17 +66,30 @@ const RULES: [string, string][] = [
          or (i.status = 'anulada' and coalesce((select sum(m.quantity) from stock_movements m where m.sale_id = s.id), 0) != 0)`,
   ],
   [
-    // Compara con la receta ACTUAL: si un admin cambia una receta, las ventas anteriores pueden diferir.
-    "Una venta pagada descontó exactamente lo que dice la receta de sus productos",
+    // No depende de la receta: vale para cualquier venta, aunque luego se edite una receta.
+    "Toda venta cobrada registró salidas de insumos",
+    `select s.id from sales s
+      where s.status in ('pagada', 'anulada')
+        and not exists (select 1 from stock_movements m where m.sale_id = s.id and m.type = 'venta')`,
+  ],
+  [
+    // La receta guardada es la VIGENTE: solo se comparan las ventas cobradas después del último
+    // cambio de sus productos (products.updated_at también se actualiza al editar la receta).
+    // Una venta anterior a un cambio de receta no se puede juzgar con la receta nueva.
+    "Una venta pagada descontó exactamente la receta vigente al cobrarla",
     `with need as (
        select si.sale_id, r.supply_id, sum(r.quantity * si.quantity) as qty
          from sale_items si join recipe_items r on r.product_id = si.product_id group by 1, 2),
      out as (
        select sale_id, supply_id, -sum(quantity) as qty from stock_movements where type = 'venta' group by 1, 2)
      select s.id from sales s
-      where s.status = 'pagada' and exists (
-        select 1 from need n left join out o on o.sale_id = n.sale_id and o.supply_id = n.supply_id
-         where n.sale_id = s.id and coalesce(o.qty, 0) != n.qty)`,
+      where s.status = 'pagada'
+        and not exists (
+          select 1 from sale_items si join products p on p.id = si.product_id
+           where si.sale_id = s.id and p.updated_at > s.paid_at)
+        and exists (
+          select 1 from need n left join out o on o.sale_id = n.sale_id and o.supply_id = n.supply_id
+           where n.sale_id = s.id and coalesce(o.qty, 0) != n.qty)`,
   ],
   [
     "Cada premio canjeado fue ganado (cada 10 compras pagadas)",

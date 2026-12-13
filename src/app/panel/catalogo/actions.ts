@@ -141,6 +141,8 @@ export async function upsertRecipeItem(
         .insert(recipeItems)
         .values({ productId, supplyId, quantity })
         .onConflictDoUpdate({ target: [recipeItems.productId, recipeItems.supplyId], set: { quantity } });
+      // updated_at marca también el último cambio de receta (lo usa `npm run db:check`).
+      await tx.update(products).set({ updatedAt: new Date() }).where(eq(products.id, productId));
       return true;
     });
     if (!saved) return { error: "Selecciona un insumo activo." };
@@ -167,6 +169,7 @@ export async function removeRecipeItem(productId: number, supplyId: number): Pro
         .where(eq(recipeItems.productId, productId));
       if (product?.active && Number(n) <= 1) return false;
       await tx.delete(recipeItems).where(and(eq(recipeItems.productId, productId), eq(recipeItems.supplyId, supplyId)));
+      await tx.update(products).set({ updatedAt: new Date() }).where(eq(products.id, productId));
       return true;
     });
     if (!result) return { error: "Es el último insumo de un producto activo: desactívalo antes de vaciar la receta." };
