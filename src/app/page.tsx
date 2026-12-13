@@ -566,7 +566,7 @@ const enterVars = (y: string, delay: string) =>
 
 function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8 pb-24 text-center text-white md:pt-4 md:pb-28 [@media(min-width:1024px)_and_(max-height:800px)]:pt-1 [@media(min-width:1024px)_and_(max-height:800px)]:pb-14">
+    <div className="mx-auto max-w-3xl px-4 pt-8 pb-24 text-center text-white md:pt-4 md:pb-28 [@media(min-width:1024px)_and_(max-height:800px)]:max-w-5xl [@media(min-width:1024px)_and_(max-height:800px)]:pt-1 [@media(min-width:1024px)_and_(max-height:800px)]:pb-14">
       <p
         className="hero-enter font-display text-2xl text-brand-3 md:text-3xl"
         style={enterVars("30px", "700ms")}
@@ -580,7 +580,7 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
         El placer de saborear
       </h1>
       <p
-        className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90 [@media(min-width:1024px)_and_(max-height:800px)]:mt-2"
+        className="hero-enter mx-auto mt-4 max-w-xl text-lg text-white/90 [@media(min-width:1024px)_and_(max-height:800px)]:mt-2 [@media(min-width:1024px)_and_(max-height:800px)]:max-w-none"
         style={enterVars("40px", "1000ms")}
       >
         Heladería · frutería · cafetería. Helados artesanales, copas y frutas
@@ -588,7 +588,7 @@ function HeroText({ settings, wa }: { settings: Settings; wa: string }) {
       </p>
       <OpenStatus hours={settings.store_hours} />
       <div
-        className="hero-enter mt-8 flex flex-wrap justify-center gap-3 [@media(min-width:1024px)_and_(max-height:800px)]:mt-4"
+        className="hero-enter mt-8 flex flex-wrap justify-center gap-3 [@media(min-width:1024px)_and_(max-height:800px)]:mt-3"
         style={enterVars("40px", "1150ms")}
       >
         <a
