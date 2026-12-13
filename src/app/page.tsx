@@ -424,7 +424,8 @@ async function HomeContent() {
                   src={aboutPhoto.imageUrl!}
                   alt={aboutPhoto.name}
                   fill
-                  sizes="(max-width: 768px) 90vw, 450px"
+                  // Foto 16:9 recortada a un marco 4:5: se dibuja ~2,2 veces más ancha que el marco.
+                  sizes="(max-width: 768px) 200vw, 1000px"
                   className="object-cover"
                 />
               )}

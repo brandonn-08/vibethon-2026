@@ -490,6 +490,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Claude · Foto de «Más de 38 años» nítida: la Copa Rosinelda estaba en Blob a 900×505 y el marco 4:5 la ampliaba. Subí la original del Drive reducida a 2400×1347 (`seed/copa-rosinelda-hd.jpg`, y `scripts/seed-images/copa-rosinelda.jpg` reemplazada) y actualicé `products.image_url` del id 1. `sizes` corregido a ~2,2× el marco. El mapa de «Visítanos» se queda ilustrado: un mapa de Google sería consumir un servicio externo, y las bases lo prohíben.
 - 2026-12-12 · Claude · Fotos de producto sin desenfoque: se quitó el modo `framed` de `ProductImage` (copia borrosa de fondo + máscara en los bordes) y la clase `.framed-photo`. Portada, «Los más pedidos» y menú muestran la foto original con `object-cover`.
 - 2026-12-12 · Codex · T-40 README.md con historial del repositorio. Build webpack aprobado, cinco enlaces comprobados en GitHub y primer commit c93de64 confirmado.
 - 2026-12-12 · Codex · T-39 Aviso de IVA, etiquetas y degradado en pos-client.tsx. Build webpack y lint correctos. Caja con SQLite aislado a 375 y 1366 px en ambos temas, última categoría accesible y Copa Amor $5,46 sin cobrar.
