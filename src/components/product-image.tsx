@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { flavorColor } from "@/lib/flavors";
+import { Scoop } from "./ice-cream-scoop";
 
 const EMOJI: Record<string, string> = {
   Copas: "🍨",
@@ -12,17 +13,6 @@ const wafer = flavorColor("ron");
 const cocoa = flavorColor("chocolate");
 const vanilla = flavorColor("vainilla");
 const cream = flavorColor("coco");
-
-function Scoop({ color }: { color: string }) {
-  return (
-    <g fill={color}>
-      <circle r="22" stroke={cocoa} strokeOpacity=".22" />
-      <path d="M-22 2a22 22 0 0 0 43 4Q0 22-22 2" fill={cocoa} opacity=".14" />
-      <path d="M-22 4q5 7 9 1q4 9 8 1q5 8 9 0q4 9 8 1q4 7 9-2v-3h-43Z" />
-      <path d="M-14-5Q-11-14-2-15" fill="none" stroke={cream} strokeWidth="4" opacity=".65" />
-    </g>
-  );
-}
 
 function Topping({ name }: { name: string }) {
   if (/wafer/i.test(name)) {
@@ -70,7 +60,7 @@ function Illustration({ category, name }: { category?: string; name: string }) {
     <svg aria-hidden viewBox="0 0 64 64" className="absolute size-full" strokeLinecap="round" strokeLinejoin="round">
       <ellipse cx="32" cy="58" rx="16" ry="3" fill={cocoa} opacity=".15" />
       {category === "Sabores" ? (
-        <g transform="translate(32 30)"><Scoop color={flavorColor(name)} /></g>
+        <g transform="translate(32 34) scale(.9)"><Scoop uid={`pi-${name}`} name={name} color={flavorColor(name)} shadow={false} /></g>
       ) : category === "Toppings" ? (
         <Topping name={name} />
       ) : base && /vaso/i.test(name) ? (
@@ -97,8 +87,8 @@ function Illustration({ category, name }: { category?: string; name: string }) {
           <path d="M17 24L32 58L47 24Z" fill={wafer} stroke={cocoa} />
           <path d="M20 28L36 44M29 27L40 38M44 28L28 44M35 27L24 38" stroke={vanilla} strokeWidth="2" />
           <ellipse cx="32" cy="24" rx="16" ry="4" fill={cocoa} stroke={wafer} strokeWidth="3" />
-          {!base && <g transform="translate(32 18) scale(.65)"><Scoop color={vanilla} /></g>}
-          {!base && double && <g transform="translate(32 5) scale(.55)"><Scoop color={vanilla} /></g>}
+          {!base && <g transform="translate(32 16) scale(.48)"><Scoop uid={`pi-${name}`} name="vainilla" color={vanilla} /></g>}
+          {!base && double && <g transform="translate(32 4) scale(.42)"><Scoop uid={`pi-${name}`} name="vainilla" color={vanilla} seed={1} /></g>}
         </g>
       )}
     </svg>

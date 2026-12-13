@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createCreationAction } from "@/app/creacion/actions";
 import { useId, useTransition, useState, type CSSProperties } from "react";
 import { flavorColor, flavorOf } from "@/lib/flavors";
+import { Scoop } from "./ice-cream-scoop";
 import { formatMoney, formatRate, priceWithIva } from "@/lib/money";
 
 /**
@@ -269,7 +270,7 @@ export function IceCreamBuilder({
                             title="Quitar"
                             className="group relative grid size-12 place-items-center"
                           >
-                            <ScoopBall color={flavorColor(f.name)} className="animate-pop size-12" />
+                            <ScoopBall name={f.name} className="animate-pop size-12" />
                             <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-cherry text-[11px] font-bold text-white opacity-80 transition group-hover:opacity-100">×</span>
                           </button>
                         ) : (
@@ -301,7 +302,7 @@ export function IceCreamBuilder({
                           n ? "border-brand bg-brand/5" : "border-border bg-surface enabled:hover:-translate-y-0.5 enabled:hover:border-brand/50"
                         }`}
                       >
-                        <ScoopBall color={flavorColor(f.name)} className="size-14 transition group-enabled:group-hover:-translate-y-1 group-enabled:group-hover:rotate-6 sm:size-16" />
+                        <ScoopBall name={f.name} className="size-14 transition group-enabled:group-hover:-translate-y-1 group-enabled:group-hover:rotate-6 sm:size-16" />
                         <span className="mt-1 text-sm leading-tight font-semibold">{cap(shortName(f))}</span>
                         <span className="text-xs text-muted tabular-nums">{formatMoney(f.priceCents)}</span>
                         {isOut(f) && <span className="text-[11px] font-semibold text-cherry">Agotado hoy</span>}
@@ -341,7 +342,7 @@ export function IceCreamBuilder({
                           }`}
                         >
                           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-surface-2">
-                            <IceCreamArt shape="vaso" scoops={["#F6E7B8"]} toppings={[t.name]} variant="topping" className="size-12 transition group-hover:scale-110" />
+                            <IceCreamArt shape="vaso" scoops={["vainilla"]} toppings={[t.name]} variant="topping" className="size-12 transition group-hover:scale-110" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm leading-tight font-semibold">{cap(shortName(t))}</span>
@@ -424,7 +425,7 @@ export function IceCreamBuilder({
           <IceCreamArt
             key={spin}
             shape={shapeOf(base)}
-            scoops={scoops.map((id) => flavorColor(byId.get(id)?.name ?? ""))}
+            scoops={scoops.map((id) => byId.get(id)?.name ?? "")}
             toppings={tops.map((id) => byId.get(id)?.name ?? "")}
             className={showcase ? "h-64 w-52" : "h-48 w-40"}
           />
@@ -531,27 +532,20 @@ function CreationButton({ lines, name, quantity }: { lines: BuilderLine[]; name:
 }
 
 /** Bola de helado suelta (botones de sabor y bolas elegidas). */
-function ScoopBall({ color, className = "" }: { color: string; className?: string }) {
+function ScoopBall({ name, className = "" }: { name: string; className?: string }) {
   const id = useId();
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <radialGradient id={`${id}g`} cx="38%" cy="32%" r="70%">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.18" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="32" cy="58" rx="16" ry="3" className="fill-black/10" />
-      <g>
-        <circle cx="32" cy="30" r="22" fill={color} />
-        <path d="M10 34 q5 7 9 1 q4 9 8 1 q5 8 9 0 q4 9 8 1 q4 7 8 -2 v-2 H10 Z" fill={color} />
-        <circle cx="32" cy="30" r="22" fill={`url(#${id}g)`} />
-        <circle cx="32" cy="30" r="22" fill="none" stroke="#00000022" strokeWidth="1.2" />
+      <ellipse cx="32" cy="51" rx="18" ry="3" className="fill-black/12" />
+      <g transform="translate(32 29) scale(.8)">
+        <Scoop uid={id} name={name} color={flavorColor(name)} shadow={false} />
       </g>
     </svg>
   );
 }
+
+/** Distancia vertical entre bolas apiladas (deja ver la falda de cada una). */
+const STACK = 29;
 
 /**
  * Ilustración SVG que se arma con cada elección.
@@ -572,35 +566,60 @@ function IceCreamArt({
 }) {
   const id = useId();
   const has = (k: string) => toppings.some((t) => t.toLowerCase().includes(k));
-  const top = 112 - scoops.length * 26; // referencia para chispas, frutos y wafer
-  const cy = 100 - Math.max(0, scoops.length - 1) * 26; // centro de la bola de arriba
+  const top = 112 - scoops.length * STACK; // referencia para chispas, frutos y wafer
+  const cy = 100 - Math.max(0, scoops.length - 1) * STACK; // centro de la bola de arriba
   const edge = cy - 31; // borde superior de la bola de arriba
   const viewBox = variant === "topping" ? "34 36 92 92" : variant === "base" ? "28 100 104 92" : "0 -24 160 224";
   return (
     <svg viewBox={viewBox} className={className} role={variant === "full" ? "img" : undefined} aria-label={variant === "full" ? "Vista previa del helado" : undefined} aria-hidden={variant === "full" ? undefined : true}>
       <defs>
-        <radialGradient id={`${id}shine`} cx="38%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.16" />
-        </radialGradient>
         <linearGradient id={`${id}glass`} x1="0" x2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
           <stop offset="0.5" stopColor="#E8F6FB" />
           <stop offset="1" stopColor="#CDEBF5" />
         </linearGradient>
-        <pattern id={`${id}waffle`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="10" height="10" fill="#DDA75E" />
-          <path d="M0 0 H10 M0 0 V10" stroke="#B07A36" strokeWidth="2" />
+        {/* Cono de galleta: tostado con luz a la izquierda, rejilla en relieve y grano horneado */}
+        <linearGradient id={`${id}cone`} x1="0" x2="1">
+          <stop offset="0" stopColor="#F0C47E" />
+          <stop offset=".45" stopColor="#DFA65C" />
+          <stop offset="1" stopColor="#B57631" />
+        </linearGradient>
+        <linearGradient id={`${id}rim`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F3CD8E" />
+          <stop offset="1" stopColor="#C98A42" />
+        </linearGradient>
+        <pattern id={`${id}waffle`} width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 .8 H11 M.8 0 V11" stroke="#FBE0B0" strokeOpacity=".55" strokeWidth="1.1" />
+          <path d="M0 0 H11 M0 0 V11" stroke="#8E5520" strokeOpacity=".7" strokeWidth="1.7" />
         </pattern>
+        <filter id={`${id}bake`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n" />
+          <feDiffuseLighting in="n" surfaceScale="1.2" lightingColor="#fff" result="d">
+            <feDistantLight azimuth="235" elevation="60" />
+          </feDiffuseLighting>
+          <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1=".45" k2=".64" result="c" />
+          <feComposite in="c" in2="SourceGraphic" operator="in" />
+        </filter>
       </defs>
       {variant !== "topping" && <ellipse cx="80" cy="192" rx="44" ry="5" className="fill-black/10" />}
 
       {/* Envase */}
       {variant !== "topping" && shape === "cono" && (
         <g>
-          <path d="M46 118 L80 190 L114 118 Z" fill={`url(#${id}waffle)`} stroke="#A8732F" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M44 114 h72 a4 4 0 0 1 0 8 h-72 a4 4 0 0 1 0 -8 Z" fill="#E7B46E" stroke="#A8732F" strokeWidth="2" />
+          <g filter={`url(#${id}bake)`}>
+            <path d="M46 118 L78.6 188.6 Q80 191 81.4 188.6 L114 118 Z" fill={`url(#${id}cone)`} />
+            <path d="M46 118 L78.6 188.6 Q80 191 81.4 188.6 L114 118 Z" fill={`url(#${id}waffle)`} />
+            {/* Sombra del lado derecho y bajo el borde */}
+            <path d="M92 118 L114 118 L81.4 188.6 Z" fill="#6E3F12" opacity=".14" />
+            <path d="M47.5 121 H112.5 L110 127 H50.5 Z" fill="#6E3F12" opacity=".18" />
+          </g>
+          <path d="M46 118 L78.6 188.6 Q80 191 81.4 188.6 L114 118" fill="none" stroke="#9A6127" strokeWidth="2" strokeLinejoin="round" />
+          <g filter={`url(#${id}bake)`}>
+            <path d="M43.5 113.5 q1 -1.8 3 -1.8 h67 q2 0 3 1.8 l.6 6 q-.6 2.2 -3 2.2 h-68.2 q-2.4 0 -3 -2.2 Z" fill={`url(#${id}rim)`} />
+            <path d="M46 116.5 H114" stroke="#9A6127" strokeOpacity=".45" strokeWidth="1" strokeDasharray="3 2.5" />
+          </g>
+          <path d="M43.5 113.5 q1 -1.8 3 -1.8 h67 q2 0 3 1.8 l.6 6 q-.6 2.2 -3 2.2 h-68.2 q-2.4 0 -3 -2.2 Z" fill="none" stroke="#9A6127" strokeWidth="1.6" />
+          <path d="M48 113.6 H96" stroke="#FFF1D2" strokeOpacity=".6" strokeWidth="1.2" strokeLinecap="round" />
         </g>
       )}
       {variant !== "topping" && shape === "vaso" && (
@@ -627,12 +646,11 @@ function IceCreamArt({
 
       {/* Bolas: cada una cae sobre la anterior */}
       {variant !== "base" &&
-        scoops.map((color, i) => (
+        scoops.map((name, i) => (
           <g key={i} className={variant === "full" ? "animate-scoop" : undefined}>
-            <circle cx="80" cy={100 - i * 26} r="31" fill={color} />
-            <path d={`M50 ${106 - i * 26} q6 10 12 1 q6 13 12 1 q7 11 12 0 q6 13 12 1 q6 9 12 -2 v-4 H50 Z`} fill={color} />
-            <circle cx="80" cy={100 - i * 26} r="31" fill={`url(#${id}shine)`} />
-            <circle cx="80" cy={100 - i * 26} r="31" fill="none" stroke="#00000020" strokeWidth="1.5" />
+            <g transform={`translate(80 ${100 - i * STACK}) scale(1.03)`}>
+              <Scoop uid={id} name={name} color={flavorColor(name)} seed={i + 1} shadow={variant === "full"} />
+            </g>
           </g>
         ))}
 
