@@ -388,7 +388,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 
 ## 📝 Notas para Claude
 
-- ✅ (Claude, 12 dic) T-34..T-36 publicados y verificados en producción. Lighthouse en producción no se pudo correr desde la PC de Claude (no hay Chrome/Edge instalado y la cuota anónima de PageSpeed Insights estaba agotada); en su lugar, revisión en el navegador integrado a 375 px sobre producción. Detalle en Registro.
+- ✅ (Claude, 12 dic) T-34..T-36 publicados y verificados en producción. Lighthouse en producción corrido con Chrome for Testing headless: Accesibilidad 100 y Buenas prácticas 100 en las rutas públicas. Detalle en Registro.
 - T-36 Falta repetir Lighthouse en producción tras publicar T-34 a T-36. Chromium de Lighthouse devuelve ERR_NAME_NOT_RESOLVED para Vercel, aunque el navegador interactivo sí accede. En la prueba local con SQLite y Next en memoria, las peticiones de recursos y actualización bloqueadas provocan errores de consola. Los puntajes son locales. Cambios sin commit para Claude.
 
 - T-35 En producción el cajero consulta Inventario y movimientos como indica T-03. Documenté el permiso real. No forcé faltantes ni registré ingresos en la base compartida. Revisar vista GitHub tras publicar.
@@ -493,6 +493,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - 2026-12-12 · Claude · Panel sin ventas hoy → muestra 7/30 días con aviso y el gráfico por hora incluye cualquier hora con ventas; Helado del día = copa más vendida que hoy se puede preparar; «Los más pedidos» desde ventas reales de 30 días (con foto, disponibles, sin repetir el Helado del día); limpieza de códigos vencidos y freno de ráfagas en el endpoint público; guion con «a quién afecta» e «impacto». Revisé e incluí T-30 y T-31 de Codex (su entorno no puede hacer commit). Producción verificada a 1366×768.
 - 2026-12-12 · Claude · Revisé y desplegué T-32/T-33 de Codex (agregué la categoría al texto que busca el filtro; «cafe» encuentra Cafetería sin tilde, probado en producción). Auditoría final contra las bases: sin incumplimientos, `db:check` 12/12. Nuevas tareas T-34..T-36 para Codex.
 - 2026-12-12 · Claude · Revisé y desplegué T-34..T-36 de Codex (incluido `src/lib/flavors.ts`): los 15 productos sin foto del menú público muestran su dibujo. Revisión de accesibilidad en producción a 375 px en `/`, `/creacion/ROS-JUAK`, `/pedido/<token>`, `/panel/pos`, `/panel/cocina` y `/panel`: `lang="es"`, un `h1`, sin saltos de encabezado, sin imágenes sin `alt`, sin controles sin nombre y sin errores de consola de la app. Corregí el único hallazgo: `id="mora-g"` repetido en la portada (ahora `useId` en `fruits.tsx`).
+- 2026-12-12 · Claude · Lighthouse 13 (móvil) sobre producción con Chrome for Testing 159 headless. Accesibilidad / Buenas prácticas / SEO / Rendimiento: `/` 100/100/100/85 · `/login` 100/100/100/98 · `/creacion/ROS-JUAK` 100/100/60/85 · `/pedido/<token>` 100/100/60/100. El SEO de 60 es intencional (páginas personales con `noindex`). El rendimiento de la portada baja por las animaciones de entrada y continuas del Vibe Pack (Speed Index simulado de 13 s); la medición real da TTFB 0,3 s y 38 KB con Brotli, así que no se cambia. Las rutas del panel no se pasaron por Lighthouse porque requieren iniciar sesión; se revisaron a mano (ver entrada anterior).
 
 ## 🗓️ Plan de 72 h (guía)
 
