@@ -85,7 +85,7 @@ async function KitchenBoard() {
           {status !== "entregado" && <p className="mt-2 w-fit rounded-full bg-surface-2 px-3 py-1 text-xs font-bold tabular-nums">
             {priority} · {minutes} min
           </p>}
-          {date < today && <p className="mt-1 text-sm">{status === "listo" ? "Listo" : "En preparación"}</p>}
+          {date < today && status !== "entregado" && <p className="mt-1 text-sm">{status === "listo" ? "Listo" : "En preparación"}</p>}
         </div>
         <ul className="grid gap-1 border-t border-border pt-2 text-sm">
           {itemsByOrder.get(id)?.map(item => (
