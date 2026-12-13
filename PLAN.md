@@ -445,7 +445,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Verificación:** render de envases y combinaciones de toppings, lint, typecheck y build. Claude revisa en navegador y celular antes del commit y despliegue. Límite 14:30 de Ecuador. Si falla la revisión, conservar T-41.
 
 ### T-43 · Ensayo final en el Samsung A55 físico antes de grabar
-- **Estado:** [ ] Pendiente de prueba en el dispositivo.
+- **Estado:** [~] Paso 1 aprobado (Claude, 12:33). Pasos 2 a 4 pendientes: requieren una venta real en producción durante el ensayo con el usuario.
 - **Asignada a:** Claude
 - **Alcance:** probar la versión publicada con el cambio de 030f2a7 en Chrome del A55 mediante ADB. Registrar resultados solo en `PLAN.md`. Codex no pudo iniciar el servidor ADB en el puerto 5037. La revisión móvil de T-42 fue anterior al cambio del wafer extra.
 1. En vertical, comprobar cono, vaso y copa con tres bolas, salsa y chantilly. Verificar que los botones respondan al tacto y que nada quede recortado. En copa debe verse un wafer incluido, dos cruzados al elegir el extra y uno al quitarlo. Revisar la nota y el precio en cada paso.
@@ -521,6 +521,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 
 ## 📜 Registro
 
+- 2026-12-13 · Claude · T-43 paso 1 en el celular físico conectado por ADB (modelo M2012K11AG, no el A55), Chrome en vertical, producción con `cc3ccd2`. Copa con 3 bolas, salsa y chantilly: 1 wafer, 2 cruzados con el extra y 1 al quitarlo; nota visible; $6,44 con extra. Vaso $5,18 y cono $5,52, sin wafer. Toques correctos y nada recortado. Página de la creación con subtotal, IVA y total: $2,70 + $0,41 = $3,11. Sin ventas ni cambios en la base.
 - 2026-12-13 · Claude · Wafer de la copa: el topping «Galleta wafer» cobraba $0,30 pero en la copa no se veía (la copa ya dibuja el suyo). Ahora aparece un segundo wafer cruzado y una nota bajo los toppings lo explica. Prueba de 400 clics al azar en el constructor: bolas, wafers, toppings dibujados y precio con IVA siempre coherentes.
 - 2026-12-13 · Codex · T-42. Constructor con ocho WebP transparentes (128.644 bytes), dos capas para los envases y SVG oficial en el vaso. Sin cambios en bolas, cono, precios ni lógica.
   Comparación visual de renders y 2.304 casos de marcado correctos. Typecheck, lint y build con Webpack aprobados. Turbopack no pudo crear la unión de directorio en Windows. Sin commit ni despliegue por encargo del usuario.
