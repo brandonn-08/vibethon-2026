@@ -293,6 +293,40 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Qué hacer:** documentar el código de creación y el seguimiento (con las tablas nuevas en el mapa de la base y `npm run db:migrate-manual` para bases ya existentes). En el guion, la demo sigue el flujo de arriba (celular → código → caja → rechazo → efectivo → factura → cocina → celular «¡Listo!») sin pasar de 4:00.
 - **Cómo verificar:** vista previa de Markdown; enlaces y comandos existen.
 
+### Pulido final (12 dic, noche) · Claude hace en paralelo: panel sin ventas hoy, Helado del día, «Los más pedidos» y limpieza de códigos. **Codex no toca:** `src/app/page.tsx` (bloque «Los más pedidos» y consultas de `HomeContent`), `src/app/_home/daily-ice-cream.tsx`, `src/app/panel/page.tsx`, `src/lib/reports.ts`, `src/lib/creations.ts`.
+
+### T-30 · Portada: «Abierto ahora / Cerrado»
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/_home/open-status.tsx` (nuevo, `"use client"`), y solo la línea donde se inserta dentro de `HeroText` en `src/app/page.tsx`.
+- **Qué hacer:** componente que recibe `hours` (`settings.store_hours`, hoy «Lunes a domingo · 9:00 – 19:00»), extrae con regex la primera pareja `H:MM – H:MM` y, con la hora de Ecuador (`Intl.DateTimeFormat` con `timeZone: "America/Guayaquil"`), muestra una píldora «🟢 Abierto ahora · cierra a las 19:00» o «🔴 Cerrado · abrimos a las 9:00». Se recalcula cada minuto. Si el texto no trae horas, no muestra nada. Calcularlo en el cliente (después de montar, para no tener error de hidratación: mientras tanto, nada o un placeholder del mismo alto).
+- **Cómo verificar:** `npm run build`; cambiar la hora del sistema o probar con un horario distinto en Ajustes.
+
+### T-31 · Portada en laptop (1366×768 y 1280×720)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/_home/hero-stage.tsx` y estilos del bloque `HeroText` en `src/app/page.tsx`.
+- **Qué hacer:** a 1366×768 y 1280×720 el título completo y los botones principales («Arma tu helado» en primer lugar) deben verse sin desplazarse. Ajustar alturas con `min-h-[...]`/`max-h` o `clamp()` según la altura de la ventana (`@media (max-height: 800px)`), sin cambiar el diseño en celular ni en pantallas grandes.
+- **Cómo verificar:** capturas a 1280×720, 1366×768, 1920×1080 y 390×844; `npm run build`.
+
+### T-32 · Menú público: buscador y «solo disponibles»
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/app/_home/menu-filter.tsx` (nuevo, cliente) y la sección `#menu` de `src/app/page.tsx` (solo esa sección).
+- **Qué hacer:** arriba de las categorías (que ya son fijas al desplazarse), un campo «Buscar en el menú» y un interruptor «Solo disponibles». Filtra en el navegador sobre los productos que ya llegan del servidor (nombre y descripción, sin tildes); oculta las categorías que quedan vacías y muestra «No encontramos “…”» con un botón para limpiar. Accesible con teclado y lector de pantalla.
+- **Cómo verificar:** `npm run build`; a 375 px buscar «mora», «cafe» y una palabra que no exista.
+
+### T-33 · «Arma tu helado»: animación al agregar una bola
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/components/ice-cream-builder.tsx` (solo lo visual) y `src/app/globals.css`.
+- **Qué hacer:** cuando se agrega una bola, la nueva cae sobre el helado del escenario con un rebote corto (≤ 400 ms); al completar cada paso, el círculo del paso hace un «pop». Todo dentro de `motion-safe:` / `@media (prefers-reduced-motion: no-preference)`. No cambiar la lógica de precios, stock ni lo que se envía al servidor.
+- **Cómo verificar:** `npm run build`; probar en el celular con y sin «reducir movimiento».
+
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
