@@ -327,6 +327,47 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Qué hacer:** cuando se agrega una bola, la nueva cae sobre el helado del escenario con un rebote corto (≤ 400 ms); al completar cada paso, el círculo del paso hace un «pop». Todo dentro de `motion-safe:` / `@media (prefers-reduced-motion: no-preference)`. No cambiar la lógica de precios, stock ni lo que se envía al servidor.
 - **Cómo verificar:** `npm run build`; probar en el celular con y sin «reducir movimiento».
 
+### Auditoría final (12 dic, Claude) · resumen
+Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta completa probada en producción con celular real (factura 40), `db:check` 12/12, guardas de rol en todas las acciones del panel (el cajero no edita catálogo, precios, inventario, promociones ni reseñas), sin APIs externas, imágenes en Blob, README con lo pedido y guion de 3:45 con las 5 partes. **No hay incumplimientos.** Lo que queda suma puntos de UI/UX y del filtro de admisión: T-34..T-36.
+
+### T-34 · Ilustración para los productos sin foto
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (las bases piden «imagen» en el catálogo; 18 productos muestran un emoji)
+- **Contexto:** las fotos oficiales del Drive solo cubren copas, frutas, cafetería y paletas. No hay fotos de bolas sueltas, conos simple/doble, toppings ni envases. Sin foto, `ProductImage` muestra un emoji sobre un degradado.
+- **Archivos:** nuevo `src/lib/flavors.ts` (puro, sin `server-only`), `src/components/product-image.tsx` y `src/components/ice-cream-builder.tsx` (solo para importar el mapa de colores desde el nuevo archivo; no cambiar su lógica).
+- **Qué hacer:**
+  1. Mover `FLAVORS`, `flavorOf` y `flavorColor` de `ice-cream-builder.tsx` a `src/lib/flavors.ts` y exportarlos. El constructor los importa de ahí (mismo comportamiento).
+  2. En `ProductImage`, cuando no hay `src`, dibujar un SVG en lugar del emoji según `category` y `alt` (nombre del producto):
+     - **Sabores** («Bola de …»): una bola con el color de `flavorColor(alt)`, con el mismo dibujo de `ScoopBall` (círculo + borde ondulado + brillo).
+     - **Conos y paletas** sin foto («Cono simple», «Cono doble»): cono de galleta con 1 o 2 bolas de vainilla.
+     - **Arma tu helado** («Base: vaso / cono de galleta / copa con crema y wafer»): el envase vacío.
+     - **Toppings**: un dibujo simple por topping (chispas, crema, salsa, frutos secos, wafer). Si es difícil, un tazón con el color del topping.
+     - Resto: dejar el emoji actual.
+  3. Fondo: el mismo degradado actual. Mantener `role="img"` y `aria-label={alt}`. El SVG lleva `aria-hidden`.
+  4. Solo colores de ilustración (los de `FLAVORS`) dentro del SVG; los colores de interfaz siguen siendo tokens.
+- **No tocar:** precios, stock, lo que se envía al servidor ni los datos de la base.
+- **Cómo verificar:** `npm run build` y `npm run lint`. Revisar a 375 px y en escritorio, con modo claro y oscuro: menú público (Sabores, Conos y paletas, Toppings), Caja (cuadrícula de productos) y Catálogo. Ningún producto sin foto debe mostrar un emoji salvo los de categorías no listadas.
+
+### T-35 · README: tabla «Los 8 módulos, dónde verlos»
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (el filtro de admisión revisa que los 8 módulos estén presentes y operativos)
+- **Archivos:** `README.md` (y `docs/img/` si se reemplazan capturas).
+- **Qué hacer:**
+  1. Después de «Pruébalo en 5 minutos», agregar la sección **«Los 8 módulos obligatorios»**: una tabla con columnas *Módulo · Dónde (enlace a la ruta de producción) · Rol · Cómo comprobarlo*. Usar exactamente la columna «Qué se debe demostrar» de las bases: (1) cambio de precio en Catálogo → se ve en Caja; (2) totales al centavo en Caja; (3) tarjeta `0000` rechazada no cierra la venta, efectivo calcula vuelto, transferencia pide referencia; (4) facturas secuenciales, imprimir y anular con motivo devuelve stock; (5) receta por producto, ingreso de mercadería, alerta de stock bajo, historial, y venta bloqueada sin stock; (6) Panel: ventas del día, más vendidos, stock bajo, total por forma de pago; (7) el cajero no ve ni puede usar Catálogo, Inventario, Promociones ni Ajustes; (8) sitio público sin sesión, y un producto o promoción editado en el panel aparece en la portada.
+  2. Comprobar cada fila en producción antes de escribirla (rutas y nombres de botones reales). No modificar datos de producción más allá de lo que la fila exige; si se cambia un precio para probar, devolverlo a su valor.
+  3. Quitar la frase «Las capturas muestran una prueba local» si se reemplazan `docs/img/creacion.webp` y `docs/img/pedido-listo.webp` por capturas de producción (opcional).
+- **Cómo verificar:** cada enlace abre la ruta correcta en Vercel; vista previa del Markdown en GitHub sin tablas rotas.
+
+### T-36 · Accesibilidad: revisión con Lighthouse
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2 (el jurado evalúa accesibilidad dentro de UI/UX)
+- **Archivos:** solo los componentes donde aparezca un problema (clases, `aria-*`, `alt`, etiquetas). No cambiar lógica.
+- **Qué hacer:** correr Lighthouse (Accesibilidad y Buenas prácticas, modo móvil) sobre producción en `/`, `/login`, `/creacion/<un código vigente>` y `/pedido/<token>`, y con sesión de cajero en `/panel/pos` y `/panel/cocina`. Corregir lo que baje el puntaje (contraste, nombres accesibles, orden de encabezados, objetivos táctiles < 24 px). Meta: Accesibilidad ≥ 95 en todas. Si Lighthouse no está disponible, usar axe DevTools.
+- **Cómo verificar:** `npm run build`; anotar en Registro los puntajes antes y después por ruta.
+
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
@@ -349,7 +390,9 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 
 _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
-T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir los cambios de Codex al hacer commit, incluido el archivo compartido src/app/page.tsx.
+T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commit y desplegó T-30..T-33 (12 dic). Mientras Git siga bloqueado, deja los cambios sin commit y anótalo aquí; Claude los sube.
+
+- ✅ Revisado (Claude): el aviso de `new Date()` en `/panel/promociones` ocurre después de `requireUser` (lee cookies) y de la consulta, dentro de `<Suspense>`; el build pasa y no hace falta cambiarlo.
 
 ### 12 dic · Verificación Codex
 - Entorno con .git de solo lectura (commits pendientes) y bloqueo de junctions de Turbopack. Builds con npm run build -- --webpack. Pruebas de interfaz en Chromium a través del servidor Next en memoria, SQLite aislado y estilos compilados con Tailwind. Falta validar con teléfono físico y Vercel. El contrato admite un solo helado por código.
@@ -438,6 +481,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir 
 - 2026-12-12 · Claude · Revisé T-23..T-29 de Codex: OK (contrato respetado, build y lint limpios). Agregué el logo a /creacion y /pedido, hice commit y desplegué. En producción: creación ROS-WVEG desde el sitio → cobro (tarjeta 0000 rechazada, efectivo) → la página del cliente pasó sola a «Pedido #039» y luego a «¡Tu helado está listo!»; /pedido/[token] OK; db:check 12/12. Falta: el recorrido con el POS real y el celular físico.
 - 2026-12-12 · Claude · Recorrido completo en producción con el Poco F3 real (ADB) y la caja: celular arma «Mora andina en torre» ($5,52) → ROS-JUAK → caja «Recuperar creación» (pegando la URL) → efectivo $10, vuelto $4,48, factura 40 → el celular pasa solo a «Pedido #040 · Preparando» → segundo uso bloqueado («ya se cobró (pedido #40)») → cocina «Listo» y el celular muestra «¡Tu helado está listo!» en ~6 s → QR de la factura = /pedido/<token>, abierto en el celular OK. Línea de tiempo de la factura correcta. db:check 12/12. La tarjeta 0000 por la interfaz la prueba el usuario (por servidor ya probada). Cocina tiene 5 pendientes del 11 dic: `npm run db:demo-day` los entrega antes de grabar.
 - 2026-12-12 · Claude · Panel sin ventas hoy → muestra 7/30 días con aviso y el gráfico por hora incluye cualquier hora con ventas; Helado del día = copa más vendida que hoy se puede preparar; «Los más pedidos» desde ventas reales de 30 días (con foto, disponibles, sin repetir el Helado del día); limpieza de códigos vencidos y freno de ráfagas en el endpoint público; guion con «a quién afecta» e «impacto». Revisé e incluí T-30 y T-31 de Codex (su entorno no puede hacer commit). Producción verificada a 1366×768.
+- 2026-12-12 · Claude · Revisé y desplegué T-32/T-33 de Codex (agregué la categoría al texto que busca el filtro; «cafe» encuentra Cafetería sin tilde, probado en producción). Auditoría final contra las bases: sin incumplimientos, `db:check` 12/12. Nuevas tareas T-34..T-36 para Codex.
 
 ## 🗓️ Plan de 72 h (guía)
 
@@ -451,10 +495,10 @@ T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir 
 
 ## 📋 Checklist de entrega
 
-- [x] Los 8 módulos operativos en https://vibethon-2026.vercel.app (probados contra la base de producción; falta la venta hecha DESDE la URL de producción, abajo)
+- [x] Los 8 módulos operativos en https://vibethon-2026.vercel.app
 - [x] Vibe Pack visible (logo, paleta, micro-animación)
 - [x] Imágenes en Vercel Blob
-- [ ] Venta de prueba en producción: pago → factura → stock descontado (en local contra la misma base y desde un celular real ya funciona; falta hacerla en la URL pública)
+- [x] Venta de prueba en producción: pago → factura → stock descontado (12 dic: creación ROS-JUAK desde un celular real → caja → factura 40 → cocina → aviso en el celular)
 - [x] README: stack, uso de IA, mapa de BD, instrucciones, credenciales
 - [ ] Video en YouTube de 2:00 a 4:00 min, grabado sobre la URL de producción
 - [ ] Formulario de entrega enviado
