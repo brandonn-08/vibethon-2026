@@ -533,12 +533,11 @@ function CreationButton({ lines, name, quantity }: { lines: BuilderLine[]; name:
 
 /** Bola de helado suelta (botones de sabor y bolas elegidas). */
 function ScoopBall({ name, className = "" }: { name: string; className?: string }) {
-  const id = useId();
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
       <ellipse cx="32" cy="51" rx="18" ry="3" className="fill-black/12" />
       <g transform="translate(32 29) scale(.8)">
-        <Scoop uid={id} name={name} color={flavorColor(name)} shadow={false} />
+        <Scoop name={name} shadow={false} />
       </g>
     </svg>
   );
@@ -651,7 +650,7 @@ function IceCreamArt({
         scoops.map((name, i) => (
           <g key={i} className={variant === "full" ? "animate-scoop" : undefined}>
             <g transform={`translate(${80 + (TILT[i]?.[0] ?? 0)} ${100 - i * STACK}) rotate(${TILT[i]?.[1] ?? 0}) scale(1.03)`}>
-              <Scoop uid={id} name={name} color={flavorColor(name)} seed={i + 1} shadow={variant === "full"} />
+              <Scoop name={name} shadow={variant === "full"} />
             </g>
           </g>
         ))}

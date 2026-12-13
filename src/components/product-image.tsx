@@ -60,7 +60,7 @@ function Illustration({ category, name }: { category?: string; name: string }) {
     <svg aria-hidden viewBox="0 0 64 64" className="absolute size-full" strokeLinecap="round" strokeLinejoin="round">
       <ellipse cx="32" cy="58" rx="16" ry="3" fill={cocoa} opacity=".15" />
       {category === "Sabores" ? (
-        <g transform="translate(32 34) scale(.9)"><Scoop uid={`pi-${name}`} name={name} color={flavorColor(name)} shadow={false} /></g>
+        <g transform="translate(32 34) scale(.9)"><Scoop name={name} shadow={false} /></g>
       ) : category === "Toppings" ? (
         <Topping name={name} />
       ) : base && /vaso/i.test(name) ? (
@@ -87,8 +87,8 @@ function Illustration({ category, name }: { category?: string; name: string }) {
           <path d="M17 24L32 58L47 24Z" fill={wafer} stroke={cocoa} />
           <path d="M20 28L36 44M29 27L40 38M44 28L28 44M35 27L24 38" stroke={vanilla} strokeWidth="2" />
           <ellipse cx="32" cy="24" rx="16" ry="4" fill={cocoa} stroke={wafer} strokeWidth="3" />
-          {!base && <g transform="translate(32 16) scale(.48)"><Scoop uid={`pi-${name}`} name="vainilla" color={vanilla} /></g>}
-          {!base && double && <g transform="translate(32 4) scale(.42)"><Scoop uid={`pi-${name}`} name="vainilla" color={vanilla} seed={1} /></g>}
+          {!base && <g transform="translate(32 16) scale(.48)"><Scoop name="vainilla" /></g>}
+          {!base && double && <g transform="translate(32 4) scale(.42)"><Scoop name="vainilla" /></g>}
         </g>
       )}
     </svg>

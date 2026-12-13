@@ -432,6 +432,12 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
   Cada hash como enlace a `https://github.com/brandonn-08/vibethon-2026/commit/<hash>`.
 - **Cómo verificar:** `npm run build` y comprobar que los 5 enlaces abren el commit correcto en GitHub. `git log --reverse --oneline | head -1` sigue siendo `c93de64`.
 
+### T-41 · Textura de las bolas de helado (encargo directo del usuario)
+- **Estado:** [x] Revisada por Claude y publicada.
+- **Asignada a:** Codex
+- **Alcance:** comparar las ocho ilustraciones en tarjetas y envases. Integrarlas solo si mejoran la textura, sin cambiar precios, animaciones ni lógica de venta.
+- **Verificación:** comparar el render de los componentes, comprobar los ocho recursos, lint, typecheck y build.
+
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
@@ -451,6 +457,8 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 |---|---|---|
 
 ## 📝 Notas para Claude
+
+- ✅ (Claude, 13 dic) T-41 revisada: los ocho WebP cargan (200), el constructor, la vista previa con toppings y las tarjetas del menú se ven bien. Publicada.
 
 - T-39 y T-40 listas en local. Git denegó crear `.git/index.lock`. Pendientes de revisión, commit y publicación de `src/app/panel/pos/pos-client.tsx`, `README.md` y `PLAN.md`.
 
@@ -491,6 +499,8 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+
+- 2026-12-13 · Codex · T-41. Ocho ilustraciones WebP transparentes en `public/scoops/`, integradas en `ice-cream-scoop.tsx`, `ice-cream-builder.tsx` y `product-image.tsx`. Comparación SVG, 432 casos de render y build con Webpack correctos. Turbopack bloqueado por permisos de Windows.
 - 2026-12-12 · Claude · Foto de «Más de 38 años» nítida: la Copa Rosinelda estaba en Blob a 900×505 y el marco 4:5 la ampliaba. Subí la original del Drive reducida a 2400×1347 (`seed/copa-rosinelda-hd.jpg`, y `scripts/seed-images/copa-rosinelda.jpg` reemplazada) y actualicé `products.image_url` del id 1. `sizes` corregido a ~2,2× el marco. El mapa de «Visítanos» se queda ilustrado: un mapa de Google sería consumir un servicio externo, y las bases lo prohíben.
 - 2026-12-12 · Claude · Fotos de producto sin desenfoque: se quitó el modo `framed` de `ProductImage` (copia borrosa de fondo + máscara en los bordes) y la clase `.framed-photo`. Portada, «Los más pedidos» y menú muestran la foto original con `object-cover`.
 - 2026-12-12 · Codex · T-40 README.md con historial del repositorio. Build webpack aprobado, cinco enlaces comprobados en GitHub y primer commit c93de64 confirmado.
