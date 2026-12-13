@@ -96,6 +96,22 @@ export const promotions = sqliteTable("promotions", {
   createdAt: createdAt(),
 });
 
+// Reseñas reales de clientes (copiadas del perfil público de Google Maps) para la cinta
+// «Lo dicen nuestros clientes» del sitio. El admin las agrega u oculta en /panel/resenas.
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    author: text("author").notNull(), // como aparece en Google: «María P.»
+    stars: integer("stars").notNull(),
+    text: text("text").notNull(),
+    whenLabel: text("when_label"), // opcional: «hace 2 meses»
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [check("reviews_stars_range", sql`${t.stars} between 1 and 5`)],
+);
+
 // ───────────────────────── Inventario ─────────────────────────
 
 export const SUPPLY_UNITS = ["g", "ml", "unidad"] as const;
@@ -365,3 +381,4 @@ export type Sale = typeof sales.$inferSelect;
 export type Invoice = typeof invoices.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
 export type Promotion = typeof promotions.$inferSelect;
+export type Review = typeof reviews.$inferSelect;

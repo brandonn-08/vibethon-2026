@@ -1,23 +1,27 @@
 import "server-only";
 import { db, settings } from "@/db";
 
+// Los valores reales viven en la tabla `settings` (los carga `npm run db:seed` o
+// `npm run db:site-data` y se editan en Ajustes). Aquí solo hay vacíos de respaldo,
+// salvo el IVA, que es un parámetro con 15 % por defecto según las bases.
 export const DEFAULT_SETTINGS = {
-  iva_rate_bp: "1500", // 15 % (tarifa general vigente en Ecuador)
-  store_name: "Rosinelda",
-  store_tagline: "Heladería · Frutería · Cafetería",
-  store_since: "1988",
-  store_ruc: "1091234567001",
-  store_address: "Av. Mariano Acosta y Av. Teodoro Gómez, Ibarra, Imbabura",
-  store_phone: "+593 99 257 9079",
-  store_whatsapp: "+593 99 257 9079",
-  store_email: "artisanrosinelda@gmail.com",
-  store_hours: "Lunes a domingo · 9:00 – 19:00",
-  store_instagram: "https://www.instagram.com/rosinelda_ec",
-  store_facebook: "https://www.facebook.com/rosineldaec/",
+  iva_rate_bp: "1500",
+  store_name: "",
+  store_tagline: "",
+  store_since: "",
+  store_ruc: "",
+  store_address: "",
+  store_phone: "",
+  store_whatsapp: "",
+  store_email: "",
+  store_hours: "",
+  store_instagram: "",
+  store_facebook: "",
   // Redes opcionales: el sitio solo muestra el ícono de las que tienen enlace.
   store_tiktok: "",
   store_youtube: "",
   store_x: "",
+  store_reviews_url: "",
   hero_image_url: "",
   logo_url: "",
 } as const;

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { GOOGLE_REVIEWS_URL, REVIEWS, type Review } from "@/lib/reviews";
+import type { Review } from "@/db";
 import { Drip, Fruit } from "./fruits";
 
 const AVATAR = ["bg-brand", "bg-sky", "bg-cherry", "bg-caramel", "bg-brand-2"];
@@ -79,12 +79,12 @@ function ReviewCard({
           aria-hidden
           className={`grid size-10 shrink-0 place-items-center rounded-full font-bold text-white ${AVATAR[index % AVATAR.length]}`}
         >
-          {review.name.trim().charAt(0).toUpperCase()}
+          {review.author.trim().charAt(0).toUpperCase()}
         </span>
         <p className="min-w-0 leading-tight">
-          <span className="block truncate font-semibold">{review.name}</span>
+          <span className="block truncate font-semibold">{review.author}</span>
           <span className="text-xs text-muted">
-            Reseña en Google{review.when ? ` · ${review.when}` : ""}
+            Reseña en Google{review.whenLabel ? ` · ${review.whenLabel}` : ""}
           </span>
         </p>
       </div>
@@ -97,7 +97,8 @@ function ReviewCard({
  * mouse encima o al tocarla (CSS puro, ver `.marquee` en globals.css). Se renderiza dos
  * veces la lista para que el bucle no tenga saltos; la copia queda oculta a lectores de pantalla.
  */
-export function Reviews() {
+export function Reviews({ reviews, reviewsUrl }: { reviews: Review[]; reviewsUrl: string }) {
+  const REVIEWS = reviews;
   if (REVIEWS.length === 0) return null;
   // Con pocas reseñas, se repiten para que la cinta llene pantallas anchas.
   const base =
@@ -139,12 +140,13 @@ export function Reviews() {
         >
           ¡Lo dicen nuestros clientes!
         </h2>
-        <a
-          href={GOOGLE_REVIEWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group mt-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full bg-surface px-5 py-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-        >
+        {reviewsUrl ? (
+          <a
+            href={reviewsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full bg-surface px-5 py-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
           <GoogleG className="size-5" />
           <span className="text-sm font-semibold text-brand-2 dark:text-foreground">
             Reseñas reales de Google
@@ -152,7 +154,15 @@ export function Reviews() {
           <span className="text-sm font-bold text-brand transition group-hover:translate-x-0.5 dark:text-brand-3">
             Léelas →
           </span>
-        </a>
+          </a>
+        ) : (
+          <p className="group mt-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full bg-surface px-5 py-2 shadow-sm">
+            <GoogleG className="size-5" />
+            <span className="text-sm font-semibold text-brand-2 dark:text-foreground">
+              Reseñas reales de Google
+            </span>
+          </p>
+        )}
       </div>
       <div
         className="marquee edge-fade mt-10 pb-20"

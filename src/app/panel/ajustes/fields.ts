@@ -21,6 +21,7 @@ export const STORE_FIELDS = {
   store_tiktok: { label: "TikTok (opcional)", type: "url" },
   store_youtube: { label: "YouTube (opcional)", type: "url" },
   store_x: { label: "X / Twitter (opcional)", type: "url" },
+  store_reviews_url: { label: "Enlace a las reseñas en Google", type: "url" },
 } satisfies Record<StoreKey, Field>;
 
 export const STORE_KEYS = Object.keys(STORE_FIELDS) as StoreKey[];

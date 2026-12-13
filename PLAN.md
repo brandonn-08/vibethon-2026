@@ -303,6 +303,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 ---
 - 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
+- 2026-12-12 · Claude · Auditoría contra las bases: datos del local y reseñas ahora viven en Turso (tabla `reviews` + página /panel/resenas, `npm run db:site-data`); mapa ilustrado propio en lugar del iframe de Google Maps.
 
 ## 🗓️ Plan de 72 h (guía)
 

@@ -76,12 +76,14 @@ TURSO_AUTH_TOKEN=local-development
 
 `local-development` es un valor de ejemplo para Drizzle Kit al usar SQLite. Para conectarte a una base Turso de pruebas, usa su URL `libsql://…` y su token en esas dos variables. Agrega `BLOB_READ_WRITE_TOKEN` si quieres subir imágenes a un almacén público de Vercel Blob. Con ese token, el seed también carga las fotos de `scripts/seed-images/`. Mantén `.env.local` fuera de Git.
 
-Para inicializar **una base nueva y vacía de pruebas**, ejecuta los siguientes comandos. `npm run db:push` se usa aquí para crear las tablas. `npm run db:seed` reemplaza los datos de la aplicación con el catálogo, las recetas, las existencias, las promociones y las cuentas de demostración.
+Para inicializar **una base nueva y vacía de pruebas**, ejecuta los siguientes comandos. `npm run db:push` se usa aquí para crear las tablas. `npm run db:seed` reemplaza los datos de la aplicación con el catálogo, las recetas, las existencias, las promociones, los datos del local, las reseñas y las cuentas de demostración.
 
 ```bash
 npm run db:push
 npm run db:seed
 ```
+
+Para agregar a una base existente los datos del local y las reseñas sin borrar nada, ejecuta `npm run db:site-data`. Solo inserta lo que falta y respeta lo editado en el panel.
 
 Para llenar el panel con un día de ventas variadas, ejecuta `npm run db:demo-day`. Hace ventas reales con los mismos pasos del POS (efectivo, tarjeta y transferencia, con y sin cliente identificado), usa la hora real y deja pedidos en cocina.
 
@@ -93,7 +95,7 @@ Para una **base existente con el esquema aplicado**, inicia directamente con `np
 
 ## Mapa de la base de datos
 
-El [esquema Drizzle](src/db/schema.ts) define 14 tablas. El diagrama muestra las claves y algunas columnas relevantes.
+El [esquema Drizzle](src/db/schema.ts) define 15 tablas. El diagrama muestra las claves y algunas columnas relevantes.
 
 Los tipos de categoría son `sabor`, `cono`, `copa`, `topping`, `bebida`, `postre`, `cafeteria` y `base`.
 
@@ -215,6 +217,13 @@ erDiagram
         text key PK
         text value
     }
+    reviews {
+        integer id PK
+        text author
+        integer stars
+        text text
+        boolean active
+    }
 ```
 
 | Tabla | Por qué existe |
@@ -232,7 +241,8 @@ erDiagram
 | `sale_items` | Conserva el nombre, precio y cantidad vendidos aunque después cambie el catálogo. |
 | `payments` | Guarda los intentos con su forma de pago y resultado para poder consultarlos. |
 | `invoices` | Emite un comprobante secuencial por venta y conserva los datos de facturación y anulación. |
-| `settings` | Guarda el IVA y los datos del negocio para aplicarlos desde una sola configuración. |
+| `settings` | Guarda el IVA y los datos del negocio (dirección, horario, teléfono, redes y enlace a las reseñas) para editarlos en **Ajustes**. |
+| `reviews` | Guarda las reseñas reales de Google que muestra el sitio. El administrador las agrega u oculta en **Reseñas**. |
 
 ## Venta atómica
 

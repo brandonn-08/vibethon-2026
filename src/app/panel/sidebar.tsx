@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { href: "/panel/inventario", label: "Inventario", icon: "M20 7 12 3 4 7m16 0-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
   { href: "/panel/catalogo", label: "Catálogo", icon: "M4 6h16M4 10h16M4 14h16M4 18h16", adminOnly: true },
   { href: "/panel/promociones", label: "Promociones", icon: "M7 7h.01M7 3h5c.5 0 1 .2 1.4.6l7 7a2 2 0 0 1 0 2.8l-7 7a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12V7a4 4 0 0 1 4-4z", adminOnly: true },
+  { href: "/panel/resenas", label: "Reseñas", icon: "M11.5 3.6a.6.6 0 0 1 1 0l2.3 4.7 5.2.8c.5 0 .7.7.3 1l-3.8 3.7.9 5.2c.1.5-.4.9-.9.6L12 17.2l-4.6 2.4c-.5.3-1-.1-.9-.6l.9-5.2-3.8-3.7c-.4-.3-.2-1 .3-1l5.2-.8z", adminOnly: true },
   { href: "/panel/ajustes", label: "Ajustes", icon: "M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 0 0-1 2.5c.9 1.6-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", adminOnly: true },
 ];
 

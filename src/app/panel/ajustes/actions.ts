@@ -70,7 +70,7 @@ export async function saveStoreDetails(_prev: SettingsState, data: FormData): Pr
       return { error: "Escribe un año de apertura válido." };
     }
     if (values.store_email && !validEmail(values.store_email)) return { error: "Escribe un correo válido para el local." };
-    const socials = [values.store_instagram, values.store_facebook, values.store_tiktok, values.store_youtube, values.store_x];
+    const socials = [values.store_instagram, values.store_facebook, values.store_tiktok, values.store_youtube, values.store_x, values.store_reviews_url];
     if (!socials.every(validWebUrl)) {
       return { error: "Usa enlaces de redes sociales que empiecen por https:// o http://." };
     }

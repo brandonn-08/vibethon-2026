@@ -5,7 +5,7 @@
  * ⚠️ BORRA y vuelve a cargar TODAS las tablas de la base indicada en .env.local.
  * Carga: configuración, usuarios (admin y cajero), categorías, catálogo con
  * imágenes (subidas a Vercel Blob si hay BLOB_READ_WRITE_TOKEN), insumos,
- * recetas y promociones.
+ * recetas, promociones, datos del local y reseñas (scripts/site-data.mts).
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { hashPassword } from "../src/lib/password.ts";
 import * as s from "../src/db/schema.ts";
+import { REVIEWS, STORE_SETTINGS } from "./site-data.mts";
 
 config({ path: ".env.local" });
 
@@ -223,7 +224,7 @@ async function main() {
   // 1) Limpieza (orden inverso a las dependencias).
   for (const t of [
     s.stockMovements, s.invoices, s.payments, s.saleItems, s.sales, s.customers,
-    s.recipeItems, s.promotions, s.products, s.categories, s.supplies, s.sessions, s.users, s.settings,
+    s.reviews, s.recipeItems, s.promotions, s.products, s.categories, s.supplies, s.sessions, s.users, s.settings,
   ]) {
     await db.delete(t);
   }
@@ -237,7 +238,7 @@ async function main() {
 
   // 3) Configuración.
   await db.insert(s.settings).values([
-    { key: "iva_rate_bp", value: "1500" },
+    ...Object.entries(STORE_SETTINGS).map(([key, value]) => ({ key, value })),
     ...(hero ? [{ key: "hero_image_url", value: hero }] : []),
   ]);
 
@@ -286,6 +287,8 @@ async function main() {
     }),
   );
   await db.insert(s.recipeItems).values(recipeRows);
+
+  await db.insert(s.reviews).values(REVIEWS);
 
   await db.insert(s.promotions).values(
     PROMOS.map((p) => ({

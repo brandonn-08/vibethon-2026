@@ -7,13 +7,13 @@ import { Logo } from "@/components/brand";
 import { IceCreamBuilder } from "@/components/ice-cream-builder";
 import { ProductImage } from "@/components/product-image";
 import { SocialLinks } from "@/components/social-links";
-import { db, promotions } from "@/db";
+import { db, promotions, reviews } from "@/db";
 import { getActiveProductsWithAvailability } from "@/lib/catalog";
 import { formatMoney, priceWithIva } from "@/lib/money";
-import { REVIEWS } from "@/lib/reviews";
 import { getSettings, type Settings } from "@/lib/settings";
 import { DailyIceCream, DailyIceCreamSkeleton } from "./_home/daily-ice-cream";
 import { Drip, Fruit } from "./_home/fruits";
+import { MapCard } from "./_home/map-card";
 import { Carousel } from "./_home/carousel";
 import { HeroStage, type HeroItem } from "./_home/hero-stage";
 import { Reviews } from "./_home/reviews";
@@ -42,7 +42,7 @@ const slug = (s: string) =>
 async function HomeContent() {
   await connection(); // datos siempre frescos: un cambio en el panel se ve al instante
   const now = new Date();
-  const [settings, products, promos] = await Promise.all([
+  const [settings, products, promos, reviewRows] = await Promise.all([
     getSettings(),
     getActiveProductsWithAvailability(),
     db
@@ -56,6 +56,7 @@ async function HomeContent() {
         ),
       )
       .orderBy(desc(promotions.id)),
+    db.select().from(reviews).where(eq(reviews.active, true)).orderBy(reviews.id),
   ]);
   const ivaBp = Number(settings.iva_rate_bp);
   const iva =
@@ -449,7 +450,7 @@ async function HomeContent() {
       </section>
 
       {/* ── Reseñas (solo si hay reseñas reales cargadas en src/lib/reviews.ts) ── */}
-      <Reviews />
+      <Reviews reviews={reviewRows} reviewsUrl={settings.store_reviews_url} />
 
       {/* ── Contacto ── */}
       <section
@@ -458,7 +459,7 @@ async function HomeContent() {
         aria-labelledby="contacto-title"
       >
         <Drip
-          className={REVIEWS.length > 0 ? "text-surface-2" : "text-brand-2"}
+          className={reviewRows.length > 0 ? "text-surface-2" : "text-brand-2"}
         />
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-20">
           <SectionTitle
@@ -502,18 +503,11 @@ async function HomeContent() {
               </div>
             </div>
             <figure className="relative min-h-80 overflow-hidden rounded-[2rem] border-8 border-white bg-surface-2 shadow-2xl md:min-h-0 dark:border-surface">
-              {/* Mapa insertado de Google Maps (sin clave ni llamadas a APIs desde nuestro servidor). */}
-              <iframe
-                title={`Mapa: ${settings.store_name}, ${settings.store_address}`}
-                src={`https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 size-full border-0"
-              />
+              <MapCard name={settings.store_name} address={settings.store_address} />
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 className="absolute right-4 bottom-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5"
               >
                 📍 Cómo llegar
