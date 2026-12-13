@@ -242,7 +242,6 @@ export function HeroStage({
                     <ProductImage
                       src={item.imageUrl}
                       alt=""
-                      framed
                       priority={d <= 1}
                       sizes="(max-width: 768px) 64vw, 24vw"
                     />

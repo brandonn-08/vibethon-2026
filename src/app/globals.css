@@ -223,14 +223,6 @@ body {
     filter 0.9s ease;
 }
 
-/* Foto horizontal dentro de un marco redondo/cuadrado (ver ProductImage framed):
-   se amplía lo justo para llenar el círculo sin cortar el producto, y sus bordes
-   superior e inferior (22 % y 78 % del cuadro con fotos 16:9) se funden con el fondo. */
-.framed-photo {
-  transform: scale(var(--frame-zoom, 1.4));
-  mask-image: linear-gradient(to bottom, transparent 22%, #000 31%, #000 69%, transparent 78%);
-}
-
 /* Cinta de reseñas: se desliza sola de derecha a izquierda y se detiene al pasar
    el mouse, al tocarla o al enfocar una tarjeta con el teclado. */
 @keyframes marquee {

@@ -490,6 +490,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Claude · Fotos de producto sin desenfoque: se quitó el modo `framed` de `ProductImage` (copia borrosa de fondo + máscara en los bordes) y la clase `.framed-photo`. Portada, «Los más pedidos» y menú muestran la foto original con `object-cover`.
 - 2026-12-12 · Codex · T-40 README.md con historial del repositorio. Build webpack aprobado, cinco enlaces comprobados en GitHub y primer commit c93de64 confirmado.
 - 2026-12-12 · Codex · T-39 Aviso de IVA, etiquetas y degradado en pos-client.tsx. Build webpack y lint correctos. Caja con SQLite aislado a 375 y 1366 px en ambos temas, última categoría accesible y Copa Amor $5,46 sin cobrar.
 - 2026-12-12 · Claude · Revisé y publiqué T-38. Contrasté una revisión tipo jurado con el código: cobro doble del mismo código, última bola en dos cajas, puntos de facturas anuladas y caída durante el pago ya están cubiertos por transacciones. Las horas de 20:00 a 21:59 son reales (los reportes ya usan UTC−5). Antes de grabar: correr `db:demo-day` el domingo dentro del horario del local (limpia la cocina vieja). Nuevas T-39 (POS «sin IVA» + pista de categorías) y T-40 (README: commits del 29 nov) para Codex.

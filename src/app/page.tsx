@@ -152,7 +152,6 @@ async function HomeContent() {
                           alt={p.name}
                           category={p.categoryName}
                           sizes="(max-width: 768px) 45vw, 260px"
-                          framed
                         />
                       </div>
                       <Image
@@ -334,7 +333,6 @@ async function HomeContent() {
                         alt={p.name}
                         category={p.categoryName}
                         sizes="80px"
-                        framed
                         className="transition duration-500 group-hover:scale-110"
                       />
                     </div>
