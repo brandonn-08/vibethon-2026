@@ -119,7 +119,7 @@ export function HeroStage({
       onBlur={() => setPaused(false)}
       aria-roledescription="carrusel"
       aria-label="Productos destacados"
-      className="hero-texture relative isolate overflow-hidden pt-24 md:pt-28 [--disc:min(64vw,300px)] [--drop:26px] [--gap:min(60vw,290px)] md:[--disc:clamp(230px,23vw,360px)] md:[--drop:54px] [@media(min-width:1024px)_and_(max-height:800px)]:[--disc:clamp(180px,calc((100vh_-_400px)_*_0.75),300px)] [@media(min-width:1024px)_and_(max-height:800px)]:[--drop:38px] [@media(min-width:1024px)_and_(max-height:800px)]:pt-24 md:[--gap:clamp(200px,24vw,390px)]"
+      className="hero-texture relative isolate overflow-hidden pt-24 md:pt-28 [--disc:min(64vw,300px)] [--drop:26px] [--gap:min(60vw,290px)] md:[--disc:clamp(230px,23vw,360px)] md:[--drop:54px] [@media(min-width:1024px)_and_(max-height:800px)]:[--disc:clamp(180px,calc((100vh_-_400px)_*_0.83),320px)] [@media(min-width:1024px)_and_(max-height:800px)]:[--drop:38px] [@media(min-width:1024px)_and_(max-height:800px)]:pt-24 md:[--gap:clamp(200px,24vw,390px)]"
     >
       {/* Cúpulas de color */}
       <div
@@ -170,7 +170,7 @@ export function HeroStage({
 
       {/* Escenario con los productos en arco */}
       <div
-        className="relative mx-auto h-[calc(var(--disc)*1.32)] max-w-[1600px] touch-pan-y select-none"
+        className="relative mx-auto h-[calc(var(--disc)*1.32)] [@media(min-width:1024px)_and_(max-height:800px)]:h-[calc(var(--disc)*1.2)] max-w-[1600px] touch-pan-y select-none"
         aria-live="polite"
         onPointerDown={onSwipeStart}
         onPointerUp={onSwipeEnd}
