@@ -55,13 +55,18 @@ async function Creation({ params }: Props) {
               </>}
           </div>
           <section className="border-t-2 border-dashed border-border p-5">
-            <h2 className="mb-3 text-sm font-bold">Tu helado · IVA incluido</h2>
+            <h2 className="mb-3 text-sm font-bold">Tu helado</h2>
+            {/* Igual que la factura: precios sin IVA y el IVA sobre el subtotal (así los renglones siempre cuadran con el total). */}
             <ul className="space-y-2 text-sm">
               {lines.map(line => <li key={line.productId} className="flex justify-between gap-3">
-                <span>{line.quantity} × {line.name}</span><span>{formatMoney(line.lineTotalWithIvaCents)}</span>
+                <span>{line.quantity} × {line.name}</span><span className="tabular-nums">{formatMoney(line.unitPriceCents * line.quantity)}</span>
               </li>)}
             </ul>
-            <p className="mt-4 flex justify-between border-t border-border pt-3 text-xl font-bold">Total <span>{formatMoney(creation.totalCents)}</span></p>
+            <dl className="mt-4 space-y-1 border-t border-border pt-3 text-sm text-muted">
+              <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMoney(creation.subtotalCents)}</dd></div>
+              <div className="flex justify-between"><dt>IVA {creation.ivaRateBp / 100} %</dt><dd className="tabular-nums">{formatMoney(creation.ivaCents)}</dd></div>
+            </dl>
+            <p className="mt-2 flex justify-between text-xl font-bold">Total <span className="tabular-nums">{formatMoney(creation.totalCents)}</span></p>
           </section>
         </article>
       )}

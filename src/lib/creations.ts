@@ -11,7 +11,7 @@ import {
   type OrderTracking,
   type PublicCreation,
 } from "./creation-rules";
-import { computeTotals, priceWithIva } from "./money";
+import { computeTotals } from "./money";
 import { assertStock, SaleError, suppliesNeeded } from "./sales";
 import { getIvaRateBp } from "./settings";
 
@@ -168,7 +168,6 @@ export async function getCreation(input: string): Promise<PublicCreation | null>
         kind: p?.kind ?? "",
         quantity: i.quantity,
         unitPriceCents: p?.price ?? 0,
-        lineTotalWithIvaCents: priceWithIva(p?.price ?? 0, ivaRateBp) * i.quantity,
       };
     })
     .sort((a, b) => (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9));

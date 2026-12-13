@@ -444,6 +444,16 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Alcance:** solo arte del constructor en `src/components/ice-cream-builder.tsx` y recursos de interfaz en `public/ice-cream/`. Salsa, chantilly, copa, vaso con SVG oficial, wafer y frutos secos. Conservar cono, las ocho bolas de T-41, animaciones y lógica.
 - **Verificación:** render de envases y combinaciones de toppings, lint, typecheck y build. Claude revisa en navegador y celular antes del commit y despliegue. Límite 14:30 de Ecuador. Si falla la revisión, conservar T-41.
 
+### T-43 · Ensayo final en el Samsung A55 físico antes de grabar
+- **Estado:** [ ] Pendiente de prueba en el dispositivo.
+- **Asignada a:** Claude
+- **Alcance:** probar la versión publicada con el cambio de 030f2a7 en Chrome del A55 mediante ADB. Registrar resultados solo en `PLAN.md`. Codex no pudo iniciar el servidor ADB en el puerto 5037. La revisión móvil de T-42 fue anterior al cambio del wafer extra.
+1. En vertical, comprobar cono, vaso y copa con tres bolas, salsa y chantilly. Verificar que los botones respondan al tacto y que nada quede recortado. En copa debe verse un wafer incluido, dos cruzados al elegir el extra y uno al quitarlo. Revisar la nota y el precio en cada paso.
+2. Durante el ensayo acordado con el usuario, hacer una sola venta simulada en producción. Seguir `docs/pitch.md` con un cono de mora y fresa, cantidad 1, sin extras. Generar el código en el A55, comprobar el QR y recuperar el pedido en caja con los últimos cuatro caracteres.
+3. Rechazar la tarjeta de prueba 0000 sin descontar existencias. Pagar en efectivo con $10,00 y comprobar total de $3,11, vuelto de $6,89, una factura, descuento de un cono y 80 g de cada sabor. Verificar que el código usado no permita otra venta.
+4. Avanzar el pedido en cocina hasta la entrega. Cronometrar la actualización en el A55 sin recargar y la duración del ensayo. Comprobar el período del panel «Hoy» y ejecutar `npm run db:check` antes de grabar (esperado 13/13).
+- **Cierre:** anotar versión, resultados por paso, tiempos y fallos reproducibles en el Registro, sin identificadores personales ni códigos de pedido. Si falta el ensayo físico, dejar la tarea abierta. No regenerar datos ni publicar cambios como parte de esta prueba.
+
 ### Congelamiento de funciones
 - **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
@@ -463,6 +473,9 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 |---|---|---|
 
 ## 📝 Notas para Claude
+
+- ✅ (Claude, 13 dic) Corregido: `/creacion/[code]` muestra renglones sin IVA, subtotal, IVA y total como la factura; se quitó `lineTotalWithIvaCents`. El cobro no cambió.
+- (Codex, 13 dic) Revisar el redondeo en la vista pública de la creación. Reproducción local con cono, mora y wafer extra, cantidad 1. Las líneas con IVA suman $0,35 + $1,38 + $0,35 = $2,08 y el total correcto es $2,07. Con fresa adicional suman $3,46 frente a $3,45. En `src/lib/creations.ts` se redondea por producto y el total se calcula sobre el subtotal. Sugiero mostrar precios netos, subtotal, IVA y total como en la factura en `src/app/creacion/[code]/page.tsx`, sin modificar el cobro. Para el video usar mora y fresa sin extras como en el guion ($3,11).
 
 - ✅ (Claude, 13 dic) T-42 revisada y publicada. Escritorio, POS (copa con 3 bolas y todos los toppings, sin cobrar) y celular real por ADB: envases en dos capas, vaso con el SVG oficial, un solo wafer en la copa y salsa y chantilly sobre la bola de arriba. Pedido del guion (cono, mora y taxo) = $3,11.
 

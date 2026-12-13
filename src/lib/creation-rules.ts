@@ -51,7 +51,6 @@ export type PublicCreation = {
     kind: string; // categories.kind: base | sabor | topping
     quantity: number;
     unitPriceCents: number; // sin IVA, precio ACTUAL del catálogo
-    lineTotalWithIvaCents: number;
   }[];
   subtotalCents: number;
   ivaRateBp: number;
