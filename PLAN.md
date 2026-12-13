@@ -395,6 +395,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-12 · Codex · T-28 Factura con línea de tiempo. Verifiqué build, rechazo seguido de aprobación, tres insumos, entrega y ocultación al imprimir.
 
 - 2026-12-12 · Codex · T-29 README, mapa de 17 tablas, capturas creacion.webp y pedido-listo.webp y guion de 3:45. Markdown local, enlaces internos, comandos y build verificados.
+- 2026-12-12 · Claude · Revisé T-23..T-29 de Codex: OK (contrato respetado, build y lint limpios). Agregué el logo a /creacion y /pedido, hice commit y desplegué. En producción: creación ROS-WVEG desde el sitio → cobro (tarjeta 0000 rechazada, efectivo) → la página del cliente pasó sola a «Pedido #039» y luego a «¡Tu helado está listo!»; /pedido/[token] OK; db:check 12/12. Falta: el recorrido con el POS real y el celular físico.
 
 ## 🗓️ Plan de 72 h (guía)
 
