@@ -206,7 +206,8 @@ export function IceCreamBuilder({
               style={{ width: `${step * 34}%` }}
             />
             {STEPS.map((s, i) => {
-              const done = i < step || (i === 1 && scoops.length > 0 && step !== 1) || (i === 0 && !!base && step > 0);
+              const complete = i === 0 ? !!base && step > 0 : i === 1 ? scoops.length > 0 : tops.length > 0;
+              const done = complete && step !== i;
               return (
                 <li key={s.title} className="relative z-10 flex flex-1 flex-col items-center text-center">
                   <button
@@ -214,7 +215,7 @@ export function IceCreamBuilder({
                     onClick={() => setStep(i)}
                     aria-current={step === i ? "step" : undefined}
                     aria-label={`Paso ${i + 1}: ${s.title}`}
-                    className={`grid size-12 place-items-center rounded-full border-4 text-lg font-bold transition active:scale-90 ${
+                    className={`grid size-12 place-items-center rounded-full border-4 text-lg font-bold transition active:scale-90 ${complete ? "builder-step-pop" : ""} ${
                       step === i
                         ? "scale-110 border-brand bg-brand text-white shadow-lg shadow-brand/30"
                         : done
@@ -222,7 +223,7 @@ export function IceCreamBuilder({
                           : "border-border bg-surface text-muted hover:border-brand/50"
                     }`}
                   >
-                    {done && step !== i ? "✓" : i + 1}
+                    {done ? "✓" : i + 1}
                   </button>
                   <span className={`mt-1.5 text-sm font-bold ${step === i ? "text-brand dark:text-brand-3" : ""}`}>{s.title}</span>
                   <span className="hidden text-xs text-muted sm:block">{s.hint}</span>
@@ -640,7 +641,7 @@ function IceCreamArt({
       {/* Bolas: cada una cae sobre la anterior */}
       {variant !== "base" &&
         scoops.map((color, i) => (
-          <g key={`${i}-${color}`} className={variant === "full" ? "animate-scoop" : undefined} style={{ animationDelay: `${i * 90}ms` }}>
+          <g key={i} className={variant === "full" ? "animate-scoop" : undefined}>
             <circle cx="80" cy={100 - i * 26} r="31" fill={color} />
             <path d={`M50 ${106 - i * 26} q6 10 12 1 q6 13 12 1 q7 11 12 0 q6 13 12 1 q6 9 12 -2 v-4 H50 Z`} fill={color} />
             <circle cx="80" cy={100 - i * 26} r="31" fill={`url(#${id}shine)`} />

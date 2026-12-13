@@ -312,7 +312,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** capturas a 1280×720, 1366×768, 1920×1080 y 390×844; `npm run build`.
 
 ### T-32 · Menú público: buscador y «solo disponibles»
-- **Estado:** [~]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/app/_home/menu-filter.tsx` (nuevo, cliente) y la sección `#menu` de `src/app/page.tsx` (solo esa sección).
@@ -320,7 +320,7 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 - **Cómo verificar:** `npm run build`; a 375 px buscar «mora», «cafe» y una palabra que no exista.
 
 ### T-33 · «Arma tu helado»: animación al agregar una bola
-- **Estado:** [ ]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P2
 - **Archivos:** `src/components/ice-cream-builder.tsx` (solo lo visual) y `src/app/globals.css`.
@@ -344,7 +344,6 @@ Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi códi
 
 | Tarea | Quién | Desde |
 |---|---|---|
-| T-32 | Codex | 12 dic |
 
 ## 📝 Notas para Claude
 
@@ -372,6 +371,8 @@ T-30 a T-33 · Git denegó crear .git/index.lock. Claude debe revisar e incluir 
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Codex · T-33 Verifiqué el rebote de cada bola (360 ms) y los tres pasos (280 ms) en ice-cream-builder.tsx y globals.css. Build con webpack y prueba táctil en Chromium a 375×812 aprobados, sin efectos con movimiento reducido. Pendiente prueba en teléfono físico.
+- 2026-12-12 · Codex · T-32 Buscador e interruptor en menu-filter.tsx y #menu. Build y prueba a 375 px con teclado, mora agotada, cafe en descripción de prueba con tilde, resultado vacío y limpieza correctos.
 - 2026-12-12 · Codex · T-31 Ajusté hero-stage.tsx y HeroText. Build y capturas 1280×720, 1366×768, 1920×1080 y 390×844 en Chromium. Botones completos en ambas laptops.
 - 2026-12-12 · Codex · T-30 Horario en open-status.tsx y HeroText. Build webpack y pruebas de apertura, cierre, rango nocturno y texto sin horas correctos.
 

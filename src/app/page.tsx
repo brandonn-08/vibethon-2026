@@ -14,6 +14,7 @@ import { formatMoney, priceWithIva } from "@/lib/money";
 import { getSettings, type Settings } from "@/lib/settings";
 import { DailyIceCream, DailyIceCreamSkeleton } from "./_home/daily-ice-cream";
 import { Drip, Fruit } from "./_home/fruits";
+import { MenuFilter } from "./_home/menu-filter";
 import { MapCard } from "./_home/map-card";
 import { OpenStatus } from "./_home/open-status";
 import { Carousel } from "./_home/carousel";
@@ -313,64 +314,49 @@ async function HomeContent() {
             kicker="Precios en USD, IVA incluido"
             title="Nuestro menú"
           />
-          <nav
-            className="sticky top-16 z-20 -mx-4 mt-8 flex gap-2 overflow-x-auto [scrollbar-width:none] bg-background/90 px-4 py-3 backdrop-blur md:top-20 md:justify-center"
-            aria-label="Categorías del menú"
-          >
-            {byCategory.map(([cat]) => (
-              <a
-                key={cat}
-                href={`#cat-${slug(cat)}`}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-brand/30 px-4 py-1.5 text-sm font-semibold text-brand-2 transition hover:border-brand hover:bg-brand hover:text-white dark:text-foreground"
-              >
-                {cat}
-              </a>
-            ))}
-          </nav>
-          <div className="mt-8 space-y-14">
-            {byCategory.map(([cat, items]) => (
-              <div key={cat} id={`cat-${slug(cat)}`} className="scroll-mt-36">
-                <h3 className="flex items-center gap-3 font-display text-3xl text-brand-2 dark:text-brand-3">
-                  {cat}
-                  <span className="h-px flex-1 bg-gradient-to-r from-brand/40 to-transparent" />
-                </h3>
-                <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((p) => (
-                    <li
-                      key={p.id}
-                      id={`p-${p.id}`}
-                      className="group flex scroll-mt-40 items-center gap-4 rounded-3xl border border-border bg-surface p-3 transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg target:ring-4 target:ring-brand/40"
-                    >
-                      <div className="relative size-20 shrink-0 overflow-hidden rounded-full border-4 border-surface-2 shadow-md">
-                        <ProductImage
-                          src={p.imageUrl}
-                          alt={p.name}
-                          category={p.categoryName}
-                          sizes="80px"
-                          framed
-                          className="transition duration-500 group-hover:scale-110"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold">{p.name}</p>
-                        <p className="line-clamp-2 text-xs text-muted">
-                          {p.description}
-                        </p>
-                        {p.available === 0 && (
-                          <p className="mt-1 inline-block rounded-full bg-cherry/10 px-2 py-0.5 text-[11px] font-semibold text-cherry dark:text-brand-3">
-                            Agotado hoy
-                          </p>
-                        )}
-                      </div>
-                      <p className="self-start rounded-full bg-brand/10 px-3 py-1 text-sm font-bold text-brand dark:text-brand-3 tabular-nums">
-                        {price(p.priceCents)}
+          <MenuFilter
+            groups={byCategory.map(([name, items]) => ({
+              name,
+              id: `cat-${slug(name)}`,
+              items: items.map((p) => ({
+                id: p.id,
+                text: `${name} ${p.name} ${p.description ?? ""}`,
+                available: p.available !== 0,
+                card: (
+                  <li
+                    key={p.id}
+                    id={`p-${p.id}`}
+                    className="group flex scroll-mt-40 items-center gap-4 rounded-3xl border border-border bg-surface p-3 transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg target:ring-4 target:ring-brand/40"
+                  >
+                    <div className="relative size-20 shrink-0 overflow-hidden rounded-full border-4 border-surface-2 shadow-md">
+                      <ProductImage
+                        src={p.imageUrl}
+                        alt={p.name}
+                        category={p.categoryName}
+                        sizes="80px"
+                        framed
+                        className="transition duration-500 group-hover:scale-110"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{p.name}</p>
+                      <p className="line-clamp-2 text-xs text-muted">
+                        {p.description}
                       </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+                      {p.available === 0 && (
+                        <p className="mt-1 inline-block rounded-full bg-cherry/10 px-2 py-0.5 text-[11px] font-semibold text-cherry dark:text-brand-3">
+                          Agotado hoy
+                        </p>
+                      )}
+                    </div>
+                    <p className="self-start rounded-full bg-brand/10 px-3 py-1 text-sm font-bold text-brand dark:text-brand-3 tabular-nums">
+                      {price(p.priceCents)}
+                    </p>
+                  </li>
+                ),
+              })),
+            }))}
+          />
         </div>
       </section>
 
