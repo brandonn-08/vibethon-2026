@@ -567,18 +567,29 @@ function IceCreamArt({
 }) {
   const id = useId();
   const has = (k: string) => toppings.some((t) => t.toLowerCase().includes(k));
-  const top = 112 - scoops.length * STACK; // referencia para chispas, frutos y wafer
-  const cy = 100 - Math.max(0, scoops.length - 1) * STACK; // centro de la bola de arriba
-  const edge = cy - 31; // borde superior de la bola de arriba
-  const viewBox = variant === "topping" ? "34 36 92 92" : variant === "base" ? "28 100 104 92" : "0 -24 160 224";
+  const cy = 100 - Math.max(0, scoops.length - 1) * STACK;
+  const [dx, angle] = TILT[scoops.length - 1] ?? [0, 0];
+  const viewBox = variant === "topping" ? "34 32 92 92" : variant === "base" ? "24 76 112 122" : "0 -24 160 224";
+  const cup = shape === "copa";
+  const vessel = variant !== "topping" && shape !== "cono";
+  const filled = variant !== "base" && scoops.length > 0;
+  const wafer = has("wafer") || (cup && variant === "full");
+  // Dos recortes de la misma imagen para que el borde delantero cubra la primera bola.
+  const rim = cup ? "M28 111 Q80 124 132 111" : "M28 109 Q80 127 132 109";
+  const container = cup ? (
+    <image href="/ice-cream/copa.webp" x="28" y="104" width="104" height="86" />
+  ) : (
+    <image href="/ice-cream/vaso.webp" x="35" y="104" width="90" height="73" />
+  );
   return (
     <svg viewBox={viewBox} className={className} role={variant === "full" ? "img" : undefined} aria-label={variant === "full" ? "Vista previa del helado" : undefined} aria-hidden={variant === "full" ? undefined : true}>
       <defs>
-        <linearGradient id={`${id}glass`} x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="0.5" stopColor="#E8F6FB" />
-          <stop offset="1" stopColor="#CDEBF5" />
-        </linearGradient>
+        {vessel && (
+          <>
+            <clipPath id={`${id}back`}><path d={`${rim} V100 H28 Z`} transform="translate(0 1)" /></clipPath>
+            <clipPath id={`${id}front`}><path d={`${rim} V194 H28 Z`} /></clipPath>
+          </>
+        )}
         {/* Cono de galleta: tostado con luz a la izquierda, rejilla en relieve y grano horneado */}
         <linearGradient id={`${id}cone`} x1="0" x2="1">
           <stop offset="0" stopColor="#F0C47E" />
@@ -602,7 +613,7 @@ function IceCreamArt({
           <feComposite in="c" in2="SourceGraphic" operator="in" />
         </filter>
       </defs>
-      {variant !== "topping" && <ellipse cx="80" cy="192" rx="44" ry="5" className="fill-black/10" />}
+      {variant !== "topping" && <ellipse cx="80" cy={shape === "vaso" ? 176 : 191} rx={cup ? 31 : 36} ry="4" className="fill-black/10" />}
 
       {/* Envase */}
       {variant !== "topping" && shape === "cono" && (
@@ -623,25 +634,13 @@ function IceCreamArt({
           <path d="M48 113.6 H96" stroke="#FFF1D2" strokeOpacity=".6" strokeWidth="1.2" strokeLinecap="round" />
         </g>
       )}
-      {variant !== "topping" && shape === "vaso" && (
-        <g>
-          <path d="M42 114 H118 L107 188 H53 Z" fill={`url(#${id}glass)`} stroke="#7DCBE3" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M46 132 H114" stroke="#E81F76" strokeWidth="6" opacity="0.85" />
-          <path d="M50 120 L58 182" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
-        </g>
+      {vessel && <g clipPath={`url(#${id}back)`}>{container}</g>}
+      {cup && variant === "base" && (
+        <image href="/ice-cream/wafer.webp" x="93" y="78" width="14" height="41" transform="rotate(21 100 111)" />
       )}
-      {variant !== "topping" && shape === "copa" && (
-        <g>
-          <path d="M34 110 H126 Q122 154 80 158 Q38 154 34 110 Z" fill={`url(#${id}glass)`} stroke="#7DCBE3" strokeWidth="3" />
-          <path d="M44 118 Q46 140 62 148" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.8" />
-          <rect x="76" y="158" width="8" height="22" fill="#7DCBE3" />
-          <rect x="56" y="180" width="48" height="8" rx="4" fill="#7DCBE3" />
-          {variant === "base" && (
-            <g>
-              <path d="M48 112 q8 -16 16 -4 q8 -16 16 -2 q8 -16 16 -2 q8 -14 16 4 Z" fill="#FFFFFF" stroke="#E6D9C3" strokeWidth="1.5" />
-              <rect x="96" y="92" width="9" height="26" rx="2" fill="#E9B872" stroke="#B9823F" strokeWidth="1.5" transform="rotate(16 100 104)" />
-            </g>
-          )}
+      {filled && wafer && (
+        <g transform={`translate(${80 + dx} ${cy}) rotate(23)`}>
+          <image href="/ice-cream/wafer.webp" x="9" y="-55" width="16" height="46" />
         </g>
       )}
 
@@ -655,42 +654,30 @@ function IceCreamArt({
           </g>
         ))}
 
-      {/* La copa trae crema y wafer de serie */}
-      {variant === "full" && shape === "copa" && scoops.length > 0 && (
-        <g className="animate-scoop">
-          <path d="M44 114 q9 -12 18 -2 q9 -12 18 0 q9 -12 18 0 q9 -10 18 2 Z" fill="#FFFFFF" stroke="#E6D9C3" strokeWidth="1.5" />
+      {cup && (variant === "base" || filled) && (
+        <g className={variant === "full" ? "animate-scoop" : undefined}>
+          <image href="/ice-cream/crema.webp" x="39" y="102" width="82" height="23" />
+        </g>
+      )}
+      {vessel && (
+        <g clipPath={`url(#${id}front)`}>
+          {container}
+          {!cup && <image href="/logo-rosinelda.svg" x="59" y="122" width="42" height="44" />}
         </g>
       )}
 
-      {/* Toppings (siguen a la bola de arriba) */}
-      {variant !== "base" && scoops.length > 0 && (
-        <g transform={`translate(${TILT[scoops.length - 1]?.[0] ?? 0} 0)`}>
-          {has("salsa") && (
-            <path
-              d={`M49 ${cy - 4} A31 31 0 0 1 111 ${cy - 4} l0 6 q-3 8 -6 0 q-4 12 -8 0 q-4 7 -8 0 q-4 13 -8 0 q-4 8 -8 0 q-4 11 -8 0 q-4 6 -8 0 q-4 9 -8 0 Z`}
-              fill="#4A2512"
-              opacity="0.94"
-            />
-          )}
+      {/* La salsa y los trocitos siguen la inclinación de la bola superior. */}
+      {filled && (
+        <g transform={`translate(${80 + dx} ${cy})`}>
+          <g transform={`rotate(${angle})`}>
+            {has("salsa") && <image href="/ice-cream/salsa.webp" x="-26" y="-31" width="52" height="42" preserveAspectRatio="none" />}
+            {has("frutos") && <image href="/ice-cream/frutos.webp" x="-23" y="-18" width="46" height="14" />}
+            {has("chispas") && <image href="/ice-cream/chispas.webp" x="-23" y={has("frutos") ? -8 : -20} width="46" height="15" />}
+          </g>
           {has("chantilly") && (
-            <path
-              d={`M58 ${edge + 10} q22 -14 44 0 q-2 -10 -10 -12 q4 -10 -6 -16 q-2 -8 -6 -8 q-4 0 -6 8 q-10 6 -6 16 q-8 2 -10 12 Z`}
-              fill="#FFFFFF"
-              stroke="#E6D9C3"
-              strokeWidth="1.5"
-              className={variant === "full" ? "animate-scoop" : undefined}
-            />
-          )}
-          {has("chispas") &&
-            [[64, 16], [78, 8], [94, 16], [70, 26], [88, 27], [58, 24], [100, 25], [82, 18]].map(([x, y], i) => (
-              <rect key={i} x={x} y={top + y - 12} width="7" height="2.8" rx="1.4" fill={["#BB1F34", "#FBD356", "#7DCBE3", "#61340E"][i % 4]} transform={`rotate(${i * 37} ${x + 3} ${top + y - 11})`} />
-            ))}
-          {has("frutos") &&
-            [[68, 12], [86, 9], [78, 21], [96, 21], [60, 22]].map(([x, y], i) => (
-              <ellipse key={i} cx={x} cy={top + y - 10} rx="3.6" ry="2.6" fill="#B98A57" stroke="#7C5530" strokeWidth="0.8" transform={`rotate(${i * 50} ${x} ${top + y - 10})`} />
-            ))}
-          {(has("wafer") || (variant === "full" && shape === "copa")) && (
-            <rect x="96" y={top - 22} width="10" height="38" rx="2" fill="#E9B872" stroke="#B9823F" strokeWidth="1.5" transform={`rotate(18 101 ${top})`} />
+            <g className={variant === "full" ? "animate-scoop" : undefined}>
+              <image href="/ice-cream/chantilly.webp" x="-20" y="-56" width="40" height="37" />
+            </g>
           )}
         </g>
       )}
