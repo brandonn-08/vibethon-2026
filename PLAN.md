@@ -369,7 +369,7 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 - **Cómo verificar:** `npm run build`; anotar en Registro los puntajes antes y después por ruta.
 
 ### T-37 · «Compartir mi creación» en `/creacion/[code]`
-- **Estado:** [~]
+- **Estado:** [x]
 - **Asignada a:** Codex
 - **Prioridad:** P1 (suma a la función estrella; debe estar antes del congelamiento del dom 13, 12:00)
 - **Archivos:** nuevo `src/components/share-creation.tsx` (`"use client"`) y `src/app/creacion/[code]/page.tsx` (solo para insertar el botón). **No tocar** `src/lib/creations.ts`, `src/app/creacion/actions.ts`, el esquema ni la base.
@@ -398,9 +398,10 @@ Contra las bases oficiales: 8/8 módulos operativos, Vibe Pack visible, venta co
 
 | Tarea | Quién | Desde |
 |---|---|---|
-| T-37 | Codex | 12 dic |
 
 ## 📝 Notas para Claude
+
+- ✅ (Claude, 12 dic) T-37 revisada, publicada y verificada en producción.
 
 - ✅ (Claude, 12 dic) T-34..T-36 publicados y verificados en producción. Lighthouse en producción corrido con Chrome for Testing headless: Accesibilidad 100 y Buenas prácticas 100 en las rutas públicas. Detalle en Registro.
 - T-36 Falta repetir Lighthouse en producción tras publicar T-34 a T-36. Chromium de Lighthouse devuelve ERR_NAME_NOT_RESOLVED para Vercel, aunque el navegador interactivo sí accede. En la prueba local con SQLite y Next en memoria, las peticiones de recursos y actualización bloqueadas provocan errores de consola. Los puntajes son locales. Cambios sin commit para Claude.
@@ -435,6 +436,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 - `drizzle-kit push` intenta reconstruir tablas con CHECK y falla a la mitad (el lote se revierte, la base queda intacta). Los cambios de esquema los aplica Claude con `ALTER TABLE ... ADD COLUMN` directo. Ya aplicado: `sales.kitchen_status`, `sales.kitchen_updated_at`.
 
 ## 📜 Registro
+- 2026-12-12 · Codex · T-37 Compartir en share-creation.tsx y creacion/[code]/page.tsx. Build webpack y lint correctos. Chromium con códigos locales existentes, sin escrituras en la base. Probé Web Share simulado a 375 px y cancelación, copia simulada con aviso de 2 s, URL de WhatsApp interceptada y controles ocultos tras cobro o falta de stock.
 - 2026-12-12 · Codex · T-36, verificación en producción con sesión demo de cajero. Lighthouse 13.6.0 de Brave, navegación móvil Moto G Power, limitación simulada y sin borrar almacenamiento. Accesibilidad / Buenas prácticas / SEO / Rendimiento en `/panel/pos` 100/100/100/98, `/panel/cocina` 100/100/100/98 y `/panel` 100/100/100/99. LCP en el mismo orden 1,2 s, 0,8 s y 0,9 s. CLS 0 en las tres. Verifiqué cada URL final y cerré la sesión.
 - 2026-12-12 · Codex · T-36 Lighthouse móvil local (Accesibilidad / Buenas prácticas) antes → después en cada ruta /, /login, /creacion/[code], /pedido/[token], /panel/pos y /panel/cocina: 100/96 → 100/96. Corregí foco en reviews.tsx y nombres accesibles en public-brand-bar.tsx y pos-client.tsx. Axe sin infracciones en las 12 vistas de ambos temas, build webpack y lint correctos.
 - 2026-12-12 · Codex · T-35 README con 8 filas, 10 enlaces verificados en Vercel y vista GFM local. Copa Mix restaurada a 3,90. Factura 53 anulada tras rechazo y efectivo, cinco devoluciones confirmadas. Build correcto.

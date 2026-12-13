@@ -7,6 +7,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { PublicBrandBar } from "@/components/public-brand-bar";
+import { ShareCreation } from "@/components/share-creation";
 import { getCreation } from "@/lib/creations";
 import { formatMoney } from "@/lib/money";
 
@@ -50,6 +51,7 @@ async function Creation({ params }: Props) {
                 <div className="mx-auto my-2 w-48 overflow-hidden rounded-xl" role="img" aria-label="QR de tu creación" dangerouslySetInnerHTML={{ __html: svg }} />
                 <p className="text-sm font-semibold">Muestra este código en caja: el cajero carga tu helado tal cual</p>
                 <p className="mt-2 text-xs text-muted">Válido hasta {expiresAt.toLocaleString("es-EC", { timeZone: "America/Guayaquil", dateStyle: "medium", timeStyle: "short" })}</p>
+                <ShareCreation url={url} name={name} />
               </>}
           </div>
           <section className="border-t-2 border-dashed border-border p-5">
