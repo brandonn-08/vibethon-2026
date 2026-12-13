@@ -12,7 +12,7 @@ export type PosProduct = {
   categoryName: string;
   categoryKind: string;
   featured: boolean;
-  /** Unidades que se pueden preparar con el stock actual (null = sin receta). */
+  /** Unidades que se pueden preparar con el stock actual (los productos sin receta no se listan). */
   available: number | null;
 };
 
@@ -46,7 +46,8 @@ export async function getActiveProductsWithAvailability(): Promise<PosProduct[]>
     const can = Math.floor(r.stock / r.qty);
     avail.set(r.productId, Math.min(avail.get(r.productId) ?? Infinity, can));
   }
-  return rows.map((p) => ({ ...p, available: avail.has(p.id) ? avail.get(p.id)! : null }));
+  // Un producto sin receta no se puede vender (no descontaría inventario): no se ofrece.
+  return rows.filter((p) => avail.has(p.id)).map((p) => ({ ...p, available: avail.get(p.id)! }));
 }
 
 export async function getCategories() {

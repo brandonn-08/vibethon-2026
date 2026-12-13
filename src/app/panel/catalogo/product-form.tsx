@@ -26,7 +26,7 @@ export function ProductForm({ product, categories }: { product?: ProductFields; 
   const [categoryId, setCategoryId] = useState(String(product?.categoryId ?? ""));
   const [price, setPrice] = useState(product ? (product.priceCents / 100).toFixed(2) : "");
   const [featured, setFeatured] = useState(product?.featured ?? false);
-  const [active, setActive] = useState(product?.active ?? true);
+  const [active, setActive] = useState(product?.active ?? false);
   const imageReference = useRef("");
 
   const [state, action, pending] = useActionState(async (prev: CatalogState, data: FormData) => {
@@ -115,9 +115,10 @@ export function ProductForm({ product, categories }: { product?: ProductFields; 
             Destacado
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="active" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-brand" />
+            <input type="checkbox" name="active" checked={active} disabled={!product} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-brand" />
             Activo
           </label>
+          {!product && <p className="basis-full text-xs font-normal text-muted">Nace inactivo: actívalo cuando tenga su receta.</p>}
         </div>
 
         <Feedback state={state} success="Producto guardado." />

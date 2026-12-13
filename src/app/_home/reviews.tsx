@@ -79,7 +79,7 @@ function ReviewCard({
           aria-hidden
           className={`grid size-10 shrink-0 place-items-center rounded-full font-bold text-white ${AVATAR[index % AVATAR.length]}`}
         >
-          {review.author.trim().charAt(0).toUpperCase()}
+          🍦
         </span>
         <p className="min-w-0 leading-tight">
           <span className="block truncate font-semibold">{review.author}</span>

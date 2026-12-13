@@ -1,9 +1,9 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductImage } from "@/components/product-image";
-import { categories, db, products } from "@/db";
+import { categories, db, products, recipeItems } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { getCategories } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
@@ -39,7 +39,11 @@ async function Catalog({ searchParams }: Pick<PageProps<"/panel/catalogo">, "sea
   const [categoryOptions, rows] = await Promise.all([
     getCategories(),
     db
-      .select({ product: products, category: categories.name })
+      .select({
+        product: products,
+        category: categories.name,
+        recipeSize: sql<number>`(select count(*) from ${recipeItems} where ${recipeItems.productId} = ${products.id})`,
+      })
       .from(products)
       .innerJoin(categories, eq(categories.id, products.categoryId))
       .where(categoryId ? eq(products.categoryId, categoryId) : undefined)
@@ -73,7 +77,7 @@ async function Catalog({ searchParams }: Pick<PageProps<"/panel/catalogo">, "sea
       )}
       {items.length > 0 && (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map(({ product, category }) => (
+          {items.map(({ product, category, recipeSize }) => (
             <li key={product.id} className="rounded-2xl border border-border bg-surface p-4">
               <div className="flex items-start gap-4">
                 <div className="relative size-20 shrink-0 overflow-hidden rounded-xl">
@@ -87,6 +91,9 @@ async function Catalog({ searchParams }: Pick<PageProps<"/panel/catalogo">, "sea
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${product.active ? "bg-brand/10 text-brand dark:text-brand-3" : "bg-surface-2 text-muted"}`}>
                       {product.active ? "Activo" : "Inactivo"}
                     </span>
+                    {Number(recipeSize) === 0 && (
+                      <span className="rounded-full bg-brand-3/30 px-2 py-0.5 text-xs font-medium">Receta incompleta</span>
+                    )}
                   </div>
                 </div>
               </div>

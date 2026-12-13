@@ -102,7 +102,7 @@ export const reviews = sqliteTable(
   "reviews",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    author: text("author").notNull(), // como aparece en Google: «María P.»
+    author: text("author").notNull(), // anónimo («Cliente de Google»): sin datos de personas reales
     stars: integer("stars").notNull(),
     text: text("text").notNull(),
     whenLabel: text("when_label"), // opcional: «hace 2 meses»
@@ -219,10 +219,19 @@ export const sales = sqliteTable(
     paidAt: integer("paid_at", { mode: "timestamp" }),
     kitchenStatus: text("kitchen_status", { enum: KITCHEN_STATUSES }), // null hasta que se paga
     kitchenUpdatedAt: integer("kitchen_updated_at", { mode: "timestamp" }),
+    // Seguimiento público del pedido (/pedido/[token]): aleatorio, se asigna al cobrar.
+    // No es el id ni el número de factura, así nadie puede adivinar pedidos ajenos.
+    trackToken: text("track_token"),
+    // Helado armado por el cliente en el sitio y recuperado en caja con su código.
+    creationCode: text("creation_code").references(() => creations.code),
   },
   (t) => [
     index("sales_status_paid_idx").on(t.status, t.paidAt),
     index("sales_customer_idx").on(t.customerId, t.status),
+    uniqueIndex("sales_track_token_uq").on(t.trackToken),
+    // La base garantiza que un código de creación se cobra UNA sola vez
+    // (si esa venta se anula, el código vuelve a quedar libre).
+    uniqueIndex("sales_creation_paid_uq").on(t.creationCode).where(sql`status = 'pagada'`),
     check("sales_total_ok", sql`${t.totalCents} = ${t.taxableCents} + ${t.ivaCents}`),
     check("sales_taxable_ok", sql`${t.taxableCents} = ${t.subtotalCents} - ${t.discountCents}`),
   ],
@@ -246,6 +255,38 @@ export const saleItems = sqliteTable(
   (t) => [
     index("sale_items_sale_idx").on(t.saleId),
     check("sale_items_qty_pos", sql`${t.quantity} > 0`),
+  ],
+);
+
+// ───────────────────────── Creaciones del cliente ─────────────────────────
+
+// «Arma tu helado» en el sitio público → código único (ROS-7K2M) que el cajero recupera.
+// No reserva stock ni guarda precios: al cobrar, precios y existencias salen de la base.
+export const creations = sqliteTable(
+  "creations",
+  {
+    code: text("code").primaryKey(), // ROS-XXXX
+    name: text("name").notNull(), // nombre divertido: «Mora andina doble»
+    createdAt: createdAt(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [index("creations_expires_idx").on(t.expiresAt)],
+);
+
+export const creationItems = sqliteTable(
+  "creation_items",
+  {
+    creationCode: text("creation_code")
+      .notNull()
+      .references(() => creations.code, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id),
+    quantity: integer("quantity").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.creationCode, t.productId] }),
+    check("creation_items_qty_pos", sql`${t.quantity} > 0`),
   ],
 );
 
@@ -352,6 +393,7 @@ export const salesRelations = relations(sales, ({ one, many }) => ({
   items: many(saleItems),
   payments: many(payments),
   invoice: one(invoices, { fields: [sales.id], references: [invoices.saleId] }),
+  creation: one(creations, { fields: [sales.creationCode], references: [creations.code] }),
 }));
 
 export const saleItemsRelations = relations(saleItems, ({ one }) => ({
@@ -369,6 +411,16 @@ export const invoicesRelations = relations(invoices, ({ one }) => ({
   issuer: one(users, { fields: [invoices.issuedBy], references: [users.id] }),
 }));
 
+export const creationsRelations = relations(creations, ({ many }) => ({
+  items: many(creationItems),
+  sales: many(sales),
+}));
+
+export const creationItemsRelations = relations(creationItems, ({ one }) => ({
+  creation: one(creations, { fields: [creationItems.creationCode], references: [creations.code] }),
+  product: one(products, { fields: [creationItems.productId], references: [products.id] }),
+}));
+
 export const promotionsRelations = relations(promotions, ({ one }) => ({
   product: one(products, { fields: [promotions.productId], references: [products.id] }),
 }));
@@ -382,3 +434,4 @@ export type Invoice = typeof invoices.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
 export type Promotion = typeof promotions.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
+export type Creation = typeof creations.$inferSelect;

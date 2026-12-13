@@ -34,11 +34,11 @@ export function ReviewForm() {
     <form ref={formRef} action={action} className="grid gap-4 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-2">
       <h2 className="text-lg font-semibold sm:col-span-2">Agregar reseña</h2>
       <p className="-mt-2 text-sm text-muted sm:col-span-2">
-        Copia solo reseñas reales del perfil de Google Maps del local, con el nombre y las estrellas que puso el cliente.
+        Copia solo reseñas reales del perfil de Google Maps del local, con las estrellas que puso el cliente. Sin nombres reales: el autor queda como «Cliente de Google».
       </p>
       <label className="grid gap-1.5 text-sm font-medium">
-        Nombre (como aparece en Google)
-        <input name="author" required maxLength={40} placeholder="María P." className={fieldClass} />
+        Autor (anónimo)
+        <input name="author" maxLength={40} placeholder="Cliente de Google" className={fieldClass} />
       </label>
       <label className="grid gap-1.5 text-sm font-medium">
         Estrellas

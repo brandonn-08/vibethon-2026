@@ -115,7 +115,7 @@ const PRODUCTS: P[] = [
     desc: "Fresa y vainilla con fresas frescas, crema y salsa de chocolate.",
     recipe: [["Helado de fresa", BOLA * 2], ["Helado de vainilla", BOLA], ["Fresas frescas", 100], ["Crema chantilly", 30], ["Salsa de chocolate", 20], ["Vaso de copa (desechable)", 1]] },
   { name: "Copa Mix", cat: "Copas", price: 390, img: "copa-mix.jpg",
-    desc: "Dos sabores a elección con chispas y galleta wafer.",
+    desc: "Vainilla y chocolate con chispas y galleta wafer. ¿Otros sabores? Ármala en «Arma tu helado».",
     recipe: [["Helado de vainilla", BOLA], ["Helado de chocolate", BOLA], ["Chispas de chocolate", 15], ["Galleta wafer", 1], ["Vaso de copa (desechable)", 1]] },
   { name: "Copa Payaso", cat: "Copas", price: 350, img: "copa-payaso.jpg",
     desc: "La favorita de los niños: helado de fresa con cono, chispas y cereza.",
@@ -145,7 +145,7 @@ const PRODUCTS: P[] = [
   })),
   // Conos y paletas
   { name: "Cono simple", cat: "Conos y paletas", price: 150,
-    desc: "Cono de galleta crocante con una bola del sabor que elijas.",
+    desc: "Cono de galleta crocante con una bola de vainilla. ¿Otro sabor? Ármalo en «Arma tu helado».",
     recipe: [["Cono de galleta", 1], ["Helado de vainilla", BOLA]] },
   { name: "Cono doble", cat: "Conos y paletas", price: 250,
     desc: "Cono de galleta con dos bolas.",
@@ -214,7 +214,7 @@ const PROMOS = [
   { title: "Copa Frisky + Latte frío", badge: "-15%", product: "Copa Frisky", img: "copa-frisky.jpg",
     description: "El combo perfecto para la tarde con 15 % de descuento en caja." },
   { title: "Desayunos de fin de semana", badge: "Nuevo", product: "Desayuno Rosinelda", img: "desayuno.jpg",
-    description: "Sábados y domingos desde las 8:00, desayunos completos con fruta fresca." },
+    description: "Sábados y domingos desde las 9:00, desayunos completos con fruta fresca." },
 ];
 
 async function main() {
@@ -223,7 +223,7 @@ async function main() {
 
   // 1) Limpieza (orden inverso a las dependencias).
   for (const t of [
-    s.stockMovements, s.invoices, s.payments, s.saleItems, s.sales, s.customers,
+    s.stockMovements, s.invoices, s.payments, s.saleItems, s.sales, s.creationItems, s.creations, s.customers,
     s.reviews, s.recipeItems, s.promotions, s.products, s.categories, s.supplies, s.sessions, s.users, s.settings,
   ]) {
     await db.delete(t);

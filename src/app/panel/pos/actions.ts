@@ -2,6 +2,8 @@
 
 import { refresh } from "next/cache";
 import { assertUser, AuthError } from "@/lib/auth";
+import type { PublicCreation } from "@/lib/creation-rules";
+import { getCreation } from "@/lib/creations";
 import type { Discount } from "@/lib/money";
 import {
   attemptPayment,
@@ -27,6 +29,8 @@ export async function startSaleAction(input: {
   discount: Discount;
   customer: CustomerInput;
   redeemReward?: boolean;
+  /** Código de la creación recuperada con «Recuperar creación» (se cobra una sola vez). */
+  creationCode?: string;
 }): Promise<{ ok: true; saleId: number } | Fail> {
   try {
     const user = await assertUser();
@@ -67,5 +71,24 @@ export async function loyaltyLookupAction(idNumber: string) {
     return await loyaltyByIdNumber(id);
   } catch {
     return null;
+  }
+}
+
+/**
+ * «Recuperar creación»: el cajero escribe o escanea el código del cliente (acepta
+ * «ROS-7K2M», «7k2m» o la URL /creacion/ROS-7K2M). Devuelve la creación con precios
+ * actuales; si no se puede cobrar, `message` dice por qué y no se agrega nada.
+ */
+export async function loadCreationAction(code: string): Promise<{ ok: true; creation: PublicCreation } | Fail> {
+  try {
+    await assertUser();
+    const creation = await getCreation(code);
+    if (!creation) return { ok: false, message: "No encontramos esa creación. Revisa el código." };
+    if (creation.order) return { ok: false, message: `La creación ${creation.code} ya se cobró (pedido #${creation.order.orderNumber}).` };
+    if (creation.expired) return { ok: false, message: `La creación ${creation.code} ya venció. Pide al cliente que la arme de nuevo.` };
+    if (!creation.available) return { ok: false, message: `No alcanza para preparar ${creation.code}: ${creation.missing.join("; ")}. Sugiere cambiar el sabor.` };
+    return { ok: true, creation };
+  } catch (err) {
+    return toFail(err);
   }
 }

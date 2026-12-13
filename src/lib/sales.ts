@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import {
   categories,
+  creations,
   customers,
   db,
   invoices,
@@ -15,6 +16,7 @@ import {
   type PaymentMethod,
 } from "@/db";
 import type { SessionUser } from "./auth";
+import { normalizeCreationCode } from "./creation-rules";
 import { type LoyaltyStatus, loyaltyFrom, rewardCentsFor } from "./loyalty-rules";
 import { computeTotals, type Discount, formatMoney } from "./money";
 import { getIvaRateBp } from "./settings";
@@ -55,7 +57,30 @@ export type SaleInput = {
   customer: CustomerInput;
   /** Canjear el premio de fidelidad (un helado gratis) en esta venta. */
   redeemReward?: boolean;
+  /** Código de la creación del cliente recuperada en caja («ROS-7K2M»). */
+  creationCode?: string;
 };
+
+/** Token aleatorio para el seguimiento público /pedido/[token] (128 bits, URL-safe). */
+function randomTrackToken() {
+  return Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64url");
+}
+
+/** Lanza SaleError si el código no existe, venció o ya se cobró. Devuelve el código normalizado. */
+async function assertCreationUsable(q: DbOrTx, input: string, excludeSaleId = 0) {
+  const code = normalizeCreationCode(input);
+  if (!code) throw new SaleError("Código de creación no válido.");
+  const [c] = await q.select({ expiresAt: creations.expiresAt }).from(creations).where(eq(creations.code, code)).limit(1);
+  if (!c) throw new SaleError(`No existe la creación ${code}.`);
+  if (c.expiresAt.getTime() < Date.now()) throw new SaleError(`La creación ${code} ya venció. Pide al cliente que la arme de nuevo.`);
+  const [paid] = await q
+    .select({ id: sales.id })
+    .from(sales)
+    .where(and(eq(sales.creationCode, code), eq(sales.status, "pagada"), ne(sales.id, excludeSaleId)))
+    .limit(1);
+  if (paid) throw new SaleError(`La creación ${code} ya se cobró.`);
+  return code;
+}
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DbOrTx = typeof db | Tx;
@@ -87,13 +112,17 @@ export async function loyaltyByIdNumber(idNumber: string) {
 }
 
 /** Insumos que consume una lista de (producto, cantidad), agregados por insumo. */
-async function suppliesNeeded(q: DbOrTx, lines: { productId: number; quantity: number }[]) {
+export async function suppliesNeeded(q: DbOrTx, lines: { productId: number; quantity: number }[]) {
   const ids = [...new Set(lines.map((l) => l.productId))];
   if (ids.length === 0) return new Map<number, number>();
   const recipe = await q
     .select({ productId: recipeItems.productId, supplyId: recipeItems.supplyId, qty: recipeItems.quantity })
     .from(recipeItems)
     .where(inArray(recipeItems.productId, ids));
+  // Regla del negocio: todo producto vendido descuenta insumos. Sin receta no se vende.
+  const withRecipe = new Set(recipe.map((r) => r.productId));
+  if (ids.some((id) => !withRecipe.has(id)))
+    throw new SaleError("Un producto del pedido no tiene receta: complétala en Catálogo antes de venderlo.");
   const need = new Map<number, number>();
   for (const line of lines) {
     for (const r of recipe) {
@@ -106,7 +135,7 @@ async function suppliesNeeded(q: DbOrTx, lines: { productId: number; quantity: n
 }
 
 /** Lanza SaleError si algún insumo no alcanza. */
-async function assertStock(q: DbOrTx, need: Map<number, number>) {
+export async function assertStock(q: DbOrTx, need: Map<number, number>) {
   if (need.size === 0) return;
   const rows = await q
     .select({ id: supplies.id, name: supplies.name, stock: supplies.stock, unit: supplies.unit })
@@ -164,6 +193,7 @@ export async function createPendingSale(user: SessionUser, input: SaleInput): Pr
   await assertStock(db, await suppliesNeeded(db, lines));
 
   const customer = normalizeCustomer(input.customer);
+  const creationCode = input.creationCode ? await assertCreationUsable(db, input.creationCode) : null;
 
   // Premio de fidelidad: un helado gratis = descuento por el helado más caro del pedido.
   let rewardCents = 0;
@@ -194,7 +224,7 @@ export async function createPendingSale(user: SessionUser, input: SaleInput): Pr
     }
     const [sale] = await tx
       .insert(sales)
-      .values({ userId: user.id, customerId, status: "pendiente", rewardCents, ...totals })
+      .values({ userId: user.id, customerId, status: "pendiente", rewardCents, creationCode, ...totals })
       .returning({ id: sales.id });
     await tx.insert(saleItems).values(
       lines.map((l) => ({
@@ -257,7 +287,7 @@ async function simulate(p: PaymentInput, totalCents: number) {
 }
 
 export type PaymentResult =
-  | { ok: true; invoiceId: number; invoiceNumber: number; changeCents?: number; message: string }
+  | { ok: true; invoiceId: number; invoiceNumber: number; trackToken: string; changeCents?: number; message: string }
   | { ok: false; message: string };
 
 export async function attemptPayment(user: SessionUser, saleId: number, input: PaymentInput): Promise<PaymentResult> {
@@ -286,12 +316,22 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
 
   try {
     const result = await db.transaction(async (tx) => {
+      // 0) Código de creación: se cobra una sola vez (además lo garantiza el índice
+      //    único parcial sales_creation_paid_uq).
+      if (sale.creationCode) await assertCreationUsable(tx, sale.creationCode, saleId);
+
       // 1) La venta debe seguir pendiente (evita doble cobro si se pulsa dos veces).
       const closed = await tx
         .update(sales)
-        .set({ status: "pagada", paidAt: new Date(), kitchenStatus: "en_preparacion", kitchenUpdatedAt: new Date() })
+        .set({
+          status: "pagada",
+          paidAt: new Date(),
+          kitchenStatus: "en_preparacion",
+          kitchenUpdatedAt: new Date(),
+          trackToken: randomTrackToken(),
+        })
         .where(and(eq(sales.id, saleId), eq(sales.status, "pendiente")))
-        .returning({ id: sales.id });
+        .returning({ id: sales.id, trackToken: sales.trackToken });
       if (closed.length === 0) throw new SaleError("Esta venta ya fue cobrada.");
 
       // 1b) Canje de premio: se vuelve a validar DENTRO de la transacción, para que
@@ -370,12 +410,13 @@ export async function attemptPayment(user: SessionUser, saleId: number, input: P
           issuedBy: user.id,
         })
         .returning({ id: invoices.id, number: invoices.number });
-      return inv;
+      return { ...inv, trackToken: closed[0].trackToken! };
     });
     return {
       ok: true,
       invoiceId: result.id,
       invoiceNumber: result.number,
+      trackToken: result.trackToken,
       changeCents: base.changeCents ?? undefined,
       message: sim.message,
     };

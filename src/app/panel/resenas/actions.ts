@@ -22,11 +22,11 @@ function actionError(error: unknown, message: string): ReviewState {
 export async function addReview(_prev: ReviewState, data: FormData): Promise<ReviewState> {
   try {
     await assertUser("admin");
-    const author = field(data, "author");
+    // Sin datos de personas reales (bases del evento): el autor va anónimo por defecto.
+    const author = field(data, "author") || "Cliente de Google";
     const text = field(data, "text");
     const whenLabel = field(data, "whenLabel");
     const stars = Number(field(data, "stars"));
-    if (!author) return { error: "Escribe el nombre como aparece en Google (ej. «María P.»)." };
     if (author.length > 40) return { error: "El nombre admite hasta 40 caracteres." };
     if (!text) return { error: "Pega el texto de la reseña." };
     if (text.length > 400) return { error: "La reseña admite hasta 400 caracteres." };

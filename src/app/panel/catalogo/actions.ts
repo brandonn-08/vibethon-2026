@@ -16,6 +16,18 @@ function textField(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const NO_RECIPE = "Agrega al menos un insumo a la receta antes de activar el producto.";
+
+/** Un producto sin receta no descuenta inventario: no puede estar activo ni venderse. */
+async function hasRecipe(productId: number) {
+  const [row] = await db
+    .select({ id: recipeItems.productId })
+    .from(recipeItems)
+    .where(eq(recipeItems.productId, productId))
+    .limit(1);
+  return Boolean(row);
+}
+
 function actionError(error: unknown, fallback: string): CatalogState {
   if (error instanceof AuthError || error instanceof ImageUploadError) return { error: error.message };
   console.error(error);
@@ -60,9 +72,14 @@ export async function saveProduct(
     };
 
     if (id === null) {
-      const [created] = await db.insert(products).values({ ...values, imageUrl }).returning({ id: products.id });
+      // Un producto nuevo aún no tiene receta: nace inactivo y se activa al completarla.
+      const [created] = await db
+        .insert(products)
+        .values({ ...values, active: false, imageUrl })
+        .returning({ id: products.id });
       productId = created.id;
     } else {
+      if (values.active && !(await hasRecipe(id))) return { error: NO_RECIPE };
       const [updated] = await db
         .update(products)
         .set({ ...values, ...(imageUrl ? { imageUrl } : {}), updatedAt: new Date() })
@@ -83,6 +100,10 @@ export async function toggleProductActive(id: number): Promise<CatalogState> {
   try {
     await assertUser("admin");
     if (!positiveInteger(id)) return { error: "Producto inválido." };
+
+    const [current] = await db.select({ active: products.active }).from(products).where(eq(products.id, id));
+    if (!current) return { error: "Ese producto ya no existe." };
+    if (!current.active && !(await hasRecipe(id))) return { error: NO_RECIPE };
 
     const [updated] = await db
       .update(products)
@@ -138,7 +159,17 @@ export async function removeRecipeItem(productId: number, supplyId: number): Pro
       return { error: "El insumo de la receta es inválido." };
     }
 
-    await db.delete(recipeItems).where(and(eq(recipeItems.productId, productId), eq(recipeItems.supplyId, supplyId)));
+    const result = await db.transaction(async (tx) => {
+      const [product] = await tx.select({ active: products.active }).from(products).where(eq(products.id, productId));
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)` })
+        .from(recipeItems)
+        .where(eq(recipeItems.productId, productId));
+      if (product?.active && Number(n) <= 1) return false;
+      await tx.delete(recipeItems).where(and(eq(recipeItems.productId, productId), eq(recipeItems.supplyId, supplyId)));
+      return true;
+    });
+    if (!result) return { error: "Es el último insumo de un producto activo: desactívalo antes de vaciar la receta." };
     refresh();
     return { ok: true };
   } catch (error) {

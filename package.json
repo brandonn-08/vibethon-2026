@@ -14,6 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:seed": "node scripts/seed.mts",
     "db:check": "node scripts/check-db.mts",
+    "db:migrate-manual": "node scripts/migrate.mts",
     "db:site-data": "node scripts/load-site-data.mts",
     "db:demo-loyalty": "node --conditions=react-server --import ./scripts/ts-hooks/register.mjs scripts/demo-loyalty.mts",
     "db:demo-day": "node --conditions=react-server --import ./scripts/ts-hooks/register.mjs scripts/demo-day.mts"

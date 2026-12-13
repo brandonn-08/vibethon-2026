@@ -222,8 +222,79 @@
 - **Qué hacer:** la captura actual se tomó con `local.db` y «Banana Split» y «Copa Payaso» salen con el ícono de respaldo; en Turso sí tienen foto. Volver a capturar el POS (1440×900, una Copa Mix en el pedido) con el `.env.local` normal (Turso). **Solo mirar: no cobrar ni crear ventas** en esa base. Mismo formato y peso (< 300 KB).
 - **Cómo verificar:** abrir la imagen: todas las tarjetas visibles tienen foto.
 
+### 🏆 Función estrella: «Crea tu helado, llévalo a caja y síguelo» (12 dic)
+
+Flujo de la demo: el cliente arma su helado en el celular → «Obtener mi código» → `/creacion/ROS-7K2M` (código + QR) → el cajero lo recupera en el POS → tarjeta 0000 rechazada → efectivo → factura y stock → cocina → cocina marca «Listo» → **el celular, que sigue en `/creacion/ROS-7K2M`, se actualiza solo: «¡Tu helado está listo!»**.
+
+**Backend hecho por Claude (ya aplicado en Turso). Codex NO toca:** `src/db/schema.ts`, `src/lib/sales.ts`, `src/lib/creations.ts`, `src/lib/creation-rules.ts`, `scripts/migrate.mts`. Si algo del contrato no alcanza, anotarlo en «Notas para Claude».
+
+#### Contrato de datos (usar exactamente esto)
+- **Tablas nuevas:** `creations` (code PK «ROS-XXXX», name, created_at, expires_at = +7 días) y `creation_items` (creation_code, product_id, quantity). En `sales`: `track_token` (aleatorio, se asigna al cobrar) y `creation_code`. Índice único parcial: un código se cobra una sola vez (si se anula la venta, queda libre).
+- **Tipos** (`src/lib/creation-rules.ts`, se pueden importar en componentes cliente): `CreationLine`, `PublicCreation`, `OrderTracking`, `KITCHEN_STEPS`, `normalizeCreationCode(texto)` (acepta «ros7k2m», «ROS-7K2M», «7K2M» o la URL completa).
+- **Sitio público (sin sesión):** `createCreationAction(lines: CreationLine[], name: string)` en `src/app/creacion/actions.ts` → `{ ok: true, code } | { ok: false, message }`. `lines` = las mismas `BuilderLine[]` que el constructor entrega al POS (1 envase, 1–3 bolas, toppings). Valida productos, receta y stock en el servidor.
+- **Lecturas para páginas públicas** (`src/lib/creations.ts`, solo servidor): `getCreation(code)` → `PublicCreation | null` (precios ACTUALES con IVA, `expired`, `available` + `missing`, y `order: OrderTracking | null` cuando ya se cobró). `getOrderTracking(token)` → `OrderTracking | null` (número de pedido = número de factura, estado `en_preparacion | listo | entregado | anulado`, `paidAt`, `updatedAt`, ítems; **sin montos ni datos del cliente**).
+- **POS:** `loadCreationAction(code)` en `src/app/panel/pos/actions.ts` → `{ ok: true, creation } | { ok: false, message }` (el mensaje ya explica: no existe, vencido, ya cobrado o falta stock con sugerencia). `startSaleAction({ ..., creationCode })` acepta el código. `payAction` ahora devuelve también `trackToken` cuando el pago sale aprobado.
+- **URLs públicas:** `/creacion/[code]` y `/pedido/[token]`. Para el QR usar la URL absoluta con el host de la petición (`headers()`: `x-forwarded-proto` + `host`), así funciona en local y en Vercel.
+- **Producto sin receta (Fase 1, hecho):** ya no se lista en POS ni portada, no se puede vender (servidor) y nace inactivo en Catálogo.
+
+### T-23 · Sitio: «Obtener mi código» + página `/creacion/[code]`
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `src/components/ice-cream-builder.tsx` (solo el modo vitrina, sin `onAdd`), `src/app/creacion/[code]/page.tsx` (nuevo), `src/components/auto-refresh.tsx` (nuevo).
+- **Qué hacer:** (1) En el constructor del sitio, cuando la creación está lista, botón principal rojo «🎟️ Obtener mi código para caja» (WhatsApp pasa a secundario). Llama `createCreationAction(lines, nombreDivertido)`; si sale bien, `router.push("/creacion/" + code)`; si no, muestra `message`. Estado «Guardando…» y botón deshabilitado mientras espera. **No cambiar el modo POS.** (2) Página pública `/creacion/[code]`: lectura con `getCreation` dentro de `<Suspense>`; `notFound()` si es null; `metadata` con `robots: { index: false }`. Muestra el nombre de la creación, el código en grande y con espacio entre letras, un QR (`qrcode` → SVG, como en la factura) con la URL absoluta de esta misma página, la lista (envase, bolas, toppings) con precio con IVA, el total y «Válido hasta …» (hora de Ecuador). Texto: «Muestra este código en caja: el cajero carga tu helado tal cual». Casos: `expired` → aviso + «Armar otro» (`/#arma-tu-helado`); `!available` → lista `missing` + «Armar otro»; `order` ≠ null → mostrar `<OrderTrackingView>` de T-25 arriba de todo (si T-25 aún no existe, un texto simple con el estado). (3) `AutoRefresh` compartido con prop `seconds` (copiar `src/app/panel/cocina/auto-refresh.tsx`): en esta página cada 5 s mientras `order` sea null o esté en `en_preparacion`/`listo`.
+- **Cómo verificar:** `npm run build`; en local, armar un helado en el celular (375 px) → código → página con QR legible (leerlo con el celular).
+
+### T-24 · POS: «Recuperar creación»
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `src/app/panel/pos/pos-client.tsx` (y un componente nuevo en `src/app/panel/pos/` si hace falta).
+- **Qué hacer:** botón «🎟️ Recuperar creación» junto a «🍦 Arma tu helado». Abre un `<dialog>` (mismo estilo que el del constructor) con un campo grande (autofocus, mayúsculas, placeholder «ROS-7K2M», también acepta pegar la URL). Al enviar llama `loadCreationAction(code)`. Si sale bien: agrega `creation.lines` al pedido por el MISMO camino que usa el constructor (`onAdd`, con sus validaciones de stock), guarda `creationCode` en el estado y muestra en el pedido una etiqueta «🎟️ ROS-7K2M · Mora andina doble» con ✕ para desvincular (no borra las líneas). Si falla: mostrar `message` en el diálogo. Una sola creación por pedido (si ya hay una, el botón dice «Cambiar creación»). Enviar `creationCode` en `startSaleAction`. Limpiar al hacer «Nueva venta». Si el servidor responde «ya se cobró», mostrarlo tal cual.
+- **Cómo verificar:** `npm run build`; en local: código creado en T-23 → recuperar → tarjeta 0000 rechazada → efectivo → factura. Repetir con el mismo código: debe decir que ya se cobró.
+
+### T-25 · Seguimiento del pedido: `/pedido/[token]` + QR en factura y POS
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P0
+- **Archivos:** `src/components/order-tracking.tsx` (nuevo), `src/app/pedido/[token]/page.tsx` (nuevo), `src/app/panel/facturas/[id]/page.tsx`, `src/app/panel/pos/pos-client.tsx` (pantalla de venta exitosa).
+- **Qué hacer:** (1) `OrderTrackingView({ order }: { order: OrderTracking })`: «Pedido #028» (3 dígitos), pasos ✅ Pago confirmado (hora de `paidAt`) → 🟡 Preparando tu helado → 🎉 ¡Listo para retirar! → Entregado, usando `KITCHEN_STEPS`; ítems con cantidad. Cuando `status === "listo"`: tarjeta grande amarilla «¡Tu helado está listo! Retíralo en el mostrador», con una animación corta (rebote del ícono) que se desactiva con `prefers-reduced-motion`. `anulado`: aviso neutro «Este pedido fue anulado». Texto «Esta pantalla se actualiza sola». (2) Página pública `/pedido/[token]` con `getOrderTracking` dentro de `<Suspense>`, `notFound()` si es null, `robots: { index: false }`, `AutoRefresh` de 5 s salvo en `entregado`/`anulado`. (3) Factura: leer `sales.trackToken`; si existe, el QR lleva la URL absoluta `/pedido/<token>` y debajo el texto «Escanea para seguir tu pedido · DEMO SIN VALOR TRIBUTARIO»; si no (ventas viejas), dejar el QR actual. (4) POS, pantalla de pago aprobado: QR pequeño con la misma URL usando el `trackToken` que devuelve `payAction`, con «El cliente puede escanearlo para seguir su pedido».
+- **Cómo verificar:** `npm run build`; venta en local → escanear el QR con el celular → cocina «Listo» → el celular cambia solo en ≤ 5 s.
+
+### T-26 · Cocina: tiempo de espera por pedido
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/app/panel/cocina/page.tsx`, `src/app/panel/cocina/order-controls.tsx`.
+- **Qué hacer:** en cada pedido pendiente, insignia con los minutos desde `paidAt`: 🟢 0–5 min «A tiempo», 🟡 5–10 «Demorado», 🔴 más de 10 «Prioritario» (con texto, no solo color). Los pedidos pagados en un día anterior van en una sección plegada «Pendientes de días anteriores». Si la venta tiene `creationCode`, mostrar la etiqueta «🎟️ ROS-XXXX» (leerla en la consulta de la página; no tocar `sales.ts`).
+- **Cómo verificar:** `npm run build`; en local con ventas de distintas horas.
+
+### T-27 · Panel: «Sabores más vendidos» (último punto del anexo)
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1
+- **Archivos:** `src/lib/reports.ts` (función nueva), `src/app/panel/page.tsx`.
+- **Qué hacer:** `flavorUsage(from: Date)`: suma de gramos que salieron de cada insumo cuyo nombre empieza por «Helado de» en `stock_movements` con tipo `venta` menos los devueltos por `anulacion`, desde `from` (mismo rango que el resto del panel). Así cuenta tanto las bolas sueltas como las copas (salen de las recetas reales). En el panel: barras horizontales con el nombre del sabor, el % del total y el equivalente en bolas (80 g = 1 bola, redondeado). Estado vacío si no hay ventas en el rango. Solo tokens de color.
+- **Cómo verificar:** `npm run build`; comparar a mano un sabor con los movimientos de `/panel/inventario/movimientos`.
+
+### T-28 · Factura: línea de tiempo de la venta
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P2
+- **Archivos:** `src/app/panel/facturas/[id]/page.tsx`.
+- **Qué hacer:** una sección «Línea de tiempo» (no se imprime) que ordena por hora los hechos YA registrados: venta creada (`sales.createdAt`), cada intento de pago con su resultado, factura emitida, «N insumos descontados» (movimientos de esa venta), estado de cocina actual (`kitchenUpdatedAt`) y anulación si la hay. Solo hechos con hora real en la base; no inventar pasos.
+- **Cómo verificar:** `npm run build`; abrir una factura con un rechazo y un pago aprobado.
+
+### T-29 · README y guion con el flujo nuevo
+- **Estado:** [ ]
+- **Asignada a:** Codex
+- **Prioridad:** P1 (hacer después de T-23..T-25)
+- **Archivos:** `README.md`, `docs/pitch.md`, `docs/img/` (2 capturas nuevas: `/creacion/...` en celular y `/pedido/...` en «Listo»).
+- **Qué hacer:** documentar el código de creación y el seguimiento (con las tablas nuevas en el mapa de la base y `npm run db:migrate-manual` para bases ya existentes). En el guion, la demo sigue el flujo de arriba (celular → código → caja → rechazo → efectivo → factura → cocina → celular «¡Listo!») sin pasar de 4:00.
+- **Cómo verificar:** vista previa de Markdown; enlaces y comandos existen.
+
 ### Congelamiento de funciones
-- El código está completo: 8 módulos y todos los extras del anexo. **No agregar funciones nuevas.** Desde aquí solo corregir errores que aparezcan al ensayar el pitch, y correr `npm run db:check` antes de grabar.
+- **Domingo 13 dic, 12:00:** no se agregan funciones nuevas. Después solo se corrigen errores del ensayo y se corre `npm run db:check` antes de grabar.
 
 ### Próximas de Claude (no tomar)
 - [x] T-07 **Vibe Pack** aplicado: SVG oficial (`public/logo-rosinelda.svg`, componente `Logo`), los 7 HEX exactos de la guía como tokens en `globals.css` (`--rs-*`: rojo = botones, marrón = títulos/banner, amarillo = promos, celeste/beige = fondos) y Open Sans (respaldo oficial de Myriad Pro). Interacción para el pitch: hero con parallax + entrada lateral, modo oscuro y menú lateral animado.
@@ -301,9 +372,9 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 - 2026-12-11 · Claude · Ideas del usuario para el sitio público: (1) Promociones pasa de barra manual a carrusel automático (`_home/carousel.tsx`: avanza cada 6 s, flechas, puntos, deslizar, pausa con mouse/toque/foco). (2) Fotos 16:9 en marcos redondos ya no cortan el producto (`ProductImage framed`: foto entera ampliada sobre copia desenfocada; hero, «Los más pedidos» y menú). (3) Cinta de reseñas «¡Lo dicen nuestros clientes!» (`_home/reviews.tsx`, CSS puro, pausa al pasar el mouse). Cargué 12 reseñas reales del perfil de Google Maps (10 de 5★ y 2 de 4★, estrellas leídas de la ficha) en `src/lib/reviews.ts`, más el 4,4★ / 206 reseñas del perfil. **Solo reseñas reales**, nunca inventadas; si la lista queda vacía, la sección se oculta. (4) Visítanos con mapa de Google insertado (sin clave) y «Cómo llegar». (5) Íconos de redes en Visítanos y en el pie; nuevas redes opcionales en Ajustes (TikTok, YouTube, X): solo se muestra el ícono de las que tienen enlace. **Pendiente del usuario:** pegar en Ajustes los enlaces reales de Instagram y Facebook (hoy apuntan a la portada de cada red). También corregí un desborde horizontal de 2 px en «Los más pedidos».
 - 2026-12-11 · Claude · Datos reales del local en `DEFAULT_SETTINGS` (Instagram, Facebook, correo, teléfono/WhatsApp, horario 9:00–19:00). Rediseño de «Arma tu helado» (`src/components/ice-cream-builder.tsx`, misma lógica de precios y stock): pasos con barra de progreso, envases ilustrados, sabores como bolas de color con contador, bolas elegidas que se quitan con un toque, toppings con miniatura, escenario grande que se tiñe con el sabor, detalle de precios y, solo en el sitio, nombre divertido de la creación y botón «Sorpréndeme». Probado en PC, celular y en el modal del POS (agrega al pedido).
 
----
 - 2026-12-11 · Claude · Ideas del cliente: insignia de reseñas sin promedio ni total (enlace a Google), tema claro por defecto, carrusel de portada deslizable con el dedo en celular; capturas de `docs/img` rehechas (+ arma-tu-helado y resenas) y guion actualizado.
 - 2026-12-12 · Claude · Auditoría contra las bases: datos del local y reseñas ahora viven en Turso (tabla `reviews` + página /panel/resenas, `npm run db:site-data`); mapa ilustrado propio en lugar del iframe de Google Maps.
+- 2026-12-12 · Claude · Fase 1 de la auditoría de Codex: producto sin receta bloqueado (no se lista, no se vende, nace inactivo; insignia «Receta incompleta»); Copa Mix y Cono simple describen su receta real; desayunos desde las 9:00; reseñas anónimas («Cliente de Google») en Turso y en `site-data`. Backend del código de creación y del seguimiento (tablas `creations`/`creation_items`, `sales.track_token`/`creation_code`, `npm run db:migrate-manual`, aplicado en Turso); 17 pruebas en una base SQLite temporal (límites, doble cobro, anulación, token). Tareas T-23..T-29.
 
 ## 🗓️ Plan de 72 h (guía)
 
