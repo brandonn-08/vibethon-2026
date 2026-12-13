@@ -32,15 +32,18 @@ const ana: CustomerInput = { idType: "cedula", idNumber: "1003004005", name: "An
 const empresa: CustomerInput = { idType: "ruc", idNumber: "1091112223001", name: "Oficina Andina S.A. (demo)" };
 const none: Discount = { type: "none" };
 
+// Referencias únicas por corrida: el pago rechaza una referencia de transferencia repetida.
+const run = Date.now().toString(36).toUpperCase();
+
 type Basket = { items: [string, number][]; pay: PaymentInput | "cash"; customer?: CustomerInput; discount?: Discount };
 const baskets: Basket[] = [
   { items: [["Copa Rosinelda", 1], ["Latte frío", 1]], pay: { method: "tarjeta", cardLast4: "4242", cardBrand: "Visa" } },
   { items: [["Cono doble", 2]], pay: "cash" },
-  { items: [["Banana Split", 1], ["Topping: salsa de chocolate", 1]], pay: { method: "transferencia", reference: "TRX-DEMO-1" }, customer: ana },
+  { items: [["Banana Split", 1], ["Topping: salsa de chocolate", 1]], pay: { method: "transferencia", reference: `TRX-${run}-1` }, customer: ana },
   { items: [["Crepes", 1], ["Granizado natural", 1]], pay: "cash" },
   { items: [["Copa Tropical", 2], ["Copa Payaso", 1]], pay: { method: "tarjeta", cardLast4: "5454", cardBrand: "Mastercard" } },
   { items: [["Helado de palo", 3]], pay: "cash" },
-  { items: [["Desayuno Rosinelda", 2], ["Affogato", 2]], pay: { method: "transferencia", reference: "TRX-DEMO-2" }, customer: empresa, discount: { type: "percent", value: 10 } },
+  { items: [["Desayuno Rosinelda", 2], ["Affogato", 2]], pay: { method: "transferencia", reference: `TRX-${run}-2` }, customer: empresa, discount: { type: "percent", value: 10 } },
   { items: [["Fresas con crema", 1]], pay: "cash" },
   { items: [["Copa Frisky", 1], ["Frozen de sabores", 1]], pay: { method: "tarjeta", cardLast4: "4242", cardBrand: "Visa" } },
   { items: [["Waffles", 1], ["Bola de mora", 1]], pay: "cash" },
