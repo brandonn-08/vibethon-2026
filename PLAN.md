@@ -10,6 +10,16 @@
 3. [ ] **Grabar el video** (2 a 4 min) sobre la URL de producción, siguiendo `docs/pitch.md`. Ensayar una vez con cronómetro antes.
 4. [ ] **Enviar el formulario de entrega** cuando lo habiliten (cierra el dom 13 dic, 11:59 PM).
 
+### 🗓️ Horario del domingo 13 dic (acordado con el usuario)
+| Hora | Qué |
+|---|---|
+| 5:00–6:00 AM | Retomar con Claude: revisar producción, `npm run db:demo-day` (1.ª vez), lista de arreglos para el video. |
+| hasta 12:00 PM | **Congelamiento**: última línea de código con funciones nuevas. |
+| ~3:00 PM | `npm run db:demo-day` (2.ª vez) → `npm run db:check` (12/12) → `npm run db:demo-loyalty` si se muestra el canje. |
+| 3:00–6:00 PM | Ensayo con cronómetro y grabación en la URL de producción (2:00–4:00). Antes de grabar solo arreglos de errores visibles. |
+| ~6:00 PM | Subir a YouTube como **no listado**, esperar el HD y comprobar duración en incógnito. Después de grabar solo README/`docs/`. |
+| 7:00–9:00 PM | **Enviar formulario**: repo GitHub + URL Vercel + enlace YouTube. Después de enviarlo, ningún commit. |
+
 **Estados:** `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (explicar en Notas para Claude)
 
 ---
