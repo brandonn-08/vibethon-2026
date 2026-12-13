@@ -362,7 +362,10 @@ export function IceCreamBuilder({
                   })}
                 </ul>
               )}
-              <p className="mt-3 text-sm text-muted">Los toppings son opcionales. Puedes pedir tu helado así mismo.</p>
+              <p className="mt-3 text-sm text-muted">
+                Los toppings son opcionales. Puedes pedir tu helado así mismo.
+                {shapeOf(base) === "copa" && " La copa ya trae crema y un wafer; si marcas «Galleta wafer», va uno extra."}
+              </p>
             </div>
           )}
         </div>
@@ -573,7 +576,8 @@ function IceCreamArt({
   const cup = shape === "copa";
   const vessel = variant !== "topping" && shape !== "cono";
   const filled = variant !== "base" && scoops.length > 0;
-  const wafer = has("wafer") || (cup && variant === "full");
+  // La copa trae su wafer incluido; el topping «Galleta wafer» agrega otro, cruzado al lado contrario.
+  const wafers = [...(cup && variant === "full" ? [23] : []), ...(has("wafer") ? [cup && variant === "full" ? -23 : 23] : [])];
   // Dos recortes de la misma imagen para que el borde delantero cubra la primera bola.
   const rim = cup ? "M28 111 Q80 124 132 111" : "M28 109 Q80 127 132 109";
   const container = cup ? (
@@ -638,11 +642,12 @@ function IceCreamArt({
       {cup && variant === "base" && (
         <image href="/ice-cream/wafer.webp" x="93" y="78" width="14" height="41" transform="rotate(21 100 111)" />
       )}
-      {filled && wafer && (
-        <g transform={`translate(${80 + dx} ${cy}) rotate(23)`}>
-          <image href="/ice-cream/wafer.webp" x="9" y="-55" width="16" height="46" />
-        </g>
-      )}
+      {filled &&
+        wafers.map((a) => (
+          <g key={a} transform={`translate(${80 + dx} ${cy}) rotate(${a})`}>
+            <image href="/ice-cream/wafer.webp" x={a > 0 ? 9 : -25} y="-55" width="16" height="46" />
+          </g>
+        ))}
 
       {/* Bolas: cada una cae sobre la anterior */}
       {variant !== "base" &&

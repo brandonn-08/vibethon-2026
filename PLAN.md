@@ -508,6 +508,7 @@ T-30 a T-33 · Git denegó crear .git/index.lock. ✅ Claude revisó, hizo commi
 
 ## 📜 Registro
 
+- 2026-12-13 · Claude · Wafer de la copa: el topping «Galleta wafer» cobraba $0,30 pero en la copa no se veía (la copa ya dibuja el suyo). Ahora aparece un segundo wafer cruzado y una nota bajo los toppings lo explica. Prueba de 400 clics al azar en el constructor: bolas, wafers, toppings dibujados y precio con IVA siempre coherentes.
 - 2026-12-13 · Codex · T-42. Constructor con ocho WebP transparentes (128.644 bytes), dos capas para los envases y SVG oficial en el vaso. Sin cambios en bolas, cono, precios ni lógica.
   Comparación visual de renders y 2.304 casos de marcado correctos. Typecheck, lint y build con Webpack aprobados. Turbopack no pudo crear la unión de directorio en Windows. Sin commit ni despliegue por encargo del usuario.
 
