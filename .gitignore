@@ -46,3 +46,6 @@ next-env.d.ts
 # base SQLite local
 local.db*
 
+
+# Videos del pitch (no se suben al repo)
+/*.mp4

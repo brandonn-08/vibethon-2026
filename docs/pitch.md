@@ -21,7 +21,7 @@ Abre la portada en computador. Deja visibles el logo y las copas.
 
 ## 0:50–1:30 · Backend y mapa de la base de datos
 
-Amplía el [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos) y señala cada tabla mientras la nombras.
+Muestra el diagrama del [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos) con los colores de la marca. La vista se acerca a cada grupo mientras lo nombras: recetas (0:57), venta (1:05), pagos y factura (1:12), movimientos (1:19) y vuelve al mapa completo para la transacción (1:24).
 
 > Todo vive en Turso: diecisiete tablas y el backend son rutas del mismo proyecto en Vercel. Cada producto tiene su receta en `recipe_items`, que une productos con insumos y dice cuántos gramos consume. La venta copia el precio en `sale_items`, así un cambio de catálogo no altera ventas pasadas. `payments` guarda cada intento, aprobado o rechazado, e `invoices` admite una sola factura por venta con número único. Cada gramo que entra o sale queda en `stock_movements`. Al cobrar, una sola transacción registra el pago, la factura y el descuento; si algo falla, se revierte todo. El dinero va en centavos enteros.
 

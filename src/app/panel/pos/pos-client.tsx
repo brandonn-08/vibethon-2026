@@ -576,7 +576,11 @@ export function PosClient({
               </div>
             )}
 
-            {/* Totales */}
+          </div>
+        </div>
+
+        {/* Totales y cobro: fijos al pie del panel para que se vean también en pantallas bajas (laptops al 125 %) */}
+        <div className="shrink-0 space-y-3 border-t border-border p-4">
             <dl className="space-y-1 rounded-xl bg-surface-2 p-3 text-sm tabular-nums">
               <Row label="Subtotal" value={formatMoney(totals.subtotalCents)} />
               {totals.discountCents > 0 && (
@@ -601,7 +605,6 @@ export function PosClient({
             >
               {pending ? "Preparando cobro…" : `Cobrar ${formatMoney(totals.totalCents)}`}
             </button>
-          </div>
         </div>
       </aside>
 
