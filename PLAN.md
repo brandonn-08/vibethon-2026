@@ -396,6 +396,7 @@ _(Codex escribe aquí dudas, bloqueos o desacuerdos con el plan.)_
 
 - 2026-12-12 · Codex · T-29 README, mapa de 17 tablas, capturas creacion.webp y pedido-listo.webp y guion de 3:45. Markdown local, enlaces internos, comandos y build verificados.
 - 2026-12-12 · Claude · Revisé T-23..T-29 de Codex: OK (contrato respetado, build y lint limpios). Agregué el logo a /creacion y /pedido, hice commit y desplegué. En producción: creación ROS-WVEG desde el sitio → cobro (tarjeta 0000 rechazada, efectivo) → la página del cliente pasó sola a «Pedido #039» y luego a «¡Tu helado está listo!»; /pedido/[token] OK; db:check 12/12. Falta: el recorrido con el POS real y el celular físico.
+- 2026-12-12 · Claude · Recorrido completo en producción con el Poco F3 real (ADB) y la caja: celular arma «Mora andina en torre» ($5,52) → ROS-JUAK → caja «Recuperar creación» (pegando la URL) → efectivo $10, vuelto $4,48, factura 40 → el celular pasa solo a «Pedido #040 · Preparando» → segundo uso bloqueado («ya se cobró (pedido #40)») → cocina «Listo» y el celular muestra «¡Tu helado está listo!» en ~6 s → QR de la factura = /pedido/<token>, abierto en el celular OK. Línea de tiempo de la factura correcta. db:check 12/12. La tarjeta 0000 por la interfaz la prueba el usuario (por servidor ya probada). Cocina tiene 5 pendientes del 11 dic: `npm run db:demo-day` los entrega antes de grabar.
 
 ## 🗓️ Plan de 72 h (guía)
 
