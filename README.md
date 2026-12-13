@@ -326,3 +326,7 @@ El flujo está documentado así en [`src/lib/sales.ts`](src/lib/sales.ts).
 ## Uso de IA
 
 Claude Code lideró el trabajo técnico. Diseñó el esquema y las transacciones de venta, implementó el núcleo y quedó a cargo de la revisión. Codex conectó las pantallas de creación, caja y seguimiento, y desarrolló la visualización de sabores y la cronología de facturas. También implementó los módulos de gestión de catálogo y recetas, inventario, promociones, ajustes y usuarios siguiendo el [tablero de trabajo](PLAN.md). Ambos agentes usaron [`AGENTS.md`](AGENTS.md) para coordinar el alcance, las verificaciones y los cambios de estado de cada tarea.
+
+### Historial del repositorio
+
+Antes del evento solo preparamos la plantilla técnica que piden las bases (Next.js 16 + Turso/Drizzle + Vercel) y las reglas de trabajo entre agentes: 4 commits del 29 de noviembre ([`c93de64`](https://github.com/brandonn-08/vibethon-2026/commit/c93de64), [`9c0a1c8`](https://github.com/brandonn-08/vibethon-2026/commit/9c0a1c8), [`95bc320`](https://github.com/brandonn-08/vibethon-2026/commit/95bc320), [`50e6f6e`](https://github.com/brandonn-08/vibethon-2026/commit/50e6f6e)), con una tabla `items` de ejemplo y sin nada de La Rosinelda. Todo el producto se hizo durante la hackathon, a partir de [`2a51c20`](https://github.com/brandonn-08/vibethon-2026/commit/2a51c20) (11 de diciembre): esquema, ventas, caja, facturas, inventario, portada y panel. El historial se conserva sin reescribir.

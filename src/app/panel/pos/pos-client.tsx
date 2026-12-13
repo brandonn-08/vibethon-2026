@@ -263,18 +263,24 @@ export function PosClient({
           </label>
         </div>
 
-        <div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pt-1.5 pb-2 [scrollbar-width:none]" role="group" aria-label="Categorías">
-          {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={cat === c.id}
-              onClick={() => setCat(c.id)}
-              className={`min-h-12 shrink-0 snap-start rounded-full px-4 py-2 text-sm font-medium motion-safe:transition motion-safe:active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
-            >
-              {c.name}
-            </button>
-          ))}
+        <p className="mt-2 text-xs text-muted">
+          Precios sin IVA · el {formatRate(ivaRateBp)} se suma al cobrar
+        </p>
+        <div className="relative -mx-1 mt-2">
+          <div className="flex snap-x gap-2 overflow-x-auto overscroll-x-contain pl-1 pr-8 pt-1.5 pb-2 [scrollbar-width:none]" role="group" aria-label="Categorías">
+            {[{ id: "all" as const, name: "Todo" }, ...categories].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={cat === c.id}
+                onClick={() => setCat(c.id)}
+                className={`min-h-12 shrink-0 snap-start rounded-full px-4 py-2 text-sm font-medium motion-safe:transition motion-safe:active:scale-95 ${cat === c.id ? "bg-brand text-white shadow-md shadow-brand/30" : "border border-border bg-surface hover:border-brand hover:text-brand"}`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent" />
         </div>
 
         {visible.length === 0 ? (
@@ -308,7 +314,10 @@ export function PosClient({
                     </div>
                     <div className="flex flex-1 flex-col p-3">
                       <span className="line-clamp-2 text-sm leading-snug font-semibold">{!out && <span className="sr-only">Agregar </span>}{p.name}</span>
-                      <span className="mt-auto pt-1 text-base font-bold text-brand dark:text-brand-3 tabular-nums">{formatMoney(p.priceCents)}</span>
+                      <span className="mt-auto pt-1 text-base font-bold text-brand dark:text-brand-3 tabular-nums">
+                        {formatMoney(p.priceCents)}
+                        <span className="ml-1 text-[11px] font-medium text-muted">+ IVA</span>
+                      </span>
                     </div>
                   </button>
                 </li>
