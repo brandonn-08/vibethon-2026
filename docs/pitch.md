@@ -1,6 +1,6 @@
 # La Rosinelda · Guion de 3 minutos y 50 segundos
 
-Graba un solo recorrido en [Vercel](https://vibethon-2026.vercel.app/). Lee las citas. Los tiempos siguen los bloques de las bases y dejan 10 segundos de margen antes del límite de cuatro minutos. Un video fuera de 2:00–4:00 queda descalificado.
+Graba un solo recorrido en [Vercel](https://vibethon-2026.vercel.app/). Lee las citas. Los tiempos siguen los bloques de las bases y dejan 7 segundos de margen antes del límite de cuatro minutos. Un video fuera de 2:00–4:00 queda descalificado.
 
 Usa dos ventanas de escritorio: **Caja** con la sesión del cajero y **Admin** (ventana de incógnito) con la del administrador. Ten el celular, o una ventana móvil de 375 × 812, al lado.
 
@@ -10,43 +10,43 @@ Usa dos ventanas de escritorio: **Caja** con la sesión del cajero y **Admin** (
 
 Abre la portada en computador. Deja visibles el logo y las copas.
 
-## 0:20–0:50 · Frontend: sitio y aplicación, en computador y celular
+## 0:20–0:51 · Frontend: sitio y aplicación, en computador y celular
 
 > Usamos el logo y los colores oficiales. Al mover el cursor, las frutas y las copas se desplazan a distinta velocidad: ese parallax es la interacción del Vibe Pack, junto con el modo oscuro.
 >
 > En el celular elijo un cono de galleta, una bola de mora y una de fresa. Veo el precio con IVA y, con un toque, obtengo un código para caja. Dejo esta página abierta para saber cuándo retirarlo.
 
-- **0:20–0:30** Mueve el puntero sobre la portada. Pulsa el botón de modo oscuro y vuelve al claro (2 s).
-- **0:30–0:50** En el celular, entra en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado). Selecciona **Cono de galleta → Sabores → Mora → Fresa**. Mantén cantidad 1, sin toppings. Pulsa **Obtener mi código para caja** y muestra el código y el QR.
+- **0:20–0:31** Mueve el puntero sobre la portada. Pulsa el botón de modo oscuro y vuelve al claro (2 s).
+- **0:31–0:51** En el celular, entra en [Arma tu helado](https://vibethon-2026.vercel.app/#arma-tu-helado). Selecciona **Cono de galleta → Sabores → Mora → Fresa**. Mantén cantidad 1, sin toppings. Pulsa **Obtener mi código para caja** y muestra el código y el QR.
 
-## 0:50–1:30 · Backend y mapa de la base de datos
+## 0:51–1:31 · Backend y mapa de la base de datos
 
-Muestra el diagrama del [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos) con los colores de la marca. La vista se acerca a cada grupo mientras lo nombras: recetas (0:57), venta (1:05), pagos y factura (1:12), movimientos (1:19) y vuelve al mapa completo para la transacción (1:24).
+Muestra el diagrama del [mapa del README](https://github.com/brandonn-08/vibethon-2026/blob/main/README.md#mapa-de-la-base-de-datos) con los colores de la marca. La vista se acerca a cada grupo mientras lo nombras: recetas (0:58), venta (1:07), pagos y factura (1:13), movimientos (1:21) y vuelve al mapa completo para la transacción (1:26).
 
 > Todo vive en Turso: diecisiete tablas y el backend son rutas del mismo proyecto en Vercel. Cada producto tiene su receta en `recipe_items`, que une productos con insumos y dice cuántos gramos consume. La venta copia el precio en `sale_items`, así un cambio de catálogo no altera ventas pasadas. `payments` guarda cada intento, aprobado o rechazado, e `invoices` admite una sola factura por venta con número único. Cada gramo que entra o sale queda en `stock_movements`. Al cobrar, una sola transacción registra el pago, la factura y el descuento; si algo falla, se revierte todo. El dinero va en centavos enteros.
 
-## 1:30–3:20 · Una venta completa en producción
+## 1:31–3:25 · Una venta completa en producción
 
 | Tiempo | Acción y narración |
 | --- | --- |
-| 1:30–1:37 | Ventana **Caja**. Muestra el menú lateral. «Entré como cajero: puedo vender y consultar, pero no veo catálogo, promociones ni ajustes». |
-| 1:37–1:52 | En [Caja](https://vibethon-2026.vercel.app/panel/pos) pulsa **Recuperar creación**, escribe los cuatro caracteres finales y pulsa **Cargar helado**. «Con cuatro caracteres recupero la combinación: dos sabores, el cono y el total al centavo». |
-| 1:52–2:07 | Deja **Consumidor final**. Pulsa **Cobrar → Tarjeta → 0000 → Confirmar pago**. Espera el rechazo. «Simulamos una tarjeta sin fondos. El intento queda registrado y la venta no se cierra». |
-| 2:07–2:19 | Selecciona **Efectivo → $10 → Reintentar pago**. Muestra el vuelto y el número. «Caja calcula el vuelto y emite la factura». |
-| 2:19–2:34 | En [Facturas](https://vibethon-2026.vercel.app/panel/facturas), abre ese número. Muestra el comprobante, la línea de tiempo y los movimientos. «Dos intentos, una factura. Se descontó un cono, 80 gramos de mora y 80 de fresa». |
-| 2:34–2:47 | En [Cocina](https://vibethon-2026.vercel.app/panel/cocina), localiza el código y pulsa **Listo →**. Encuadra el celular hasta que aparezca el aviso amarillo. «El cliente recibe el aviso en su pantalla». Pulsa **Entregado ✓**. |
-| 2:47–2:57 | Abre [Panel de gestión](https://vibethon-2026.vercel.app/panel) en **Hoy**. Señala las ventas del día, los más vendidos, el stock bajo y el total por forma de pago. «Las cifras salen de las mismas ventas registradas». |
-| 2:57–3:08 | Ventana **Admin**. En [Facturas](https://vibethon-2026.vercel.app/panel/facturas) abre una factura anterior de la demo (no la que acabas de cobrar), pulsa **Anular factura**, escribe «Cliente devolvió el pedido» y confirma. Abre [Movimientos](https://vibethon-2026.vercel.app/panel/inventario/movimientos). «Solo el administrador anula, con motivo, y el stock vuelve al inventario». |
-| 3:08–3:20 | En [Catálogo](https://vibethon-2026.vercel.app/panel/catalogo) edita **Copa Mix**, súbele diez centavos al precio sin IVA y pulsa **Guardar cambios**. Recarga la portada y la Caja. «El nuevo precio aparece al instante en el sitio público y en caja». |
+| 1:31–1:39 | Ventana **Caja**. Recorre el menú lateral y pulsa **Punto de venta**. «Entré como cajero: puedo vender y consultar, pero no veo catálogo, promociones ni ajustes». |
+| 1:39–1:51 | En [Caja](https://vibethon-2026.vercel.app/panel/pos) pulsa **Recuperar creación**, escribe los cuatro caracteres finales y pulsa **Cargar helado**. «Con cuatro caracteres recupero la combinación: dos sabores, el cono y el total al centavo». |
+| 1:51–2:04 | Deja **Consumidor final**. Pulsa **Cobrar → Tarjeta → 0000 → Confirmar pago**. Espera el rechazo. «Simulamos una tarjeta sin fondos. El intento queda registrado y la venta no se cierra». |
+| 2:04–2:14 | Selecciona **Efectivo → $10 → Reintentar pago**. Muestra el vuelto y el número. «Caja calcula el vuelto y emite la factura». |
+| 2:14–2:29 | Pulsa **Nueva venta**, entra a [Facturas](https://vibethon-2026.vercel.app/panel/facturas) desde el menú y abre ese número. Muestra el comprobante, la línea de tiempo y los movimientos. «Dos intentos, una factura. Se descontó un cono, 80 gramos de mora y 80 de fresa». |
+| 2:29–2:43 | Entra desde el menú a [Cocina](https://vibethon-2026.vercel.app/panel/cocina), localiza el código y pulsa **Listo →**. Encuadra el celular hasta que aparezca el aviso amarillo. «El cliente recibe el aviso en su pantalla». Pulsa **Entregado ✓**. |
+| 2:43–2:53 | Abre desde el menú [Panel de gestión](https://vibethon-2026.vercel.app/panel) en **Hoy**. Señala las ventas del día, los más vendidos, el stock bajo y el total por forma de pago. «Las cifras salen de las mismas ventas registradas». |
+| 2:53–3:10 | Ventana **Admin**, con una factura anterior de la demo abierta (no la que acabas de cobrar). Pulsa **Anular factura**, escribe «Cliente devolvió el pedido» y confirma. Entra a **Inventario → Ver movimientos** ([Movimientos](https://vibethon-2026.vercel.app/panel/inventario/movimientos)). «Solo el administrador anula, con motivo, y el stock vuelve al inventario». |
+| 3:10–3:25 | Entra desde el menú a [Catálogo](https://vibethon-2026.vercel.app/panel/catalogo) edita **Copa Mix**, súbele diez centavos al precio sin IVA y pulsa **Guardar cambios**. Recarga la portada y la Caja. «El nuevo precio aparece al instante en el sitio público y en caja». |
 
-## 3:20–3:50 · Impacto y uso de IA
+## 3:25–3:53 · Impacto y uso de IA
 
 > El impacto: el cliente no repite su pedido, el cajero no recalcula nada y la dueña ve en cuántos días se agota cada insumo.
 >
 > Claude Code fue el líder técnico: diseñó el esquema y las transacciones y revisó cada entrega. Codex implementó las pantallas desde un tablero de tareas en `PLAN.md`. La IA escribió el código; nosotros lo verificamos: un script audita la base de producción con trece reglas y hoy pasan todas.
 
-- **3:20–3:28** Muestra en [Inventario](https://vibethon-2026.vercel.app/panel/inventario) la tarjeta **Pronóstico de agotamiento**.
-- **3:28–3:50** Muestra **Uso de IA** en el README, el registro de tareas de [PLAN.md](../PLAN.md) y, si da tiempo, la salida de `npm run db:check` con «13/13 reglas correctas». Cierra en el celular con el pedido entregado.
+- **3:25–3:31** Muestra en [Inventario](https://vibethon-2026.vercel.app/panel/inventario) la tarjeta **Pronóstico de agotamiento**.
+- **3:31–3:53** Muestra **Uso de IA** en el README, el registro de tareas de [PLAN.md](../PLAN.md) y, si da tiempo, la salida de `npm run db:check` con «13/13 reglas correctas». Cierra en el celular con el pedido entregado.
 
 ## Preparación
 

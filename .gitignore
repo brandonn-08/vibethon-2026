@@ -49,3 +49,4 @@ local.db*
 
 # Videos del pitch (no se suben al repo)
 /*.mp4
+/grabacion-v2/

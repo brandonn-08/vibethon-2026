@@ -2,6 +2,8 @@
 
 Una aplicación para que la heladería La Rosinelda, en Ibarra, venda, cobre, facture y controle su inventario. Sus clientes pueden consultar el menú y las promociones en el sitio público.
 
+🎬 **[Ver el pitch y la demo en YouTube](https://youtu.be/Tt9K67hrqbg)** (3:14, grabado sobre la URL de producción)
+
 ## Pruébalo en 5 minutos
 
 **[Abrir la aplicación en Vercel](https://vibethon-2026.vercel.app/)** · **[Ingresar al panel](https://vibethon-2026.vercel.app/login)**
